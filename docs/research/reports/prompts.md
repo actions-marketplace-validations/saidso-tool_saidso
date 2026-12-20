@@ -334,28 +334,6 @@ Rules:
 - Keep it concise: group findings by the 5 failure modes above, and end with a 5-bullet list of what changes a design decision.
 ```
 
-### Not a run: M1 pilot kit and AI Act counsel brief
-
-Its output became the M1 pilot kit and the EU AI Act counsel brief, both now kept local and not published. It has no run number and no claims in `evidence.md`.
-
-```text
-Prepare two short, practical documents for "saidso" (a free, open-source, self-hosted supervisor for AI coding agents where deterministic rules run locally and opt-in LLM checks use any separate-family model endpoint the installer controls):
-
-Part A — M1 Live Pilot & Interview Kit (for 5–8 solo developers and team leads):
-- A 10-minute onboarding + follow-up interview script to test our riskiest unchecked premises:
-  1. Setup friction (can they install and configure the report-only hook in <15 minutes?).
-  2. Alert fatigue (at what false-positive rate do they mute or uninstall it?).
-  3. Separate-family judge friction (do they prefer deterministic-only, their own cloud API key, or an internal self-hosted model endpoint?).
-  4. Team/org blockers (security, logging, and approval concerns).
-- Keep questions non-leading (Mom Test style: ask about recent real incidents, not hypotheticals). Include a simple 5-row scorecard to log each pilot user's results.
-
-Part B — Concise Brief for an EU AI Act Lawyer (max 1 page):
-- Frame the exact legal question for a future optional team-reporting feature ("Group E"): whether an open-source, self-hosted developer tool that logs AI coding-agent failures per repo/PR and surfaces them to a team could fall under EU AI Act Annex III point 4(b) (monitoring and evaluating performance and behaviour of workers) or be excluded as a software-quality/CI tool.
-- Cite the exact relevant articles/recitals of Regulation (EU) 2024/1689 with verbatim quotes and official EUR-Lex URLs.
-- List the 5 specific yes/no questions the lawyer needs to answer, plus 3 architectural choices (e.g., repo-level vs per-developer attribution) that could keep the tool out of high-risk scope.
-- Do not give legal advice—flag every open legal interpretation explicitly as "for counsel to confirm."
-```
-
 ### r23: open-weights judge models
 
 The "95-session risky-action set" comes from this prompt, not from Gemini; no such set exists (group F's labelled set is 100 + 50 cases, `checks/swechat/group-f.md`).
