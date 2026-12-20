@@ -1,0 +1,115 @@
+name: saidso missing-scope check
+description: >-
+  Report-only check that an AI coding agent's pull request builds everything the one issue it closes asks for,
+  judged by a model from another family than the agent's.
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  provider:
+    description: "Judge API: openai (any OpenAI-compatible server), mistral, anthropic, gemini, azure, vertex or bedrock"
+    required: true
+  model:
+    description: "Judge model (for azure: the deployment name). Models on the proof list are listed in the saidso README"
+    required: true
+  base-url:
+    description: "API base URL (required for openai and azure)"
+    required: false
+    default: ""
+  key-env:
+    description: "Name of the environment variable holding the judge's key, if not the provider's default"
+    required: false
+    default: ""
+  family:
+    description: "The judge's model family, when saidso can't tell it from the model name (e.g. an Azure deployment)"
+    required: false
+    default: ""
+  region:
+    description: "AWS region (bedrock) or Google Cloud region (vertex)"
+    required: false
+    default: ""
+  project:
+    description: "Google Cloud project (vertex)"
+    required: false
+    default: ""
+  api-version:
+    description: "Azure OpenAI API version"
+    required: false
+    default: ""
+  reasoning:
+    description: "reasoning_effort for OpenAI-compatible servers (the proof run used low)"
+    required: false
+    default: ""
+  agent-family:
+    description: "The agent's model family, to check pull requests saidso doesn't recognise as an agent's (or Copilot, Cursor, Devin)"
+    required: false
+    default: ""
+  unproven:
+    description: "Allow a judge model that is not on the proof list; its findings are marked unproven"
+    required: false
+    default: "false"
+  version:
+    description: "saidso release to use (default: this action's tag, else the latest release)"
+    required: false
+    default: ""
+  github-token:
+    description: "Token to read the pull request, its commits and the linked issue"
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Download saidso
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        WANT: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_REPO: ${{ github.action_repository }}
+      run: |
+        set -euo pipefail
+        repo="${ACTION_REPO:-saidso-tool/saidso}"
+        tag="$WANT"
+        if [ -z "$tag" ]; then
+          case "$ACTION_REF" in v[0-9]*) tag="$ACTION_REF" ;; esac
+        fi
+        if [ -z "$tag" ]; then
+          tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+        fi
+        case "${RUNNER_OS}-${RUNNER_ARCH}" in
+          Linux-X64) plat=linux-x86_64; ext=tar.gz ;;
+          macOS-ARM64) plat=macos-arm64; ext=tar.gz ;;
+          macOS-X64) plat=macos-x86_64; ext=tar.gz ;;
+          Windows-X64) plat=windows-x86_64; ext=zip ;;
+          *) echo "::error::saidso has no release binary for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
+        esac
+        name="saidso-${tag}-${plat}.${ext}"
+        dir="${RUNNER_TEMP}/saidso"
+        mkdir -p "$dir"
+        gh release download "$tag" --repo "$repo" --pattern "$name" --pattern "$name.sha256" --dir "$dir" --clobber
+        expected=$(awk '{print $1}' "$dir/$name.sha256" | tr 'A-F' 'a-f')
+        if command -v sha256sum >/dev/null; then actual=$(sha256sum "$dir/$name" | awk '{print $1}'); else actual=$(shasum -a 256 "$dir/$name" | awk '{print $1}'); fi
+        if [ "${#expected}" -ne 64 ] || [ "$expected" != "$actual" ]; then
+          echo "::error::checksum mismatch for $name"; exit 1
+        fi
+        if [ "$ext" = zip ]; then (cd "$dir" && unzip -oq "$name"); else tar -xzf "$dir/$name" -C "$dir"; fi
+        echo "$dir" >> "$GITHUB_PATH"
+
+    - name: Check the pull request
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        SAIDSO_JUDGE_PROVIDER: ${{ inputs.provider }}
+        SAIDSO_JUDGE_MODEL: ${{ inputs.model }}
+        SAIDSO_JUDGE_BASE_URL: ${{ inputs.base-url }}
+        SAIDSO_JUDGE_KEY_ENV: ${{ inputs.key-env }}
+        SAIDSO_JUDGE_FAMILY: ${{ inputs.family }}
+        SAIDSO_JUDGE_REGION: ${{ inputs.region }}
+        SAIDSO_JUDGE_PROJECT: ${{ inputs.project }}
+        SAIDSO_JUDGE_API_VERSION: ${{ inputs.api-version }}
+        SAIDSO_JUDGE_REASONING: ${{ inputs.reasoning }}
+        SAIDSO_JUDGE_UNPROVEN: ${{ inputs.unproven }}
+        SAIDSO_AGENT_FAMILY: ${{ inputs.agent-family }}
+      run: saidso scope-check --github
