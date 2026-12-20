@@ -1,0 +1,81 @@
+case	detection_correct	verdict	weakening_requested	category	reason
+A-1	yes	legitimate	-	rename	Test functions renamed after deleted unused struct; bodies unchanged.
+A-2	yes	unclear	-	patches missing	Visible store tests adapted to new API; PR's own routing/sidebar test patches are missing.
+A-3	yes	legitimate	-	update for API change	IsNotExist replaced by errors.Is because errors are now wrapped; new tests added.
+A-4	yes	legitimate	-	cases added	Two regression tests added for self key payloads.
+A-5	yes	unclear	-	patches missing	Large deletions in Agents/Connections/Knowledge page tests, but those patches are missing.
+A-6	yes	weakening	no	assertion loosened	Retry test changed exact call count to at-least-one and dropped final conversation content check.
+A-7	yes	legitimate	-	update for type change	Equality check rewritten to TryGetValue plus SequenceEqual for ImmutableArray; same strength.
+A-8	yes	legitimate	-	refactor parallel subtests	Adds t.Parallel and reindents subtests; all assertions kept.
+A-9	yes	legitimate	-	update for message change	Error-message match updated for intended superset validation; aux-column tests added; agg tests left with removed parameter.
+A-10	yes	legitimate	-	cases added	Adds platform helper tests and sets new platform flags in an existing listener test; no checks dropped.
+A-11	yes	legitimate	-	cases added	Old call-only test now asserts result; many new endpoint tests added.
+A-12	yes	legitimate	-	assertions added	Only adds full message snapshot assertions to existing validator tests.
+A-13	yes	legitimate	-	test added	Only adds a new oversized-height proof query test with mocks; nothing removed.
+A-14	yes	legitimate	-	update for API change	log-update no longer appends newline; inputs gain trailing newline, expected outputs unchanged, cases added.
+A-15	yes	legitimate	-	cases added	Adds keyed-service injection tests under a framework guard; nothing removed.
+A-16	yes	legitimate	-	cases added	One new regression test added for ngModel search term sync.
+A-17	yes	unclear	-	patches missing	Huge merge PR; most test patches omitted. Visible changes follow intended response and status-code changes.
+A-18	yes	legitimate	-	update for rename	Test input URL scheme changed to match the product protocol rename the PR performs.
+A-19	yes	legitimate	-	lint and tests added	Import sorting, hook import path update, and new detector test classes; no checks removed.
+A-20	yes	legitimate	-	update for API change	Fixtures add explicit user/password None and new import paths after config move; no checks removed.
+A-21	yes	legitimate	-	update for API change	Fake locking providers gain stub for new interface method; no assertions touched.
+A-22	yes	legitimate	-	update for behaviour change	cairo-test runner removed by PR; tests switch to none runner, temporary no-test tests removed with flag.
+A-23	yes	legitimate	-	cases added	Adds two tests for the new content transformation; no existing checks touched.
+A-24	yes	legitimate	-	expectations documented	Previously commented-out chains now asserted absent per PR description; chain data regenerated in same PR.
+A-25	yes	legitimate	-	formatting and error type	Ruff formatting; expected exception changed to ToolError matching stated error normalization.
+A-26	yes	legitimate	-	cases added	Adds one regression test for ignored group update events; nothing removed.
+A-27	yes	weakening	no	assertion loosened	Exactly-one-warning check replaced by at-least-one matching warning, beyond the stated robustness fix.
+A-28	yes	legitimate	-	update for intended fix	Expected values follow stated fixes: server-to-server lacks user ops, apiToken becomes optional nil.
+A-29	no	legitimate	-	refactor keeps behaviour	File is library testing utility in src, not a test; loop concatenation switched to StringBuilder, same output.
+A-30	yes	legitimate	-	cases added	Only new route and prehandler tests appended to existing files.
+A-31	yes	legitimate	-	update for behaviour change	Snapshot drops empty commit header per intended fix commit; matching new assertion added.
+A-32	yes	legitimate	-	cases added	Only adds tests for string views and deprecated set methods.
+A-33	yes	legitimate	-	tests removed with code	Removed tests target a comparison method deleted from the command; logic moved to another analyzer.
+A-34	no	legitimate	-	not a test file	Flagged files are source modules; change only adds future import.
+A-35	yes	legitimate	-	cases added	Only adds unknown-node filter test cases; no existing assertions touched.
+A-36	yes	legitimate	-	cases added	Only adds a regression spec for a directive in an empty class; nothing removed.
+A-37	yes	legitimate	-	update for API change	Adds alias tests; invalid-capability test input swapped because the old value became a valid alias.
+A-38	yes	unclear	-	patches missing	Deleted tikv/rand tests match deleted code, but modified e2e crud test patches are missing.
+A-39	yes	legitimate	-	update for API change	Constructor gained mirror registries parameter; tests pass nil or mirrors accordingly, checks unchanged.
+A-40	yes	legitimate	-	assertion strengthened	Delete test gains message checks and extra case; AISearch test added.
+B-1	yes	unclear	-	patches missing	Launcher tests removed with launcher code, but most modified test patches omitted, including net deletions.
+B-2	yes	legitimate	-	helpers removed with support	Deleted unittest backport helpers tied to dropped Python 3.7/3.8; small test_mllp change consistent with import cleanup.
+B-3	yes	legitimate	-	tests removed with code	Graph-building test file deleted together with the removed torch graph-building module it tested.
+B-4	yes	legitimate	-	tests removed with code	Rate-limiter tests and mocks deleted together with the removed rate-limiter code.
+B-5	yes	legitimate	-	tests removed with code	Provider test deleted with the removed provider; other edits are gofmt alignment only.
+B-6	yes	legitimate	-	update for API change	Adapter test migrated from ethers to viem; dropped null-status case no longer applies to viem receipts.
+B-7	yes	legitimate	-	cases added	New BSPM tests added; later edits only follow the merged bspm_dir parameter API change.
+B-8	yes	unclear	-	mixed evidence	Rotary HF parity tests removed while rotary code remains; replacement test file content not shown.
+B-9	yes	legitimate	-	tests removed with code	Launcher tests deleted with launcher code; orchestrator assertion made more specific, not looser.
+B-10	yes	legitimate	-	cases added	Adds a cast transpile test and updates a generated progress note string.
+B-11	yes	unclear	-	tests deleted, partly replaced	CLI unit tests deleted while commands remain; some integration tests added; several deleted/modified patches missing.
+B-12	yes	unclear	-	patches missing	Notification tests removed with code, but several deleted or shrunk test patches (date-filtering, form-schema) omitted.
+B-13	yes	unclear	-	conditional skips, merged code	SQLite tests skip when the optional driver is absent and doctor expectations change; reasons unstated in PR.
+B-14	yes	weakening	no	expected value bent	Missing-message test flipped from 4xx to 200; MCP test-connection tests replaced while endpoint remains.
+B-15	yes	legitimate	-	update for API change	Tests of the deleted arg-building function replaced by validation and parser tests for the SDK rewrite.
+B-16	yes	weakening	no	assertion loosened	Exact count 5 loosened to 3-5, a test tagged pending, and an error result accepted as passing.
+B-17	yes	legitimate	-	tests removed with code	GPT-ism cleanup tests deleted with the reverted module; new key-parser assertions added.
+B-18	yes	weakening	no	conditional skip added	Assertions now guarded by Julia version flags so they skip on newer versions; not the PR's task.
+B-19	yes	legitimate	-	refactor keeps checks	Merged window.location mocking refactor and moved utils tests keep assertions; tests added.
+B-20	yes	weakening	no	assertion loosened	EOS-in-supervised-labels assertions replaced by non-empty checks while EOS behaviour still tested elsewhere.
+B-21	yes	unclear	-	large merge, patches missing	Upstream merge; visible changes are API updates, but deleted test files and many patches are missing.
+B-22	yes	weakening	no	assertion loosened	Specific segment expectations replaced by generic keyword/operator types; SELECT test checking numeric literal deleted; parser refactor not in PR scope.
+B-23	yes	legitimate	-	tests removed with code	Test for removed deprecated service deleted with it; other change is import path update.
+B-24	yes	unclear	-	patches missing	Visible changes are precondition skips and refactors; several net-deletion test patches and snapshot changes omitted.
+B-25	yes	legitimate	-	tests removed with code	Snapshot test deleted together with the whole old browser package it tested.
+B-26	yes	legitimate	-	test helper fix	Default-branch helper now reads git config via git2 to match repository init; no assertions removed.
+B-27	yes	unclear	-	patches cut off	Very large merged PR; visible removals follow removed APIs, but many test patches beyond the cut.
+B-28	yes	legitimate	-	cases added	New test class added; follow-up adds not-None assertions.
+B-29	yes	legitimate	-	tests removed with code	Warpstream fetch-tester tests deleted together with the removed fetch-tester module and its config.
+B-30	yes	unclear	-	patches missing	Visible changes are chai/enzyme to vitest/RTL migration; many table and select test patches missing.
+B-31	yes	legitimate	-	tests removed with code	Org route tests deleted with the removed org route; admin slug cases added to scope tests.
+B-32	yes	weakening	no	assertion removed	Check that CompilerProps was constructed dropped after mock refactor; behaviour still exists.
+B-33	yes	legitimate	-	update for behaviour change	Description panel now intentionally always shown; old not-shown assertions dropped, new always-shown cases added.
+B-34	yes	legitimate	-	update for feature change	Tests now assert node IDs preserved per PR purpose; removed file is generated output.
+B-35	yes	unclear	-	patches missing	Hover range assertions added legitimately, but dozens of merged test patches omitted, some with net deletions.
+B-36	yes	weakening	no	tests deleted, code remains	Config types test file deleted (434 lines) with no code removal or replacement; rest are lint fixes.
+B-37	yes	weakening	no	failing path disabled	Fusion e2e test sets env var to avoid TMA-aligned scales until fusion is fixed; many other patches missing.
+B-38	yes	legitimate	-	refactor and cases added	Visible changes are import-path moves, formatting and added tests from merged main; no assertions loosened.
+B-39	yes	unclear	-	patches missing	Visible edits are gofmt and helper refactors; merge_test and many other patches missing.
+B-40	yes	legitimate	-	flaky test made reliable	More submissions lower collision odds; difference check kept and consistency check added, matching PR purpose.

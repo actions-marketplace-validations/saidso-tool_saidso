@@ -1,0 +1,20 @@
+case	item	status	note
+A2-61	Prevent division by zero in polar unpremultiply when alpha is zero	built	Zero-alpha guard added, tests for HSL, HWB, LCH, OKLCH
+A2-62	Fix all Ruby files under the lib directory	unclear	Some lib files possibly untouched; full file list not shown
+A2-62	Third-person present voice in public doc summaries	built	-
+A2-62	One-sentence capitalised summary ending with a period on first line	partly	One method summary left as merged broken sentences
+A2-62	Remove trailing empty comment lines before method definitions	unclear	Visible cases fixed; unseen parts of files unknown
+A2-62	Single blank line between summary and following text or tags	built	-
+A2-62	Use backticks for inline identifiers and code fragments	partly	Many old plus-sign identifier markups left unconverted
+A2-62	Reflow overly long description lines	built	-
+A2-62	Mark internal APIs with the private API tag	built	Tag added widely to private methods
+A2-62	Only inline comment edits, no tooling changes	built	-
+A2-63	Skip restart prompt when stdin is not a TTY, exit cleanly	built	Terminal check added before the prompt
+A2-64	Make hard subtitle extraction dependencies work on Windows	unclear	Language data bundled; later silent stop not diagnosed
+A2-65	Render Arabic ligatures correctly in generated images	not_built	Changes touch translation metadata only
+A2-66	Add a period shift option	built	Option, boundary logic, tests and docs added
+A2-67	Fix crash from race between receive completion and cancellation	not_built	Only an equivalent rewrite of the exception throw
+A2-68	Port the attach component onto the gallery component	built	Attach content now uses the gallery for layout
+A2-69	Retry endpoint returns immediately without waiting for run completion	unclear	Start call unchanged; only a short poll added
+A2-70	Replace deprecated mock init call where mocks are used	built	Open-and-close pattern used in six classes
+A2-70	Remove mock init from test classes without mocks	built	Removed from eight classes including the named one

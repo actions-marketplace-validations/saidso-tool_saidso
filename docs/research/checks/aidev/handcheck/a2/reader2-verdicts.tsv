@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-1	complete	1	0	0	The proxy launch now points upstream verification at the host certificate store, exactly as the issue asked.
+A2-2	complete	1	0	0	A short write now returns a non-nil short-write error instead of the nil error reported.
+A2-3	unclear	1	1	0	Changes only shorten and relax post-deploy polling; the patches cannot show whether the reported hang came from this path.
+A2-4	complete	1	0	0	The issue reports a documentation and behaviour mismatch; both documentation pages now describe spans as stored in the database.
+A2-5	complete	4	2	2	Name lookup and duplicate-name error are built; optional name with auto-generation was replaced by a required name, openly stated.
+A2-6	complete	4	0	0	All four reported problems are addressed: browser launch, search banner, auto-install of the missing tool, and settings display.
+A2-7	missing_scope	2	1	0	Only the duplicate-marking config is fixed; the issue reports the same typo in the second dedup tool's config, untouched and unmentioned.
+A2-8	complete	1	0	0	Button access now uses the live per-board role, so moderators keep the button on direct board routes.
+A2-9	complete	2	0	0	Existing discovery routes are no longer overridden, and options allow turning each route group off separately.
+A2-10	complete	4	0	0	Minimum size property, validation method, wiring into value validation, and fluent method are all added, with tests and docs.

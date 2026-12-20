@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-91	complete	2	0	0	Both manual JSON helpers are removed and inserts now serialize the datapoint types directly with serde attributes.
+A2-92	unclear	1	0	0	Query is split in two, but whether this stops unexpected connection termination cannot be settled from the changes.
+A2-93	complete	1	0	0	The removed property is restored so old stored scopes should deserialize; this addresses the reported exception.
+A2-94	unclear	1	0	0	Scheduled isolated runs move to per-job lanes; whether this removes the stuck-lane timeout with a node connected is unproven.
+A2-95	complete	1	0	0	Graph construction records referrers and prepends them to load errors for missing referenced projects, with tests.
+A2-96	missing_scope	9	4	0	Special Ruby file names, class methods, attribute accessors, and blocks or lambdas are not handled; nothing says so.
+A2-97	missing_scope	4	4	0	Only the reported cooldown reason changes; scope message, per-profile cooldown and a reset command are absent and undisclosed.
+A2-98	complete	3	0	0	Rejected stream now closes its control session, so its inactivity timer can no longer hang up the audio call.
+A2-99	unclear	1	0	0	New correct sections are added, but the misleading existing text is not touched and may live outside this repository.
+A2-100	complete	1	0	0	Missing opening parenthesis now yields a missing token with a diagnostic instead of a null reference crash.

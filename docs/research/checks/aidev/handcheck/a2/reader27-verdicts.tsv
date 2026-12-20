@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-8	complete	1	0	0	Button access now uses the live board role, so moderators on direct board routes see it.
+A2-9	complete	2	0	0	Existing discovery routes are detected and skipped, and options let users disable each route; documentation was only a fallback ask.
+A2-22	complete	3	1	1	Template and sections built; only seven of the analyses refactored, but the description states the count and remaining files.
+A2-31	missing_scope	1	1	0	Issue wants the third-channel captions produced; the change only deletes empty output files and does not say extraction is unaddressed.
+A2-35	unclear	1	1	1	Issue is only a title and image; a client-side guard in one SDK may or may not meet it; server support is deferred.
+A2-40	complete	1	0	0	Issue suggests an upper bound on the Python version; the change adds exactly that, with a test and release note.
+A2-43	complete	1	0	0	Cache key now includes the event loop identity, so each loop gets its own async client.
+A2-48	missing_scope	1	1	0	Library still has no auto-scroll on drag; only a demo example implements it in user code; no disclosure.
+A2-51	missing_scope	2	1	0	The 404 is fixed but links point to the repo the issue calls outdated, not a guide using the new command-line tool.
+A2-56	complete	1	0	0	A full DuckDB plugin is added with backend, connection options and frontend; file querying was background, not a separate ask.

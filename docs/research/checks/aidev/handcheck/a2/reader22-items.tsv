@@ -1,0 +1,18 @@
+case	item	status	note
+A2-101	Save button stores current sync configuration under a user-given name	built	-
+A2-101	Picker in sync dialog loads saved sync and pre-fills all fields	built	-
+A2-101	Saved syncs stored locally and persist across sessions	built	JSON file in app data directory
+A2-101	Users can rename saved syncs	built	Via save of loaded sync with new name; dedicated command removed
+A2-101	Users can delete saved syncs	built	-
+A2-102	Destructor of abandoned task promise runs when parent memo restarts	unclear	Destructor called on replacement; effect on repro not verifiable
+A2-103	Same-day range shows date once, not duplicated	built	Interval fallback and pattern search changes
+A2-103	Times shown in device timezone instead of UTC with polyfills	not_built	No timezone change in patches
+A2-104	Shell integration becomes active after install in PowerShell	unclear	Only missing-profile creation changed; user profile already existed
+A2-105	Filter option to hide unknown nodes from the node list	built	Checkbox plus filter logic
+A2-106	Context menu item adds tables related by foreign keys to diagram	partly	Search limited to visible tables, then visible ones filtered out
+A2-107	Track contracts created in the current transaction	built	New tracker wired into frame and evm
+A2-107	Post-Cancun self-destruct is no-op unless contract created same transaction	built	Check added in self-destruct handler
+A2-107	CREATE and CREATE2 register newly created contracts	built	-
+A2-108	Updated multi-cluster radar including the listed ecosystem projects	built	Data file, generator script and diagram added
+A2-109	Regenerate steps run only when previous test steps failed	partly	Output-changed triggers still present in final condition
+A2-110	Admins can configure weights used by the adaptive load balancer	not_built	Separate ordered strategy added instead

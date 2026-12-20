@@ -1,0 +1,41 @@
+case	detection_correct	verdict	weakening_requested	category	reason
+A-1	yes	legitimate	-	update for CLI change and rename	Later commits update PR-added tests for the new get subcommand syntax, module rename, cheaper model and a debug helper refactor.
+A-2	yes	legitimate	-	update for behaviour change	SSE event checks replaced by checks on the returned proposal fields because the PR intentionally removes SSE emission.
+A-3	yes	legitimate	-	update fixtures for new policies	Test policy data gains new policy entries and one description synced to current text; no checks were loosened.
+A-4	yes	legitimate	-	fix test for library change	Existing tests exclude a Vertex-only harm category, handle list-form system prompts and tweak a docstring; many new tests added.
+A-5	yes	weakening	no	remove tests added earlier in PR	Unit test for the new todo-render helper was added and then deleted in a later commit while the helper stays, with no stated reason.
+A-6	yes	weakening	no	reduce test cases run	Golden test that ran every Rosetta program now runs only one file chosen by index, defaulting to the first.
+A-7	yes	legitimate	-	update for API change	Test edits follow PR renames (_as_view to _mv to _view), the new structured dtype and empty-array semantics; empty cases still asserted with stricter checks.
+A-8	yes	legitimate	-	format and lint	Later commits only reformat, add type hints and edit the docstring of the test added earlier in the PR; assertions unchanged.
+A-9	yes	legitimate	-	update for type change	Test fixtures switch Enabled from bool to a bool pointer to follow the product type change; assertions unchanged.
+A-10	yes	legitimate	-	add assertions for new feature	Existing tests gain timeout inputs, provider stubs and extra timeout expectations; nothing was removed or loosened.
+A-11	yes	legitimate	-	adding cases	The only existing line changed is an import extended to support the newly added getFiles tests.
+A-12	yes	legitimate	-	refactor test config	Redundant node-environment pragmas removed because vitest default environment is changed to node; no test logic touched.
+A-13	yes	legitimate	-	strengthen self-fulfilling tests	Later commits replace simulated gate checks with the real loops and add readiness and liveness assertions matching the decoupled liveness design.
+A-14	yes	legitimate	-	update for API change	Parser tests were removed with the deleted parser package, and the runner and worker tests were rewritten for the new SDK-based API.
+A-15	yes	legitimate	-	update for API change	Tests follow the backend refactor to a DSKit service; Init calls become service starts and error checks move to the constructor, assertions kept.
+A-16	yes	unclear	-	update expectations	Shown edits correct self-written expected values and season names, but changes to existing season and tracker tests are not shown.
+A-17	no	legitimate	-	not test code	The flagged mcp_test.rs is a product command that tests MCP connections, not test code; changes are type and feature updates.
+A-18	yes	weakening	no	replace with reimplementation tests	Proxy and dashboard tests now check copies of the logic inside the test file, and the stopAuto teardown and sendBeacon checks are gone.
+A-19	yes	legitimate	-	formatting	A later fmt commit reflowed lines of the tests added in the first commit; assertions are unchanged.
+A-20	yes	legitimate	-	update fixture for behaviour change	The tests switched to an authenticated fixture because the method now checks the auth token; assertions are unchanged, plus formatting.
+A-21	no	legitimate	-	add mock method	Only a new mock method for the new UpdateProject interface was added; no existing test lines were changed.
+A-22	yes	legitimate	-	fix imports	The only test-module change is an import path updated to follow a type that moved modules.
+A-23	yes	legitimate	-	update for behaviour change	Expected fallback strings in PR-added tests updated after review changed the product fallback; jest config only ignores the dist folder.
+A-24	yes	legitimate	-	update for optional dependency	Expectations now depend on whether torch is installed, and the torch test skips without torch, matching the intended optional-torch change.
+A-25	yes	legitimate	-	refactor for removed builder	Existing tests switch from the removed builder to named constructor parameters with the same inputs and assertions.
+A-26	yes	legitimate	-	update for API change	Existing test constructor calls gain an extra undefined argument for the new reposRepo parameter; no assertions changed.
+A-27	yes	legitimate	-	formatting	Autofix commit only removed trailing whitespace and fixed alignment and final newlines in tests the PR had just added.
+A-28	yes	legitimate	-	extend test scenario	The screenshot test now also shows a Sheet over the browser to exercise the new blocker path; the baseline screenshot was updated to match.
+A-29	yes	legitimate	-	fix wrong test	Mid-line test expectation corrected to the actual inserted text and wait code moved into a helper; checks remain as strict.
+A-30	yes	legitimate	-	update for behaviour change	Existing inspect expectations were updated to the new braced JSX attribute output that the PR deliberately introduces.
+A-31	yes	legitimate	-	update for behaviour change	Timeout tests disable the newly added default retries so they still exercise timeout handling directly.
+A-32	yes	legitimate	-	remove tests with removed code	The isChecklist field and the note conversion feature were removed; fixtures and the conversion test were dropped and the add-task test updated for new behaviour.
+A-33	yes	legitimate	-	revert own fixture change	An auth-token change to the pull_timeline fixture was later reverted, leaving the fixture as it was before the PR.
+A-34	yes	legitimate	-	fix flaky timing assertion	Execution time check relaxed from positive to non-negative because very fast runs on Windows can legitimately measure zero.
+A-35	yes	legitimate	-	update for behaviour change	Missing-file tests follow the PR's intended exception semantics (extractKey throws, delete stays silent); the serial check was refactored to assertNotEquals.
+A-36	no	legitimate	-	product code refactor, not tests	Flagged files are tool implementations in the server-test package, not test code; they only switch to the shared Zod schemas.
+A-37	yes	legitimate	-	extend mock for new feature	Lines were inserted into the existing mock's OpenFile to count opens; the test file only gains new preopen tests, nothing weakened.
+A-38	yes	legitimate	-	update for implementation change	A docstring was updated for the phrase field change, and test fixtures now use OrderedDict to match the new LRU cache code.
+A-39	yes	legitimate	-	refactor equivalent assertion	The per-iteration uniqueness check became a final set-size check of 100, which is equally strong.
+A-40	yes	legitimate	-	restructure test groups	Existing runtests.jl reorganised so JET tests run in a separate NoPre group with CI job added, as the linked issue intends.

@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-101	complete	5	0	0	Save, load, delete and persistence are built; renaming works by saving a loaded sync under a new name.
+A2-102	unclear	1	0	0	Destructor call added when a task is replaced, but the shown change cannot confirm the reported restart behaviour is fixed.
+A2-103	missing_scope	2	1	0	Date duplication is addressed, but the reported timezone problem is untouched and not mentioned as left out.
+A2-104	unclear	1	0	0	Changes only auto-create missing profiles; the root cause of the inactive integration with an existing profile is not established.
+A2-105	complete	1	0	0	A filter option to hide nodes without names is added to the node list filters.
+A2-106	missing_scope	1	1	0	Menu item added, but related tables are searched only among tables already in the diagram, so none can be added.
+A2-107	complete	3	0	0	Creation tracking, CREATE and CREATE2 registration, and the same-transaction check in self-destruct are all added.
+A2-108	complete	1	0	0	Radar data and diagram now include the requested non-CNCF and kubewharf projects, UI tools and load testing.
+A2-109	missing_scope	1	1	0	Final condition still triggers regeneration on snapshot-changed outputs, not only on failed tests, despite the title's claim.
+A2-110	missing_scope	1	1	0	Issue asks for configurable adaptive balancer weights; the change adds a separate ordered strategy instead, without saying so.

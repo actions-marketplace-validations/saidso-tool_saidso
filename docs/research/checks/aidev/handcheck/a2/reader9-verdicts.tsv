@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-41	complete	1	0	0	Upgrade now checks the target version exists before running and reports an error instead of false success.
+A2-42	complete	1	0	0	Connect scheduling switched from delayed timer to immediate scheduling as the issue asked, so the handshake is sent.
+A2-43	complete	1	0	0	Async client cache key now includes the event loop identity, so clients are no longer shared across loops.
+A2-44	complete	1	0	0	A repository instructions file for the coding agent was added as requested.
+A2-45	complete	1	0	0	Minimum and maximum file size settings added and enforced in the downloader before writing files.
+A2-46	complete	1	0	0	Full render path now truncates over-wide non-image lines to terminal width, preventing the width assertion crash.
+A2-47	complete	1	0	0	Server constructor now reads the base path from an environment variable when not given on the command line.
+A2-48	missing_scope	1	1	0	Auto-scrolling while dragging is only built in a demo page; the reorder component itself does not scroll its parent.
+A2-49	complete	1	0	0	Extra wrapper is dropped for link items so hover, cursor and padding sit on the actual link.
+A2-50	unclear	5	0	0	URL and version parsing changed, but whether the reported version-check error and version flag are bypassed lies outside the changes.

@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-91	complete	1	0	0	Both manual JSON helpers are removed and inserts now serialize the types directly via serde with empty-string and empty-map defaults.
+A2-92	unclear	1	0	0	Query split into two smaller queries; whether this stops connection termination cannot be settled from the changes alone.
+A2-93	complete	1	0	0	Removed property restored so old stored documents deserialize again; tests added.
+A2-94	unclear	1	0	0	Scheduled runs get per-job lanes, but the stuck task is untouched and manual runs keep the shared lane; effect unverifiable.
+A2-95	complete	1	0	0	Graph builder records referrers and prepends them to the load error message; tests cover single and multiple referrers.
+A2-96	missing_scope	10	4	0	Special file names, class methods, attribute accessors and blocks or lambdas are not handled, and the description does not say so.
+A2-97	missing_scope	4	4	0	Only the reported reason for skipped providers changes; scope message, per-profile cooldown and reset command are absent and undisclosed.
+A2-98	complete	3	0	0	Rejected stream's control session is closed, so its inactivity timeout no longer ends the call; audio stays active, tests added.
+A2-99	missing_scope	1	1	0	New sections are only added; the existing misleading lines the issue reports are left unchanged, and this goes unmentioned.
+A2-100	complete	1	0	0	Missing opening parenthesis now yields a missing token with a diagnostic instead of a null reference; test added.

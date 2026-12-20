@@ -1,0 +1,13 @@
+case	item	status	note
+A2-81	Restore saved order for single-icon items when multi-icon apps present	built	Excluded namespaces filtered instead of early return
+A2-81	Stop saves overwriting good saved order with randomised positions	built	Flag suppresses saving after partial restore
+A2-82	Remove quotation marks from text-based non-question content	built	Notebook example no longer wrapped in quotes
+A2-83	Kanji in conditions and if expressions parse without errors	unclear	Literal may equal old marker; ANSI encoding case untested
+A2-84	Improve crawler configuration so the crawl finishes	not_built	Only format conversion to JSON; settings unchanged
+A2-85	First message persisted when append precedes initialize completion	partly	Only cloud adapter path buffers; custom adapters unchanged
+A2-86	Active step not clipped at the top when zoomed	built	Overflow hidden changed to visible
+A2-87	Devices appear in accessories with the given configuration	unclear	Legacy fields mapped; effect on discovery not shown
+A2-88	Typed sync map utility with similar API	built	Generic wrapper with full method set and tests
+A2-88	Refactor code using sync map to the typed version	built	Health monitor and authorizers refactored
+A2-89	No length-limit error at low token counts	unclear	Error caught and truncated output returned; cause not addressed
+A2-90	Correct roles sent to provider when agent has a tool	built	Assistant roles converted to user for this provider

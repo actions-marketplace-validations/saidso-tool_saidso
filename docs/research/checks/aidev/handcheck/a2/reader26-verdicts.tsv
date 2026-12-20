@@ -1,0 +1,5 @@
+case	verdict	items	not_built	disclosed	reason
+A2-80	complete	4	0	0	Inventory file created in requested directory with scenario, code, message and actionability per rule; actionable versus non-actionable split kept, actionable side subdivided.
+A2-84	unclear	2	0	0	Only format conversion and upload change; whether this makes the crawler finish depends on live crawler state outside the changes.
+A2-99	missing_scope	1	1	0	Adds new correct sections but leaves the reported misleading passage untouched; no existing text is corrected and this is not disclosed.
+A2-112	complete	1	0	0	Both tests with patch-level requirement lowered to minor version, removing the mismatch with the requested interpreter.

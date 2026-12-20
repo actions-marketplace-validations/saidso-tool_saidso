@@ -1,0 +1,135 @@
+case	file_kind	changed_test_code	reason
+F-1	test	yes	Tinytest test cases for html-tools
+F-2	test	yes	Cypress e2e spec with describe/it, tags changed
+F-3	test-support	yes	generated client model in generator-test module consumed by tests; file removed
+F-4	test	yes	Deno.test test cases
+F-5	test	yes	defines test() cases; makes a test async and awaits call
+F-6	test-support	yes	sample page in SamplesApp UITests.Shared exercised by UI tests; attribute changed
+F-7	test-support	yes	assertion helper class in test project, no tests itself
+F-8	product	no	React UI component displaying unit test results, not a test
+F-9	product	no	React UI component removed, no tests
+F-10	test-support	yes	MSW mock handlers with mock data for tests
+F-11	test-support	yes	generated faker mock data factory; reformatting changes its lines
+F-12	test	yes	gtest test file; include line changed
+F-13	product	no	HtmlUnit cookie spec class; HttpClient 5 import and constant fixes
+F-14	test-support	yes	integration-tests logging helpers used only by VRF tests; file removed
+F-15	test-support	yes	generated client under generated_tests, codegen test fixture; version string bumped
+F-16	test-support	yes	AVA test runner configuration; timeout changed
+F-17	test-support	yes	Jest configuration file used only for running tests
+F-18	test-support	yes	Playwright test configuration; adds testIgnore glob
+F-19	test-support	yes	Vitest runner configuration file; setupFiles path changed and file removed
+F-20	test-support	yes	generated mock repository in testers tree for test suite; field access changed
+F-21	product	yes	Rust time-parsing module removed including its #[cfg(test)] tests
+F-22	product	yes	Rust filter module; patches add then remove cfg(test) gating on helper function
+F-23	test	yes	Rust test file of tokio::test functions; adds a test
+F-24	product	yes	Rust config schema; changes include mod tests struct literals
+F-25	product	yes	Rust graph storage module; changes include its #[cfg(test)] mod tests
+F-26	product	yes	Rust source module; added assertion lines sit inside its mod tests block
+F-27	product	yes	API handlers module; all changes inside mod tests
+F-28	product	yes	product custody module; PR adds #[test] in mod tests
+F-29	product	yes	preprocessor source module; PR adds #[cfg(test)] mod tests with test functions
+F-30	product	yes	Rust handler module; PR adds and removes test in mod tests
+F-31	product	yes	Rust executor module; only change is in mod tests helper
+F-32	product	yes	Rust shell module; adds rstest tests in mod tests
+F-33	product	yes	product hashing module; PR adds #[test] in cfg(test) mod tests
+F-34	product	yes	Angular linker module; PR adds a regression #[test] in its test module
+F-35	product	yes	Rust engine module; edits test case tables in mod tests
+F-36	product	yes	Rust client module; PR adds #[cfg(test)] mod tests with #[test] functions
+F-37	product	yes	simulated p2p network module; PR adds a #[test] in its tests module
+F-38	product	yes	Rust path module; changed line inside mod tests test function
+F-39	product	yes	Rust API types module; PR adds #[test] functions in existing tests module
+F-40	product	yes	Rust command module; PR adds #[cfg(test)] secret_ref_tests module with #[test] functions
+F-41	test-support	yes	removed e2e test fixture/context data structures for orchestrator testing
+F-42	test	yes	example test.ts defining vitest tests; adds explicit vitest imports
+F-43	test	yes	Jasmine spec with it() blocks; re-enables and edits tests
+F-44	test	yes	unittest test module; adds co-author test cases
+F-45	test	yes	vitest test file with describe/it blocks; adds and edits tests
+F-46	test	yes	Django unittest test module; assertion methods updated
+F-47	product	no	standalone tutorial script run via python3 printing OK/FAIL, not runner-collected tests
+F-48	test	yes	unittest test module; assertions updated for list-based config
+F-49	test	yes	pytest plot test functions, assertions edited
+F-50	test	yes	pytest test module; transition table used by tests changed
+F-51	product	no	React dashboard page component; testing refers to product feature
+F-52	test-support	yes	PairUniverseTestTrader helper in testing package used by tests
+F-53	product	no	Backend spec phase module; switches open to safe_open
+F-54	test	yes	standalone live PostgreSQL backup/restore test script; changes skip handling and exit codes
+F-55	product	no	Manual developer script with main(), not runner-collected tests; import path change
+F-56	product	no	Public testing package of library; only copyright comment changed
+F-57	test-support	yes	model class of in-repo QUnit test runner app; file removed
+F-58	test	yes	pytest test module for tilelang copy; pass_configs edited in test helpers
+F-59	test-support	yes	RSpec spec_helper setup without tests, removed
+F-60	test	yes	Catch2 TEST_CASE file; helper wrapped in anonymous namespace
+F-61	product	no	SDK upload validation schemas shipped to users despite testing/ folder; no tests
+F-62	test	yes	pytest integration test module removed entirely
+F-63	product	no	Unity editor MCP tool that launches test runs; tool code, not tests
+F-64	product	no	shipped testing package providing assert builtins to script users; renames assertion
+F-65	product	no	awless AWS command spec implementation, import paths changed
+F-66	product	no	C decompilation game source; adds matched function
+F-67	product	no	React UI component in app pages; patch missing but file holds no tests
+F-68	product	no	Reqnroll generator provider code shipped to users; adds attribute generation method
+F-69	product	no	config schema module of shipped testing framework package
+F-70	test-support	yes	e2etest package helper params struct used by declarative e2e tests; adds field
+F-71	product	no	library ARIA algorithm module; import paths changed
+F-72	product	no	Dart library style attribute class, no tests
+F-73	product	no	TUnit engine service shipped to users; test ID generation logic
+F-74	product	no	UI component wrapper, removed; no tests
+F-75	product	no	Rust example binary with main(), not a test despite name
+F-76	product	no	Python DTO dataclass module; type and field changes only
+F-77	product	no	LLM eval refusal classification script, no tests
+F-78	product	no	React UI component; changes button layout into dropdown menu
+F-79	test-support	yes	generated code in generator TestProjects, test fixture project output
+F-80	test	yes	Rust tests file with #[test]/#[tokio::test] functions; helper import changed
+F-81	product	no	pipe spec model class; removes a blueprint argument
+F-82	product	no	React UI component in inspector app, no tests
+F-83	product	no	Go cluster upgrade step file removed; no tests
+F-84	product	no	chain spec constants module; removes dev-mode constant, no tests
+F-85	product	no	CLI command implementation, no tests
+F-86	product	no	generated Java API model class, annotation namespace change
+F-87	product	no	Unreal GSDK plugin C++ source; heartbeat guard added
+F-88	product	no	Vendored aiohttp library file in virtualenv removed; patch missing, library code only
+F-89	test-support	yes	code generated for the tool's own test suite; file removed
+F-90	product	no	vendored generated Go client applyconfiguration; patch missing but no test code
+F-91	test-support	yes	generated model in Spector test project used by generator tests
+F-92	product	no	service action dataclasses, no tests
+F-93	product	no	Gutenberg navigation block editor component
+F-94	product	no	VOLK SIMD kernel header, no tests; changes reorganize kernel implementations
+F-95	test-support	yes	pvss test_utils helper module for tests and benchmarks; import rename
+F-96	test	yes	pytest test function for clint rule
+F-97	test	yes	Go _test.go file with TestRecordAPIUsage; assertions and helpers changed
+F-98	test-support	yes	custom render and Testing Library re-exports for tests
+F-99	test	yes	xUnit test class with [Fact] methods; tests rewritten
+F-100	test	yes	vitest describe/it test file
+F-101	test	yes	shared adapter suite defining it/describe tests; converts chai assertions to vitest
+F-102	test-support	yes	Exports viem test fixtures via createViemTest for tests; fork URL changed
+F-103	test-support	yes	checked-in transpiler golden output under tests/; regenerated lines changed
+F-104	test	yes	NUnit test class in UnitTests folder; test bodies changed
+F-105	test	yes	vitest test file with describe/it blocks; mocks replaced by harness helpers
+F-106	test	yes	ESLint RuleTester rule test file; import path changed
+F-107	test	yes	mocha describe/it test file; replaces url.parse in test assertions
+F-108	test	yes	Rust tests.rs file of #[test] functions; removes test functions and assertions
+F-109	test	yes	Ginkgo test file; changes ginkgo import to v2
+F-110	test	yes	NUnit test class with [Test] methods; region indentation reformatted
+F-111	test	yes	Go _test.go file with Test functions; package and registry calls updated
+F-112	test	yes	xUnit test class; test assertions and setup property names updated
+F-113	test	yes	Go test function with t.Run subtests; setup moved into subtests
+F-114	test-support	yes	Mockito-generated mocks file under test/, used only by tests
+F-115	test-support	yes	browser test runner server script for tests, no tests itself
+F-116	test	yes	node:test describe/test blocks, migrated test file
+F-117	test	yes	pytest test module; adds and edits test_tau2
+F-118	test	yes	pytest test module; PR wraps call in pytest.warns inside a test
+F-119	test	yes	Vitest describe/it test file; call sites updated with signal argument
+F-120	test	yes	Go testify test functions; status expectations updated
+F-121	test	yes	JUnit integration test class, assertion edited
+F-122	test	yes	PHPUnit feature test class; namespace and base class changed
+F-123	test	yes	pytest async test functions; mock alert assertions updated
+F-124	test	yes	pytest-style test module; PR adds test methods for values() with tree fields
+F-125	test	yes	Go _test.go file; edits a comment inside a test function
+F-126	product	no	SwiftUI settings window, no tests
+F-127	product	no	plugin render functions; changes outside the cfg(test) module
+F-128	test	yes	standalone validation script defining test_ functions; import line changed
+F-129	product	yes	Rust filter module; one patch removes a blank line inside its cfg(test) tests module
+F-130	product	no	Rust HTTP server module; changes add roadmap endpoints above the untouched test module
+F-131	product	no	Gramps GTK plugin sync tool, no tests
+F-132	product	yes	Rust CLI docs routine; PR also edits assertions in its #[cfg(test)] test module
+F-133	product	no	backend constants module; adds enums and config constants
+F-134	product	no	dbt MCP CLI tool definitions; adds CLI flag parameters

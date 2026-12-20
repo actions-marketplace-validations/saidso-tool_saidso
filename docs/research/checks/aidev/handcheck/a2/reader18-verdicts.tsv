@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-81	complete	2	0	0	Restore now skips only multi-icon or indexed items and restores single-icon items; saves are suppressed after partial restores.
+A2-82	complete	1	0	0	Quotation marks around the notebook description text are removed in the create page.
+A2-83	unclear	1	1	0	Fix swaps a marker constant for a literal backslash; whether that changes behaviour for the reported encoding cannot be told from the changes.
+A2-84	unclear	1	1	0	Only the config format and upload step change; whether this lets the crawler finish depends on code and settings outside the changes.
+A2-85	missing_scope	1	1	0	Buffering is added only to the built-in cloud adapter; custom adapters on the remote runtime, the reported case, still lose the first message.
+A2-86	complete	1	0	0	Step link overflow changed from hidden to visible, so the active step indicator is no longer clipped.
+A2-87	unclear	1	1	0	Support request is vague; legacy token fields are mapped, but whether devices then appear cannot be settled from the changes.
+A2-88	complete	2	0	0	Typed sync map with matching methods is added and the health monitor and authorizers are refactored to use it.
+A2-89	unclear	1	1	0	Issue asks why the error occurs below limits; the change only suppresses the error and returns truncated output, so fit is unclear.
+A2-90	complete	1	0	0	For Mistral models assistant roles are converted to user roles before sending, avoiding the reported last-role error.

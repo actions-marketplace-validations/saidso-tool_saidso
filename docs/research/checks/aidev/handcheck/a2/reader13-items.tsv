@@ -1,0 +1,13 @@
+case	item	status	note
+A2-14	Remove multiapi-related code from the release helper scripts	built	All multiapi references in the changed file removed
+A2-19	Normalize validation and runtime error return shapes across targeted modules	unclear	Only route-miss runtime error changed; other paths unseen
+A2-19	Standardize public not-found returns to error-tagged not-found tuple	built	Thaw and persist paths now return tagged tuple
+A2-19	Util validation errors return error-struct tagged tuples	built	All validation functions return validation error structs
+A2-19	Contract tests verifying normalized error shapes	built	New storage test and updated util, persist, server tests
+A2-19	Test, lint and type checks pass	unclear	Cannot be verified from patches
+A2-46	Truncate content lines to terminal width instead of crashing	unclear	Full-render truncated; assertion location and diff path not shown
+A2-50	Version tag in chart URL works without version flag	built	Full URL passed to pull; tested
+A2-50	Digest in chart URL works	unclear	Pull built; returned version is digest, semver check unseen
+A2-50	Version and digest in chart URL works	built	Full URL passed; tested
+A2-50	Version field with version plus digest works	unclear	No test; extra version flag handling unseen
+A2-50	Version field with digest only works	unclear	Produces colon-before-digest reference; validity depends on helm parsing

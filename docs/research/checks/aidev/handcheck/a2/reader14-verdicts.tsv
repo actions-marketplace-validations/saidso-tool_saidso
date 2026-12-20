@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-61	complete	2	0	0	Zero-alpha guard added to polar unpremultiply; tests cover all four polar spaces with expected outputs.
+A2-62	missing_scope	9	3	0	Backtick formatting, summary-line fixes and replacing internal long docs with private markers are only partly done; not disclosed.
+A2-63	complete	1	0	0	Restart prompt now skipped when stdin is not a terminal; JSON mode also skips it, so no hang.
+A2-64	unclear	1	0	0	Issue is a help question; bundling OCR data may meet it, but the empty-output symptom and write-up request are too vague to settle.
+A2-65	unclear	1	1	0	Changes touch translation metadata, not image ligature rendering; the pull request does not clearly claim to resolve this issue.
+A2-66	complete	1	0	0	Issue gives only the title; the option is added, wired into period boundaries, tested and documented.
+A2-67	missing_scope	1	1	0	Throw-site change is behaviourally equivalent to the old call, so the reported race and crash are not actually addressed.
+A2-68	complete	1	0	0	Attachment component now lays out its content through the gallery component, matching the title-only request.
+A2-69	unclear	1	1	0	Changes only add a short wait after launch; whether the launch itself is non-blocking depends on existing code outside the changes.
+A2-70	complete	2	0	0	Deprecated mock initialisation replaced with the closable variant where mocks exist and removed where none exist.

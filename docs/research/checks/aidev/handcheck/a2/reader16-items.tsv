@@ -1,0 +1,29 @@
+case	item	status	note
+A2-71	Recommend adding leading backslash to global function calls for performance	unclear	Guide advice added; issue may instead want backslashes applied in code
+A2-72	Support timeouts block on registry image resource	built	Schema timeouts with twenty-minute defaults added
+A2-73	Create repository instructions file for the coding agent	built	-
+A2-73	State C code formatted per clang-format config	not_built	Not mentioned
+A2-73	State Python code formatted with black	not_built	Not mentioned
+A2-73	State all library code needs unit tests	not_built	Not mentioned
+A2-73	Point to contributing guide for more details	not_built	Not mentioned
+A2-73	Setup via contrib setup script producing a venv	partly	Container workflow replaces it; description says container is sole method
+A2-73	Activate venv, build and test with given commands	built	-
+A2-73	Describe listed directories including translations not to be touched	partly	Translations folder, ABI and documentation notes missing
+A2-74	Fix hang or panic importing from streamlit top-level namespace	built	Fast path for identical types; regression test added
+A2-75	Small plus button in devices pane search or header area	built	-
+A2-75	Clicking opens create custom device dialog	built	Wired to existing add-device handler
+A2-75	Tooltip for discoverability	built	-
+A2-75	Keyboard accessible	built	Native button with label and focus style
+A2-75	Visually subtle	built	Muted colours, small size
+A2-76	Sound levels captured on start when enabled, without toggling	built	Startup registration and stream-start registration added
+A2-77	Real tools still called normally with structured output	built	-
+A2-77	Structured output returned in final response	built	Internal tool content moved to message content
+A2-77	No internal structured-output tool in returned tool calls	built	Filtered in streaming and non-streaming paths
+A2-78	Prevent command injection via shell fallback	built	Shell fallback removed, only real executable allowed
+A2-79	Second run in the shell keeps call operator and quoting	built	Always uses text path for that shell
+A2-80	Create inventory markdown file at analyzer directory root	built	-
+A2-80	Describe scenario each rule analyzes	built	-
+A2-80	List rule code for each analyzer	built	-
+A2-80	Show error message displayed on failure	built	-
+A2-80	Assess whether message gives enough context to fix	built	-
+A2-80	Two tables: actionable rules and rules lacking context	partly	Three tables split by library type; reorganisation stated in commit

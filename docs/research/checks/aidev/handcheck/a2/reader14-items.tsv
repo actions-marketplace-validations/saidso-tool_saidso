@@ -1,0 +1,21 @@
+case	item	status	note
+A2-61	Guard polar unpremultiply against division by zero when alpha is zero	built	Guard added matching rectangular version
+A2-61	Zero-alpha color-mix in polar spaces yields expected output, not none	built	Tests assert expected outputs for oklch and lch
+A2-62	Third-person present voice for public doc summaries	built	Many imperative summaries rewritten
+A2-62	One-sentence summary on first line, capitalised, ending with period	partly	One renamed-column docblock left with a broken merged first line
+A2-62	Remove trailing empty comment line before method definitions	built	Removed or followed by tags in shown blocks
+A2-62	Single blank line between summary and following text or tags	built	-
+A2-62	Use backticks for identifiers and code fragments	partly	Old plus-sign markup kept and added; many identifiers unquoted
+A2-62	Reflow long lines to roughly 100 to 120 characters	built	No clearly overlong lines seen
+A2-62	Replace long public-style docs on internal APIs with private marker	partly	Marker added but long docs kept and expanded on private methods
+A2-62	Apply fixes to all ruby files under lib	unclear	Cannot tell from changes whether untouched lib files exist
+A2-62	Only inline comment edits, no tooling or configuration changes	built	Only comments changed
+A2-63	Skip restart prompt when stdin is not a TTY so commands exit	built	Check added in prompt function; JSON mode bypasses prompt
+A2-64	Make hard-subtitle extraction work on Windows with needed dependencies	unclear	Bundles OCR data; question-style issue, other symptom unexplained
+A2-65	Fix Arabic ligature rendering in generated translated images	not_built	Change concerns metadata migration only
+A2-66	Add a period-shift option	built	Option, logic, tests and docs added
+A2-67	Fix crash from race between receive completion and cancellation	not_built	New throw is equivalent to the old call; race untouched
+A2-68	Rebuild attachment component on the gallery component	built	Content now a gallery fed with item views
+A2-69	Retry endpoint returns promptly without waiting for run completion	unclear	Launch call unchanged; only a 3-second poll added
+A2-70	Replace deprecated mock initialisation where mocks are used	built	Switched to closable variant with cleanup
+A2-70	Remove mock initialisation from test classes without mocks	built	Removed from eight database test classes

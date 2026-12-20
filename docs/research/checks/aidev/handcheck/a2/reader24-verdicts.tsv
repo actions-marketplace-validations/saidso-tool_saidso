@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-111	complete	1	0	0	Override sets the model's context window to the documented one million maximum instead of two million.
+A2-112	unclear	1	0	0	Two tests in one file are fixed; whether other tests share the patch-version requirement cannot be told from changes.
+A2-113	unclear	1	0	0	Fix targets symlinked path mismatch, but the issue never confirms that cause, so the reported failure may persist.
+A2-114	complete	1	0	0	Missing icon key is now checked before access, removing the reported warning.
+A2-115	complete	4	0	0	Denylist mode, argument matching, on-match prompting and denylist config entries are all implemented and enforced.
+A2-116	complete	2	0	0	Rule removed from config and suppression comments removed across code, tests and notebooks.
+A2-117	complete	1	0	0	Repository instructions file for the coding agent is added.
+A2-118	complete	1	0	0	Canonical path is kept strongly referenced in the cache before downgrading, addressing the suspected drop window.
+A2-119	unclear	2	0	0	Columns added for both commands, but the issue leaves exact expected columns uninvestigated; extension verbose output may differ.
+A2-120	complete	2	0	0	Server now advertises the older protocol when the option is set and serves those clients via request events.

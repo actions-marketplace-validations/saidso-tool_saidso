@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-21	complete	1	1	1	Docs now state the newer minimum version; the version requirement fix itself is disclosed as done in another pull request.
+A2-22	complete	3	1	1	Template and sections built; only seven of the existing analyses refactored, and the description openly says the rest remain.
+A2-23	complete	1	0	0	Dispatch now forwards results for tensor-mode ops, so the erased op no longer keeps users; regression test added.
+A2-24	complete	3	0	0	Environment reading now merges all sources, the flag gates only the background fetch, and the example file is updated.
+A2-25	complete	1	0	0	Bucket setting is parsed into bucket and path, and the path is used as prefix for export and listing.
+A2-26	complete	1	0	0	Failed responses for the trace method are now caught and returned as a handled error that disables tracing.
+A2-27	complete	1	0	0	Setting a cookie now removes earlier headers with the same name, domain and path, keeping only the last.
+A2-28	unclear	1	1	0	Final diff only raises block limit and timeout; whether this removes the intermittent failure cannot be settled from the changes.
+A2-29	complete	1	0	0	Fallback block comment changed to the single-star form that the linter recognises.
+A2-30	complete	1	0	0	GET requests with the right accept header now get an event stream instead of the method-not-allowed error.

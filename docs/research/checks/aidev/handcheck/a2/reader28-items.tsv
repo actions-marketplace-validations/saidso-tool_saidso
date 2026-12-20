@@ -1,0 +1,14 @@
+case	item	status	note
+A2-8	Show board mod queue button using live board role data	built	Access check now accepts live moderator, admin or owner role
+A2-9	Do not silently override existing OAuth discovery routes	built	Route existence check skips registration for conflicting paths
+A2-9	Allow customising which OAuth routes get registered	built	Options array toggles discovery, each route, and registration
+A2-22	Publish a markdown template for analysis files	built	Template file added and referenced from docs
+A2-22	Template includes the six listed sections	built	All six present plus key takeaways
+A2-22	Refactor existing analyses to match template	partly	Seven of 26 done; remaining count stated in description
+A2-31	Generate third-channel 608 captions into the second output file	not_built	Only deletes empty output files; no extraction change
+A2-35	Stop the server error when response format is used in chat client	unclear	Image-only issue; server untouched; only one SDK validates
+A2-40	Make fresh dev environment tests pass, e.g. by capping Python version	built	Requires-python capped below 3.14 as the issue suggested
+A2-43	Include event loop identity in async client cache key	built	Loop id added as cache key argument
+A2-48	Parent container scrolls when dragging reorder item near its edge	partly	Scrolling logic lives only in a demo, not the library
+A2-51	Ansible full guide link leads to a repo guide using new CLI	partly	404 fixed but points to the outdated old-CLI repo
+A2-56	Add DuckDB database support	built	Plugin, driver, connection options, frontend login entry added

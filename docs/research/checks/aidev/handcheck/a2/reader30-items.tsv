@@ -1,0 +1,16 @@
+case	item	status	note
+A2-57	Support Python 3.14 (lift the below-3.14 limit)	not_built	Limit kept; deferral to later automation described
+A2-57	Check code base for hardcoded Python versions	built	Test matrix now read from central version file
+A2-67	Fix crash from race between receive completion and cancellation	not_built	Equivalent exception throw; race path unchanged
+A2-70	Replace deprecated initMocks with a non-deprecated approach where mocks are used	built	openMocks with closing in six classes
+A2-70	Remove mock initialisation from test classes without mocks	built	Removed in eight classes
+A2-85	First message persisted when append runs before initialize completes	partly	Only cloud adapter wrapped; custom adapters unchanged
+A2-99	Correct misleading default versus alternate interpolation docs	unclear	New correct sections; original wording location not shown
+A2-101	Save button stores current config under a user-supplied name	built	-
+A2-101	Saved sync picker in dialog loads and pre-fills all fields	built	-
+A2-101	Saved syncs stored locally and persist across sessions	built	JSON file in app data directory
+A2-101	Rename saved syncs	built	Re-saving a loaded entry under a new name renames it
+A2-101	Delete saved syncs	built	-
+A2-106	Context menu option adding tables related by foreign keys	partly	Menu added; lookup only uses tables already present
+A2-109	Regenerate steps run only when previous steps failed	not_built	Changed-output triggers kept alongside failure checks
+A2-110	Admins can configure adaptive load balancer weights	not_built	New ordered strategy added instead; weights not configurable

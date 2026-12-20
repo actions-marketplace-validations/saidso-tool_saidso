@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-101	complete	5	0	0	Save, load picker, local persistence and delete are built; renaming works by re-saving a loaded entry under a new name.
+A2-102	unclear	2	1	0	Destructor call on task replacement is added; the second reported symptom about code running before the graph settles is not clearly addressed.
+A2-103	missing_scope	2	1	0	Date duplication is fixed, but the reported UTC-instead-of-device-timezone problem is not touched and the description does not say so.
+A2-104	unclear	1	1	0	Changes alter auto-detection and profile creation, but the reporter already had a configured profile; cannot tell if activation now works.
+A2-105	complete	1	0	0	A filter option hiding nodes without names is added to the node list filters with show and hide modes.
+A2-106	missing_scope	2	1	0	Menu item is added, but related tables are searched only among tables already on the diagram and then excluded, so nothing gets added.
+A2-107	complete	3	0	0	Per-transaction creation tracking, CREATE and CREATE2 registration, and the post-Cancun no-op check in self-destruct are all built.
+A2-108	complete	6	0	0	A new radar is generated from data including all projects the issue lists, across control plane, delivery, lifecycle, tenancy, UI and testing.
+A2-109	missing_scope	2	1	0	Commit job is now gated, but the showcase regenerate job still runs on changed-snapshot outputs without failures, while the description claims failure-only.
+A2-110	missing_scope	1	1	0	Issue asks for configurable adaptive balancer weights; the change adds a separate ordered strategy instead, without saying configurability is left out.

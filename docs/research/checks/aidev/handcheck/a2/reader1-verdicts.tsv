@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-1	complete	1	0	0	The requested launch argument pointing the proxy at the system certificate store is added; extra setup check is a bonus.
+A2-2	complete	1	0	0	Short write now returns a non-nil error, matching the reported bug; extra end-of-file handling goes beyond the request.
+A2-3	unclear	1	1	0	Issue gives no cause for the hang; shortened timeouts and early exits may or may not stop it, changes cannot settle this.
+A2-4	complete	1	0	0	Issue reports a documentation versus behaviour mismatch; documentation now matches behaviour, which resolves the stated mismatch.
+A2-5	complete	4	1	1	Name property, keyed lookup and duplicate-name error are built; optional auto-generated name replaced by required name, disclosed in description.
+A2-6	complete	4	0	0	All four reported problems are addressed; hiding notification settings was only a hedged suggestion, so not counted.
+A2-7	missing_scope	2	1	0	Only the duplicate-marking config is fixed; the same typo the issue reports in the other dedup config is untouched and unmentioned.
+A2-8	complete	1	0	0	Button visibility now uses the live per-board role, so moderators on direct board routes keep the button.
+A2-9	complete	2	0	0	Existing discovery routes are no longer overridden and per-route options allow customising registration; documentation was only a fallback ask.
+A2-10	complete	4	0	0	Minimum size property, validation method, wiring into value validation and fluent method are all built, plus docs and tests.

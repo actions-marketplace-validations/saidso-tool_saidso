@@ -1,0 +1,13 @@
+case	item	status	note
+A2-81	Restore saved order for single-icon items when multi-icon apps present	built	Excluded namespaces filtered instead of early return
+A2-81	Stop saves from overwriting good saved order with randomised positions	built	Flag suppresses saves after partial restore
+A2-82	Remove quotation marks around notebook non-question description text	built	Wrapping quotes removed
+A2-83	Kanji character no longer causes errors in constraint expressions	unclear	Constant replaced by literal; may be a no-op for ANSI files
+A2-84	Improve crawler configuration so the crawler finishes	unclear	Config content unchanged; only JSON format and upload changed
+A2-85	First message persisted when append precedes initialize on remote runtime	partly	Only cloud adapter wrapped; custom history adapters not covered
+A2-86	Active stepper step not clipped at top when zoomed	built	Overflow set to visible on step link
+A2-87	Plugin devices appear with the user's token configuration	unclear	Legacy fields mapped; effect on device discovery not shown
+A2-88	Add typed generic sync map with similar API	built	All main methods wrapped with tests
+A2-88	Refactor existing sync map usages to the typed version	built	Health monitor and authorizers refactored
+A2-89	Stop intermittent length-limit error in Azure chat model calls	unclear	Error caught and truncated output returned; root cause not addressed
+A2-90	Use a correct last role for Mistral when agent has tools	built	Assistant roles converted to user for Mistral

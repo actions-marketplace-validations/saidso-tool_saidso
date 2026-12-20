@@ -1,0 +1,17 @@
+case	item	status	note
+A2-111	Status shows accurate context window for the Sonnet 4.5 model	built	Override map sets one million for two model ids
+A2-112	Tests requiring patch-level interpreter versions no longer fail at runtime	unclear	Only two tests in one file changed
+A2-113	Hook adds checkpoint trailer during active session	unclear	Fix assumes symlink cause; not confirmed by issue
+A2-114	No undefined icon key warning in log after license validation	built	Key existence checked with fallback
+A2-115	Security mode allowing everything except denylist matches	built	-
+A2-115	Argument matching field for rules	built	Substring match on joined arguments
+A2-115	Ask mode prompting when denylist matches	built	-
+A2-115	Denylist array in config with id, pattern, reason	built	Normalized and merged per agent
+A2-116	Remove the rule from the lint select list	built	-
+A2-116	Remove all suppression comments for that rule	built	Many files including notebooks
+A2-117	Set up coding agent instructions file for repository	built	-
+A2-118	Fix the canonicalized path dropped error	built	Strong reference kept in cache
+A2-119	Verbose extension listing shows psql's extra columns	unclear	Exact expected columns not stated
+A2-119	Verbose tablespace listing shows psql's extra columns	built	Privileges, options, size, description added
+A2-120	Advertise older protocol in negotiation when option is set	built	-
+A2-120	Serve older-protocol clients via the request event	built	Fallback parser and response added

@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-41	complete	1	0	0	Upgrade now checks the target version exists and stops with an error instead of reporting success.
+A2-42	complete	1	0	0	Delayed timer replaced with next-iteration scheduling as the issue proposed; handshake send no longer depends on the timer.
+A2-43	complete	1	0	0	Async client cache key now includes the event loop identity, so clients are no longer shared across loops.
+A2-44	complete	1	0	0	Repository instructions file for the coding agent is added, which is all the issue asked.
+A2-45	complete	1	0	0	Minimum and maximum file size options are added and enforced at download time, with docs.
+A2-46	unclear	1	0	0	Truncation added only to the full-render path; whether the crashing width check runs there depends on code not shown.
+A2-47	complete	1	0	0	The base path environment variable is read in the server constructor when the command-line value is absent.
+A2-48	missing_scope	1	1	0	Library does not auto-scroll the parent while dragging; only an example with hand-written scrolling is added.
+A2-49	complete	1	0	0	Children are no longer wrapped in an extra element when rendered as the link, so hover and padding land on the link.
+A2-50	missing_scope	5	1	0	Digest given in the version field yields a reference with an empty tag before the digest, which is not a valid pin.

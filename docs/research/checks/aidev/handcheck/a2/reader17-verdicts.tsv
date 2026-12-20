@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-71	unclear	1	0	0	Issue is a one-line suggestion; unclear whether it wants code changed or the guide to recommend the practice, which the PR does.
+A2-72	complete	1	0	0	Configurable create, update and delete timeouts are added to the resource schema; the SDK applies them to operation contexts.
+A2-73	missing_scope	7	6	0	Instructions file omits the issue's stated code standards and replaces its setup flow; repository structure only partly matches. Not disclosed.
+A2-74	complete	1	0	0	Fast path for identical types without type variables removes the costly union matching behind the hang; regression test added.
+A2-75	complete	5	0	0	Small plus button in the search row with tooltip, aria label, focus style, subtle styling, wired to the create-device handler.
+A2-76	complete	1	0	0	Sound level monitoring is now started at startup when enabled, registering processors for all sources including network streams.
+A2-77	complete	3	0	0	Internal structured-output tool is filtered from mixed tool calls and its content kept as text, for normal and streaming responses.
+A2-78	complete	1	0	0	Shell fallback is removed; spawning never uses a shell and a configuration error is raised instead, as the issue recommends.
+A2-79	complete	1	0	0	PowerShell terminals now always send formatted text with the call operator and quoting, so repeat runs format correctly.
+A2-80	missing_scope	6	1	0	Final inventory uses three tables grouped by library type rather than the two context-adequacy tables requested; not disclosed.

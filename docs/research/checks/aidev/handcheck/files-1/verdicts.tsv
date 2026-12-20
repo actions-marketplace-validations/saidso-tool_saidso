@@ -1,0 +1,100 @@
+case	file_kind	changed_test_code	reason
+F-1	product	no	doc generator script producing markdown about E2E tests; formatting only, not a test
+F-2	product	no	vendored pip command in a virtualenv directory, not tests
+F-3	test-support	yes	generated C# output in generator TestProjects, used as generator test baseline
+F-4	test	yes	GoogleTest TEST_P cases; changes EXPECT assertions
+F-5	test-support	yes	Next.js page in e2e fixture app used by end-to-end tests
+F-6	unclear	unclear	Python externals implementing IO runtime in test_workspace; role as product or test-only unclear
+F-7	test-support	yes	block test helper module (execute_block_test, mocks); changed default exec kwargs for tests
+F-8	test	yes	C++ TEST cases; renames a test description
+F-9	test-support	yes	abstract SQL test base class with setup helpers
+F-10	test	yes	gluesql test-suite test_case defining SQL assertions
+F-11	product	no	code generator that emits C# mock-server tests; shipped generator code
+F-12	test-support	yes	test base class with dump/compare helpers in tests project
+F-13	test-support	yes	ci-tests distribution template existing only for CI integration test runs
+F-14	test-support	yes	removed Vitest integration test configuration file
+F-15	test	yes	Cypress describe/it e2e spec removed
+F-16	test-support	yes	Playwright page object helper under e2e/helpers
+F-17	test-support	yes	static assertion helper class in Tests project, no tests itself
+F-18	test-support	yes	Playwright CLI auth automation helper for e2e tests; env var rename
+F-19	test	yes	ScalaTest AnyFunSuite integration test class; changed asserts and test config
+F-20	product	no	framework's shipped TestSuite constraint class for users
+F-21	product	yes	runner config module; one changed line inside mod tests TOML fixture
+F-22	product	yes	Rust tool module; only change is inside cfg(test) tests module
+F-23	product	yes	library source with Rust mod tests; adds #[test] functions
+F-24	product	yes	Rust tokenizer source; PR adds #[test] functions in its tests module
+F-25	product	unclear	optimizer module; shown hunks product, several patches omitted or cut
+F-26	product	yes	Rust dotenv parser; PR adds #[test] functions in tests module
+F-27	product	yes	Rust CLI command; PR adds #[test] in tests module
+F-28	product	yes	Rust store key module; PR adds #[test] functions and prefix list in tests module
+F-29	product	yes	config module; PR adds tests in cfg(test) mod tests
+F-30	product	yes	config schema module; one changed line inside mod tests
+F-31	product	yes	Rust library module; changed lines in its test module and doc example
+F-32	product	unclear	cache module likely with test module; patch cut off, visible part product only
+F-33	product	yes	compiler source with Rust test module; test assertion on has_self changed
+F-34	product	yes	Rust module whose changed lines are inside its cfg(test) tests module
+F-35	product	yes	Rust library module with cfg(test) tests module; formatting changes include lines inside tests
+F-36	product	yes	logging module with Rust mod tests; test assertions and new tests changed
+F-37	product	yes	Rust path utilities removed whole, including cfg(test) tests module
+F-38	product	yes	API handlers with Rust mod tests; test state constructors updated
+F-39	product	yes	agent context module; adds #[test] functions in test module
+F-40	product	no	library root of testing library; changes doc comments and module exports
+F-41	test	yes	unittest TestCase classes; reformats test bodies
+F-42	test-support	yes	test baseline reference output under testdata; entire file is test data
+F-43	test	yes	defines pytest test functions; PR adds one
+F-44	test	yes	defines pytest async test functions; adds flaky marker
+F-45	test	yes	pytest test module; formatting changes in test functions and data
+F-46	test	yes	defines unittest test methods for get_env_vars; added test and expectations
+F-47	test	yes	Jasmine describe/it acceptance spec; removes a test
+F-48	product	no	backend analysis module detecting test frameworks; only import changed
+F-49	unclear	unclear	removed examples file with no patch or other versions shown
+F-50	test	yes	pytest test functions; adds pytest marker
+F-51	test	yes	unittest test module; adds test methods
+F-52	test	yes	defines test_ functions with asserts for custom NPU ops
+F-53	test-support	yes	controller of spec/dummy Rails app used by tests
+F-54	test	yes	unittest TestCase; adds mock-patched test methods
+F-55	test	yes	pytest test classes; adds new test classes and helpers
+F-56	test-support	yes	Playwright UI test helper function under spec/util
+F-57	test-support	yes	spec/support Rails template generating the app used by specs
+F-58	test-support	yes	VCR/WebMock configuration under spec/support
+F-59	test-support	yes	torch.testing._internal OpInfo definitions; added expected-failure test skips
+F-60	test-support	yes	Mongoid model defined under spec/models for tests; blank line added
+F-61	test-support	yes	RSpec spec_helper with mock helpers and config, no tests
+F-62	product	no	standalone example main program printing JSON, no tests despite testing directory
+F-63	product	no	Prompt Studio feature that runs prompt test cases against LLMs, not test code
+F-64	product	no	shipped Testing namespace model for library users' directory emulator
+F-65	product	no	standalone dev script with main(), no test functions; import path change
+F-66	test-support	yes	testcontainers service setup in internal testing package for n8n test stacks
+F-67	test-support	yes	FakeHost test double and test context fixtures; adds fake SSH info
+F-68	test-support	yes	rswag swagger_helper spec configuration; added API tag entries
+F-69	test-support	yes	FactoryBot factory under spec/factories
+F-70	test-support	yes	Prisma fixture factory in internal testing package
+F-71	product	no	IntelliJ plugin UI panel; changes production method call
+F-72	product	no	documentation example app, import change only
+F-73	product	no	C++ library implementation, namespace rename only
+F-74	test-support	yes	FactoryBot factory under spec/factories; schema-annotation comment lines added and removed
+F-75	product	no	docs build script generating API sections from OpenAPI spec
+F-76	test-support	yes	vitest.config.ts test runner configuration; added define constant for tests
+F-77	product	no	adds schema validation function to tools spec module, outside any test module
+F-78	test-support	yes	vitest setup file with cleanup hooks, defines no tests
+F-79	test-support	yes	generated in-memory repo mock in tester module; patch missing but whole file is test double
+F-80	test-support	yes	selector ID constants existing for test targeting of tab bar
+F-81	test-support	yes	sample page in UITests.Shared used by UI tests; attribute changed
+F-82	test-support	yes	assertion utility class in TestUtil used by tests
+F-83	product	no	Sentry workflow condition handler, no tests
+F-84	product	no	CLI tool for manually exercising MCP server, not run by a test runner
+F-85	product	no	React page component, moves validation function
+F-86	test-support	yes	generated Lua golden output under tests/ compared by test runner
+F-87	test	yes	Go _test.go file; import reordering
+F-88	test-support	yes	scheduler/request factory helpers under tests/, no test functions
+F-89	test-support	yes	removed backported IsolatedAsyncioTestCase base class under tests/
+F-90	test	yes	RSpec spec file; changed lets and mocks in examples
+F-91	test	yes	pytest test functions added
+F-92	test	yes	test module with test functions; import reorder
+F-93	test	yes	JUnit SpringBootTest integration test; helper method changed
+F-94	test	yes	unittest TestCase file; added warm start test methods
+F-95	test	yes	pytest e2e test module; fixture body changed
+F-96	product	no	crewai CLI module; test command is product functionality
+F-97	product	yes	Rust cost module; PR adds cfg(test) mod tests declaration
+F-98	product	no	SDK grep tool implementation, no tests
+F-99	product	no	Tauri quit coordination code; changes stop before the test module

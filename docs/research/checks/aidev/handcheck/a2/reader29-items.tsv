@@ -1,0 +1,16 @@
+case	item	status	note
+A2-57	Support Python 3.14 by lifting the below-3.14 version cap	not_built	Cap stays below 3.14; 3.14 added then removed in later commits
+A2-57	Check codebase for hardcoded Python versions blocking upgrade	built	Hardcoded workflow version replaced by central config and dynamic matrix
+A2-67	Fix runtime crash from race between receive completion and cancellation	not_built	Equivalent exception throw; race itself untouched; test does not exercise race
+A2-70	Replace deprecated mock initialization where mocks are needed	built	Six classes switched to new API with cleanup
+A2-70	Remove mock initialization from test classes without mocks	built	Eight classes cleaned, including the named example
+A2-85	Persist first message when append runs before thread initialize completes	partly	Only cloud adapter wrapped; custom adapters unaffected
+A2-99	Correct misleading default and alternate interpolation documentation	unclear	Additions only; original misleading text location not in changes
+A2-101	Save button stores current sync configuration under a user-given name	built	Inline name input with save
+A2-101	Saved sync picker in dialog that pre-fills all fields	built	Dropdown loads options into all fields
+A2-101	Saved syncs stored locally and persist across sessions	built	JSON file in app data directory
+A2-101	Rename saved syncs	built	Via re-save of loaded entry; dedicated rename command removed
+A2-101	Delete saved syncs	built	Delete button and backend command
+A2-106	Context menu option adding tables with foreign key links to selected table	partly	Menu exists but candidate tables are always already present, so none added
+A2-109	Regenerate snapshot jobs run only when previous test steps failed	partly	Final condition also triggers on changed-snapshot outputs, as before
+A2-110	Let admins configure adaptive load balancer weights such as same-channel boost	not_built	New ordered strategy added; adaptive weights stay hardcoded

@@ -1,0 +1,22 @@
+case	item	status	note
+A2-1	Pass system CA bundle to mitmproxy via upstream trusted CA option	built	Launch args now set the trusted CA option to system bundle.
+A2-2	Return a real error when write is short instead of nil	built	Returns the standard short-write error.
+A2-3	Deployment to custom domain web app completes without hanging	unclear	Timeout shortened and errors caught; cause of hang not established.
+A2-4	Resolve mismatch between documented and actual span storage	built	Docs updated to say spans live in the database.
+A2-5	Add a name to each interaction input	built	Name added, but made required rather than optional.
+A2-5	Access inputs by name from results and validation context	built	Keyed collection returned and used in validation context.
+A2-5	Generate a name automatically when none is specified	not_built	Disclosed: name made required instead of auto-generated.
+A2-5	Throw clear error on duplicate input names	built	Collection constructor throws on duplicate names.
+A2-6	Login opens the browser rather than a command window	built	Windows start command given empty title argument.
+A2-6	Launch banner matches configured web search provider	built	Tavily now listed in launch banner.
+A2-6	Auto-install missing mcporter dependency like ripgrep	built	Attempts global install with fallback message.
+A2-6	Notification prefs no longer show object placeholder	built	Non-boolean values fall back to showing default.
+A2-7	Fix missing params prefix in duplicate-marking config	built	Prefix added.
+A2-7	Fix same typo in the other dedup config	not_built	No change to that config; not mentioned in pull request.
+A2-8	Show mod queue button using live board role data	built	Uses current board role for the account.
+A2-9	Do not silently override existing OAuth discovery routes	built	Skips registration when a route already exists.
+A2-9	Allow customising which OAuth routes get registered	built	Options array toggles each route separately.
+A2-10	Add MinFileSize property to file input base	built	-
+A2-10	Add minimum size validation method	built	-
+A2-10	Apply minimum size check in value validation	built	Single and multiple file paths covered.
+A2-10	Add MinFileSize fluent extension method	built	-

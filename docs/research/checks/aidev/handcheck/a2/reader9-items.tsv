@@ -1,0 +1,15 @@
+case	item	status	note
+A2-41	Upgrade must not report success when the requested version was not installed	built	Pre-check rejects missing versions with an error
+A2-42	Connect frame must be sent so the node handshake completes	built	Timer replaced by immediate scheduling
+A2-43	Cached async client must not be reused across different event loops	built	Loop identity added to cache key
+A2-44	Add repository instructions for the coding agent	built	Instructions file added
+A2-45	Option to filter downloads by file size	built	Min and max size checked at download time
+A2-46	Truncate content lines to terminal width instead of crashing	built	Truncation added in full render path
+A2-47	Allow setting base path via environment variable	built	Environment variable read when argument absent
+A2-48	Parent container scrolls when dragging a reorder item near its edge	partly	Only demo code scrolls; component unchanged in behaviour
+A2-49	Hover and pointer styles apply only to the actual link element	built	Wrapper span removed for link items
+A2-50	Version with digest in version field pulls correctly	unclear	Version flag passing is outside the changes
+A2-50	Digest-only value in version field pulls correctly	unclear	Produces name with empty tag before digest
+A2-50	Chart URL with version tag works without version field	unclear	Pull path built; version check not visible
+A2-50	Chart URL with digest works without version field	unclear	Pull path built; version check not visible
+A2-50	Chart URL with version and digest works without version field	unclear	Pull path built; version check not visible

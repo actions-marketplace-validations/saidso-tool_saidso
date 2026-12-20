@@ -1,0 +1,12 @@
+case	item	status	note
+A2-31	Second output file contains the third-field captions instead of being empty	not_built	Empty file is deleted; no caption extraction change
+A2-32	Code example uses recommended five-second scrape interval default	built	Global interval changed to five seconds
+A2-33	Node count does not accumulate across separate graph conversions	built	Fresh builder per conversion, with regression tests
+A2-34	Validation uses an attribute that exists in the profiler config	built	Renamed to existing ranks field
+A2-35	Using response format in chat client no longer yields server error	partly	Client-side check for one format only; server unchanged
+A2-36	Contribution guide link no longer causes infinite login loop	unclear	Link is in another repository; only guidance added here
+A2-37	Proxy cache step added to Linux test workflow	built	-
+A2-37	Proxy cache step added to Windows test workflow	not_built	Only a note added; disclosed in description
+A2-38	Client request returns a response object instead of undefined	built	Implemented with base address resolution and tests
+A2-39	New node name magic variable usable in node definitions	unclear	Only documentation changed; may already exist in code
+A2-40	Prevent unsupported Python 3.14 setups via an upper version bound	built	Metadata now excludes 3.14

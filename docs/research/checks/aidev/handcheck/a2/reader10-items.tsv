@@ -1,0 +1,15 @@
+case	item	status	note
+A2-41	Upgrade must not report success when the requested version cannot be installed	built	Version existence checked before upgrade; error shown otherwise
+A2-42	Node completes handshake: connect frame is actually sent after queueing	built	Timer replaced with next-iteration scheduling
+A2-43	Cached async client must not be shared across different event loops	built	Loop id added to cache key
+A2-44	Set up repository instructions for the coding agent	built	Instructions file added
+A2-45	Option to filter downloaded files by file size	built	Min and max size settings enforced in downloader
+A2-46	Content lines silently truncated to terminal width instead of crashing	unclear	Only full-render path changed; assertion location not shown
+A2-47	Base path settable through an environment variable	built	Read in constructor when not set on command line
+A2-48	Dragging a reorder item near the edge scrolls the overflowing parent	partly	Only a demo with manual scroll logic; library unchanged
+A2-49	Hover and pointer styles apply to the actual link, not a larger wrapper	built	Wrapper removed when rendering as child link
+A2-50	Chart URL with version tag pulls without version flag	built	URL used as-is; tests added
+A2-50	Chart URL with digest pulls by digest	built	URL used as-is; tests added
+A2-50	Chart URL with version and digest pulls correctly	built	URL used as-is; tests added
+A2-50	Version field holding version plus digest pulls the pinned chart	built	Joined into tag-at-digest reference
+A2-50	Version field holding only a digest pins the chart	partly	Produces empty tag before digest; test asserts malformed form

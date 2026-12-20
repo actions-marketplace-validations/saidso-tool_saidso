@@ -1,0 +1,25 @@
+case	item	status	note
+A2-91	Replace manual datapoint-to-JSON helpers with serde-based serialization	built	Helpers deleted; serde serializers with empty defaults added
+A2-92	Stop connection-terminated error in billing quota job	unclear	Query split; real cause of termination not shown
+A2-93	Resume old bookmarked workflows from document store without serialization exception	built	Obsolete property re-added for compatibility
+A2-94	Isolated cron jobs run normally while a node is connected	unclear	Per-job lanes for scheduled runs; stuck task not addressed
+A2-95	Graph build errors name the project that holds the invalid reference	built	Referrer list prepended to the error message
+A2-96	Add Ruby parser dependency	built	-
+A2-96	Configure Ruby parser initialization	built	-
+A2-96	Map .rb extension to Ruby	built	-
+A2-96	Handle Ruby file names such as Rakefile and Gemfile	not_built	Only the extension glob was added
+A2-96	Extract Ruby classes and modules	built	Class and module queries added
+A2-96	Extract instance and class methods	partly	Only plain method nodes; singleton methods not queried
+A2-96	Handle attr_accessor, attr_reader, attr_writer	not_built	No specific handling
+A2-96	Handle blocks and lambdas	not_built	No query for blocks or lambdas
+A2-96	Create Ruby test files with various patterns	built	Three extraction tests added
+A2-96	Test with real-world Ruby codebases	unclear	Manual testing step; not visible in changes
+A2-97	Classify scope-related 403 as auth error, not rate limit	partly	Only the skip reason uses stored failure counts
+A2-97	Clear error message pointing to the OAuth scope problem	not_built	-
+A2-97	Token-specific cooldown should not block all models	not_built	-
+A2-97	CLI command to reset provider cooldowns	not_built	-
+A2-98	Disable or ignore video locally when remote rejects it	built	Track inactive and its control session closed
+A2-98	Video RTP timeout must not hang up the call	built	Inactivity timer stops once the session closes
+A2-98	Audio-only call stays established	built	Test checks audio session stays open
+A2-99	Correct misleading default/alternate interpolation documentation	not_built	Only additions; existing misleading lines untouched
+A2-100	Parse argument list without parentheses without a null reference exception	built	Missing token with diagnostic returned

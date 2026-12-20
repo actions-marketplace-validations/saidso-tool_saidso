@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-31	missing_scope	1	1	0	Issue wants third-field captions written to the second file; patch only deletes empty files, extracting nothing new, and does not say so.
+A2-32	complete	1	0	0	The documented example now uses the recommended five-second interval instead of sixty seconds.
+A2-33	complete	1	0	0	Each conversion now gets a fresh builder, so node counts no longer accumulate across separate graph conversions.
+A2-34	complete	1	0	0	The missing attribute reference is replaced with the existing config field throughout the validation and init code.
+A2-35	missing_scope	1	1	0	Server error remains; only one client library rejects one format value, not the structured schema format or chat client path.
+A2-36	unclear	1	1	0	Reported broken link lives in another repository and the issue asks for no specific change here; added guidance cannot settle it.
+A2-37	complete	2	1	1	Linux test workflow gets the cache; Windows test workflow is left with a note, and the description discloses this.
+A2-38	complete	1	0	0	Client request now resolves the path against its base address and returns the real response, with tests.
+A2-39	unclear	1	1	0	Changes only document the variable; whether it already exists in code outside the changes cannot be told from the patches.
+A2-40	complete	1	0	0	The issue's suggested upper bound on supported Python versions is added to package metadata with a test.

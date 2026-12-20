@@ -1,0 +1,20 @@
+case	item	status	note
+A2-51	Fix the 404 full-guide link in the Ansible docs	built	All links now point to an existing repo
+A2-51	Link leads to a repo with the full guide using the new CLI	not_built	Points to the repo the issue calls outdated, old CLI
+A2-52	CLI context command with url and goal runs the context agent	built	New subcommand, options and handler added
+A2-53	Checkbox root or indicator gets data-invalid inside an invalid field	built	Validity mapping added to shared checkbox style hooks
+A2-54	Add gromacs variant arguments to model deviation argument info	built	New argument function wired into the variant
+A2-54	Include docs reflecting settings used in the generator	built	Docs for each setting with defaults
+A2-55	Auto-repair missing refinery worktree from bare repo before starting	built	Repair function with mayor fallback as last resort
+A2-55	Doctor fix creates the worktree from bare repo instead of erroring	built	Fix now adds worktree on default branch
+A2-56	Add DuckDB database support as a plugin	built	Plugin, driver, registration and login UI added
+A2-56	Allow SQL queries directly on csv and parquet files	built	Through raw SQL; validation helper is unused
+A2-57	Support Python 3.14 by lifting the below-3.14 limit	not_built	Bound kept; description states deferral to a later upgrade
+A2-57	Check codebase for hardcoded Python versions	built	Workflow version moved to a central config file
+A2-58	No relative-path internal module mock left in the compose test	not_built	Now mocks a new internal module by relative path
+A2-58	Use network interception handlers for external requests instead	not_built	No such handlers added
+A2-58	All existing tests continue to pass	unclear	Cannot be checked from the patches
+A2-59	Quoted search returns only the exact phrase, not mangled terms	not_built	No change to search query handling
+A2-59	Respect boolean or regex syntax users type in searches	not_built	No change to search code
+A2-59	Document the supported search syntax	built	New help page with route and tests
+A2-60	Version script includes tools and plugins packages for publishing	built	Reads workspace config and skips private packages
