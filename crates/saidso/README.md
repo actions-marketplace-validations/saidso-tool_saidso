@@ -88,6 +88,26 @@ saidso block disable B2
 - If saidso's settings changed outside its CLI, `saidso block/allow/mute/r5-agent` refuse to save until you review them and run `saidso config accept`, so a change you didn't make is never signed in by accident.
 - `saidso mute` stops all warnings and blocks at once.
 
+## Other agents: Codex, Copilot, Cursor
+
+saidso also watches [Codex](https://developers.openai.com/codex), GitHub Copilot (the CLI and agent mode in VS Code) and Cursor, with the same rules:
+
+```sh
+saidso install --agent codex      # ~/.codex/hooks.json; then approve the hooks in Codex's /hooks
+saidso install --agent copilot    # ~/.copilot/hooks/saidso.json
+saidso install --agent cursor     # ~/.cursor/hooks.json
+```
+
+`--project` installs into the repository instead (`.codex/hooks.json`, `.github/hooks/saidso.json`, `.cursor/hooks.json`); those files then hold your machine's paths, so don't commit them. `saidso uninstall --agent <agent>` removes them. How they differ from Claude Code:
+
+- **Disputes:** none of them can hand a decision to you, so a disputed block stays blocked. saidso tells you the finding ID; run `saidso allow once F-…` in your own terminal and ask the agent to retry.
+- **Codex** doesn't tell hooks a command's exit code, so a test or build counts as failed or passed only when its output says so (for example `test result: FAILED`).
+- **Copilot** can't show you a message while it works; saidso's notes reach you when the agent stops.
+- **Cursor** shows saidso's notes when you send your next message. Cursor also runs Claude Code's hooks; saidso ignores them there, so nothing is counted twice.
+- Codex support was checked against Codex's source. **Copilot and Cursor support is built from their hook documentation and hasn't yet been tried against the agents themselves.**
+
+`saidso status` and `saidso findings` cover every agent; `saidso findings --detail F-…` shows which agent a finding came from.
+
 ## Protecting saidso's settings
 
 saidso's settings (`config.json`, `allow.txt`) are written only by its CLI, which signs them (`config.sig`). The hook never rewrites them. If they change any other way, you get a warning at the end of each turn and a `G1-SELF` finding until you check them (`saidso config show`) and, if the change was yours, accept it (`saidso config accept`). Editing `allow.txt` by hand also needs `config accept`.
