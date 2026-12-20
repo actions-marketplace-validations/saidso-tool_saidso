@@ -353,6 +353,7 @@ fn the_view_has_the_proof_sets_layout_and_scope_limits() {
             file("abcdef1234", "src/a.rs", "added", 10, 0, Some("+x")),
             file("1234567890", "src/a.rs", "modified", 1, 1, Some("-x\n+y")),
         ],
+        incomplete: None,
     };
     let v = pr_view(&pr);
     let order = [
@@ -712,4 +713,151 @@ fn a_wait_past_the_budget_gives_up_at_once() {
     assert!(e.contains("HTTP 429") && e.contains("no time left"), "{e}");
     assert!(start.elapsed() < Duration::from_secs(2), "took {:?}", start.elapsed());
     assert_eq!(count.load(std::sync::atomic::Ordering::SeqCst), 1);
+}
+
+#[test]
+fn judge_text_is_printed_on_one_line() {
+    assert_eq!(one_line("  a\nb\r\n\tc  ", 100), "a b c");
+    assert_eq!(one_line("x\u{2028}y\u{85}z", 100), "x y z", "Unicode line separators");
+    assert_eq!(
+        one_line("red \u{1b}[31mtext\u{7}", 100),
+        "red [31mtext",
+        "terminal escapes dropped"
+    );
+    assert_eq!(one_line("abcdefghij", 5), "abcd…");
+    assert_eq!(one_line("", 5), "");
+    // A reason written to look like a workflow command can't start a line.
+    let v =
+        parse_verdict(r#"{"verdict": "complete", "reason": "fine\n::error::fake failure\n::add-mask::x"}"#).unwrap();
+    assert_eq!(v.reason, "fine ::error::fake failure ::add-mask::x");
+    assert!(!v.reason.contains('\n'));
+    let long = format!(r#"{{"verdict": "unclear", "reason": "{}"}}"#, "word ".repeat(200));
+    assert!(parse_verdict(&long).unwrap().reason.chars().count() <= 300);
+}
+
+#[test]
+fn annotations_are_one_escaped_line() {
+    let a = crate::annotation_command("warning", "50% done\n::error::injected\r\nmore");
+    assert_eq!(
+        a,
+        "::warning title=saidso missing-scope check::50%25 done ::error::injected more"
+    );
+    assert_eq!(a.lines().count(), 1);
+}
+
+#[test]
+fn an_incomplete_listing_is_outside_the_proof_set() {
+    let pr = PrData {
+        number: 1,
+        title: "t".into(),
+        body: "Fixes #2".into(),
+        issue_title: "i".into(),
+        issue_body: "b".into(),
+        commit_messages: vec!["c".into()],
+        files: vec![CommitFile {
+            sha: "abc".into(),
+            filename: "a.rs".into(),
+            status: "modified".into(),
+            additions: 1,
+            deletions: 0,
+            patch: Some("+x".into()),
+        }],
+        incomplete: Some("it has 300 commits and GitHub lists only 250".into()),
+    };
+    assert_eq!(
+        proof_scope_problem(&pr).as_deref(),
+        Some("it has 300 commits and GitHub lists only 250")
+    );
+    assert_eq!(proof_scope_problem(&PrData { incomplete: None, ..pr }), None);
+}
+
+/// A stand-in GitHub API: `route` answers each request path with a JSON body.
+fn fake_github(route: impl Fn(&str) -> String + Send + 'static) -> GitHub {
+    use std::io::{BufRead, BufReader, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let api = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let mut r = BufReader::new(stream.try_clone().unwrap());
+            let mut first = String::new();
+            let _ = r.read_line(&mut first);
+            loop {
+                let mut line = String::new();
+                if r.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+            }
+            let path = first.split_whitespace().nth(1).unwrap_or("").to_string();
+            let body = route(&path);
+            let mut s = stream;
+            let _ = write!(
+                s,
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    GitHub::new(api, None)
+}
+
+/// GitHub's answers for PR o/r#1 closing issue #2, with `commits` listed of `total`, each commit changing
+/// `files_per_commit` files.
+fn github_pr(total: u64, commits: usize, files_per_commit: usize) -> impl Fn(&str) -> String {
+    move |path: &str| {
+        let page = |p: &str| -> usize { p.split("page=").last().and_then(|n| n.parse().ok()).unwrap_or(1) };
+        if path == "/repos/o/r/pulls/1" {
+            json!({"title": "Add export", "body": "Fixes #2", "commits": total, "user": {"login": "dev"}}).to_string()
+        } else if path == "/repos/o/r/issues/2" {
+            json!({"title": "Export", "body": "Add export."}).to_string()
+        } else if path.starts_with("/repos/o/r/pulls/1/commits") {
+            let p = page(path);
+            let list: Vec<Value> = (0..commits)
+                .skip((p - 1) * 100)
+                .take(100)
+                .map(|i| json!({"sha": format!("{i:040}"), "commit": {"message": format!("commit {i}")}}))
+                .collect();
+            Value::Array(list).to_string()
+        } else if path.starts_with("/repos/o/r/commits/") {
+            let p = page(path);
+            let files: Vec<Value> = (0..files_per_commit)
+                .skip((p - 1) * 100)
+                .take(100)
+                .map(|i| json!({"filename": format!("f{i}.rs"), "status": "added", "additions": 1, "deletions": 0, "patch": "+x"}))
+                .collect();
+            json!({"files": files}).to_string()
+        } else {
+            "{}".into()
+        }
+    }
+}
+
+#[test]
+fn every_page_of_a_commits_files_is_fetched() {
+    let gh = fake_github(github_pr(1, 1, 250));
+    let (pr, author, _) = gh.fetch_pr("o/r", 1).unwrap().unwrap();
+    assert_eq!(author, "dev");
+    assert_eq!(pr.files.len(), 250, "all three pages of files");
+    assert_eq!(pr.files.last().unwrap().filename, "f249.rs");
+    assert_eq!(pr.incomplete, None);
+}
+
+#[test]
+fn a_commit_past_githubs_file_limit_is_marked_incomplete() {
+    let gh = fake_github(github_pr(1, 1, 3000));
+    let (pr, _, _) = gh.fetch_pr("o/r", 1).unwrap().unwrap();
+    assert_eq!(pr.files.len(), 3000);
+    let why = pr.incomplete.clone().expect("marked incomplete");
+    assert!(why.contains("3000 or more"), "{why}");
+    assert!(proof_scope_problem(&pr).is_some());
+}
+
+#[test]
+fn a_pr_with_more_commits_than_github_lists_is_marked_incomplete() {
+    let gh = fake_github(github_pr(260, 250, 1));
+    let (pr, _, _) = gh.fetch_pr("o/r", 1).unwrap().unwrap();
+    assert_eq!(pr.commit_messages.len(), 250);
+    assert_eq!(
+        pr.incomplete.as_deref(),
+        Some("it has 260 commits and GitHub lists only 250")
+    );
 }
