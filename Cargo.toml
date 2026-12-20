@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["tools/evidence", "tools/pyrand", "tools/research", "tools/testfiles"]
+members = ["tools/aidev", "tools/evidence", "tools/pyrand", "tools/research", "tools/swechat", "tools/testfiles"]
 
 [workspace.package]
 edition = "2024"
