@@ -50,7 +50,7 @@ inputs:
     required: false
     default: "false"
   version:
-    description: "saidso release to use (default: this action's tag, else the latest release)"
+    description: "saidso release to use (default: the release this action is pinned to, by tag or by its commit)"
     required: false
     default: ""
   github-token:
@@ -73,10 +73,24 @@ runs:
         repo="${ACTION_REPO:-saidso-tool/saidso}"
         tag="$WANT"
         if [ -z "$tag" ]; then
-          case "$ACTION_REF" in v[0-9]*) tag="$ACTION_REF" ;; esac
-        fi
-        if [ -z "$tag" ]; then
-          tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          case "$ACTION_REF" in
+            v[0-9]*) tag="$ACTION_REF" ;;
+            "")
+              # Run from a checkout (`uses: ./`): there is no pin to follow.
+              tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+              echo "::notice::saidso: using the latest release, $tag (set the version input to pin one)"
+              ;;
+            *)
+              # Pinned to a commit: use the release tagged at that commit, never whatever was released last.
+              if printf '%s' "$ACTION_REF" | grep -Eq '^[0-9a-f]{40}$'; then
+                tag=$(gh api --paginate "repos/$repo/tags" --jq ".[] | select(.commit.sha == \"$ACTION_REF\") | .name" | grep -E '^v[0-9]' | head -n1 || true)
+              fi
+              if [ -z "$tag" ]; then
+                echo "::error::saidso: pin the action to a release tag (e.g. @v0.3.1) or a release's commit, or set the version input; '$ACTION_REF' is neither"
+                exit 1
+              fi
+              ;;
+          esac
         fi
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) plat=linux-x86_64; ext=tar.gz ;;
