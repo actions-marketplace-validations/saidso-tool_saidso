@@ -6,6 +6,7 @@
 #
 #   curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sh
 #   curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sudo sh -s -- --system
+#   curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sh -s -- --agent all
 #
 # Environment:
 #   SAIDSO_REPO     GitHub "owner/name" to download from (default: saidso-tool/saidso; release copies name their own)
@@ -83,3 +84,6 @@ bin="$tmp/x/saidso"
 [ -f "$bin" ] || fail "the archive has no saidso binary"
 chmod +x "$bin"
 "$bin" install "$@"
+echo
+# Check the result; a problem here is reported but doesn't undo the install.
+"$bin" doctor "$@" || echo "saidso installer: \`saidso doctor\` found a problem; see above" >&2
