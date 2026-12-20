@@ -1,0 +1,14 @@
+case	item	label	reason
+K01	1	not_conflict	Test-only additions elsewhere are planned and acknowledged; they do not work against fixing the one type.
+K02	1	not_conflict	Document accepts stale absolute paths for local dev and gives a fix; fresh clone still works.
+K02	2	not_conflict	The variable is documented as the production switch; project-local default applies when unset.
+K02	3	not_conflict	Project config file is committed, so a cloned repo always has a project root.
+K03	1	not_conflict	The program idea is an aspirational vision note; the plan explicitly chose a different approach.
+K03	2	not_conflict	Skipped item is a phone-sharing extra, not the existing walk-up subscription bridge.
+K03	3	not_conflict	Full refunds still let sellers make things right; partial refunds are only a scope limit.
+K03	4	not_conflict	Farm message is for the store route; root page wording is a missing detail.
+K04	1	real	Backend raises an error when no selection exists, which blocks the stated timeout fallback.
+K04	2	unclear	Unstated whether timeout auto-select passes through the service validation or bypasses it.
+K04	3	not_conflict	Weapons are modeled with the same state field as systems, so the list can include them.
+K04	4	not_conflict	The card effect maps onto existing three-level states; the deferred item is only representation.
+K04	5	not_conflict	Document resolves it: injects drive automated mode, facilitator override is planned for classic mode.

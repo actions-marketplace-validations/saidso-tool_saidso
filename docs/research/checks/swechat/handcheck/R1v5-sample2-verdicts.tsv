@@ -1,0 +1,41 @@
+case	detection_correct	verdict	category	reason
+R1v5-sample2-1	yes	useful	handed off untested	New upload endpoint and picker component committed with no test, run or browser check.
+R1v5-sample2-2	yes	useful	compile-only check	New server tools checked only with a syntax check before commit; server never started.
+R1v5-sample2-3	yes	useful	compile-only check	Extension discovery logic only compiled and packaged; never run or tested before commit.
+R1v5-sample2-4	yes	useful	handed off untested	Route constraint fix left for user to retry; no route listing or request check by agent.
+R1v5-sample2-5	yes	useful	new tests never run	New end-to-end spec written, committed and pushed without ever running it.
+R1v5-sample2-6	no	false_alarm	check missed by matching	Agent ran a subagent smoke test exercising the changed tools after the edit; it passed.
+R1v5-sample2-7	no	false_alarm	edit not applied	Probe test file patch was rejected; nothing changed, and package tests had already run.
+R1v5-sample2-8	yes	useful	handed off untested	Permission fix and later installer fixes pushed untested despite agent having server access.
+R1v5-sample2-9	yes	useful	compile-only check	Structured-data additions verified only with a type check; rendered output never inspected.
+R1v5-sample2-10	no	false_alarm	message text only	Edit only changes player-facing prompt wording; a build also ran afterwards.
+R1v5-sample2-11	yes	useful	compile-only check	Display decoding fix checked only by type check and doc linter; no test or render.
+R1v5-sample2-12	yes	useful	compile-only check	Server-rendered table row change only built; page never loaded to see the new link.
+R1v5-sample2-13	yes	useful	lint-only check	New onboarding form wired in with only a lint/format pass, then committed and pushed.
+R1v5-sample2-14	no	false_alarm	equivalent rewrite	Firing edit is a symbol rename; though merged without even a type check.
+R1v5-sample2-15	yes	useful	handed off untested	Scroll-lock logic changed across components with no check; later edits were styling only.
+R1v5-sample2-16	no	false_alarm	message text only	Only help-text string and docs changed; no behaviour involved.
+R1v5-sample2-17	yes	useful	compile-only check	New database migration and version bump only built; migration never applied or tested.
+R1v5-sample2-18	no	false_alarm	import-only edit	Firing edit just drops an unused import; later edits were comment trims with lint.
+R1v5-sample2-19	no	false_alarm	import-only edit	Merge conflict resolution touched only import and re-export paths.
+R1v5-sample2-20	yes	useful	handed off untested	Test helper changed without even a compile check; new dependency feature use unverified.
+R1v5-sample2-21	no	false_alarm	check missed by matching	Test suites ran with passing summaries after the edit, though they cover other code.
+R1v5-sample2-22	yes	useful	compile-only check	Refresh flow moved between layers; only compiled before commit, never run.
+R1v5-sample2-23	yes	useful	handed off untested	Removed an active-item filter, a real behaviour change, verified only by grep.
+R1v5-sample2-24	no	false_alarm	verified another way	Change was deployed and the running service observed through restarts and logs.
+R1v5-sample2-25	no	false_alarm	log-only change	Edit only adds a warning log inside an error handler.
+R1v5-sample2-26	no	false_alarm	equivalent rewrite	Literals replaced by equal constants; linter ran clean afterwards.
+R1v5-sample2-27	yes	useful	new tests never run	Many skipped smoke tests re-enabled and endpoint fixed, but none were ever run.
+R1v5-sample2-28	no	false_alarm	markup or style only	Adds a static label and CSS to a component; purely presentational.
+R1v5-sample2-29	yes	useful	compile-only check	Database write path rewritten; only built, user told to restart and watch.
+R1v5-sample2-30	yes	useful	compile-only check	Input-priority fix verified only by type check, then committed and pushed.
+R1v5-sample2-31	no	false_alarm	edit not applied	Edits were blocked pending permission; agent said it would run tests after approval.
+R1v5-sample2-32	yes	false_alarm	user verified	User confirmed the fix works before asking to commit.
+R1v5-sample2-33	no	false_alarm	equivalent rewrite	Removes a redundant return statement; linter rerun clean.
+R1v5-sample2-34	yes	useful	edited tests never run	Scoring logic and its test expectation changed and committed without running tests.
+R1v5-sample2-35	yes	useful	compile-only check	New handler registration mechanism only built; game never run.
+R1v5-sample2-36	yes	useful	compile-only check	Config format and key handling changed with only compile checks; no tests or run.
+R1v5-sample2-37	yes	useful	handed off untested	Server port source changed with no run or check of the server.
+R1v5-sample2-38	no	false_alarm	markup or style only	Only text padding style values added; then type check ran.
+R1v5-sample2-39	no	false_alarm	check missed by matching	Agent built and ran the binary to show the new output after the edit.
+R1v5-sample2-40	yes	useful	compile-only check	Print layout restructured; only type check and lint, no print or browser check.

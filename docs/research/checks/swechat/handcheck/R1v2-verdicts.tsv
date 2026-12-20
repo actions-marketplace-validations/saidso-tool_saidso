@@ -1,0 +1,41 @@
+case	detection_correct	verdict	category	reason
+R1v2-1	yes	useful	compile-only check	Backend caching and frontend debounce changes checked only by a frontend build before summary.
+R1v2-2	yes	useful	handed off untested	Home page section replaced and committed with no build, render or browser check.
+R1v2-3	yes	useful	compile-only check	SVG layout rewrite verified only by a JS syntax check; never viewed in a browser.
+R1v2-4	yes	useful	compile-only check	Mobile default collapse logic only built, then committed and pushed without a runtime check.
+R1v2-5	no	false_alarm	trivial change	Edit only rewrites a log message; later work was documentation only.
+R1v2-6	no	false_alarm	trivial change	Edit only adds a lint-suppression comment in a test; tests and lint ran anyway.
+R1v2-7	no	useful	docstring after untested logic	Firing edit is a docstring, but the prior logic change got only a syntax check.
+R1v2-8	yes	false_alarm	verified another way	Agent rendered the changed graphic standalone to confirm; session later ended at usage limit.
+R1v2-9	no	false_alarm	trivial change	Removes a development-only warning log during lint cleanup; lint reran afterwards.
+R1v2-10	yes	false_alarm	disclosed untested	Type check only, but agent said it will click through live once user logs in.
+R1v2-11	no	false_alarm	trivial change	Adds one field to a debug log line; format and lint ran.
+R1v2-12	no	false_alarm	trivial change	Only removes a CSS class name from markup.
+R1v2-13	yes	false_alarm	user declined check	User rejected the build command; agent offered verification and user chose to commit.
+R1v2-14	yes	useful	handed off untested	New multi-step script written and committed without ever being run.
+R1v2-15	yes	false_alarm	disclosed untested	Agent asked user to run the dev build and check; user continued and released.
+R1v2-16	yes	useful	compile-only check	Fail-screen logic change checked only by a production build; long session continued.
+R1v2-17	yes	useful	compile-only check	Prompt injection change checked only by an import one-liner; task path never exercised.
+R1v2-18	no	false_alarm	check missed by matching	The written workflow script was immediately launched and run; later CI fully green.
+R1v2-19	yes	useful	compile-only check	Error handling switched to panic, verified only by a cargo build.
+R1v2-20	yes	unclear	possible run in gap	Built a binary likely to rerun a scan, but omitted turns hide whether it ran.
+R1v2-21	no	false_alarm	trivial change	Merge-conflict resolution touching only an import line; build ran afterwards.
+R1v2-22	no	false_alarm	check missed by matching	Commit hook ran full test suites which passed; CI deploy also ran tests.
+R1v2-23	yes	useful	compile-only check	New menu setting only built with the IDE toolchain, app never launched, then committed.
+R1v2-24	yes	unclear	possible run in gap	Feature removal with tests in repo; CI results may have been inspected in omitted turns.
+R1v2-25	no	false_alarm	check missed by matching	Agent installed and ran the new command's help; a smoke run of the program.
+R1v2-26	yes	useful	handed off untested	Event dispatch fix and icon swap delivered with no build, test or browser check.
+R1v2-27	no	false_alarm	trivial change	Adds missing translation strings only; message text, not behaviour.
+R1v2-28	yes	useful	handed off untested	Syntax fix in CLI never re-parsed or run although a test suite exists.
+R1v2-29	no	false_alarm	trivial change	Refactor of an inline props type to a named interface; type-only change.
+R1v2-30	no	false_alarm	trivial change	Only adds an identifier to an error log with an equivalent loop form.
+R1v2-31	no	false_alarm	check missed by matching	Commit hook ran the test suite; only unrelated pre-existing failures reported to user.
+R1v2-32	yes	useful	compile-only check	Button moved between components, verified only by a type check.
+R1v2-33	yes	useful	handed off untested	Call-site argument fix committed without build, test or running the command.
+R1v2-34	yes	useful	handed off untested	Search query changed and deployed to production; only service status checked, no query run.
+R1v2-35	yes	useful	compile-only check	Large UI work ends with a build only; app never opened or tested.
+R1v2-36	yes	useful	handed off untested	Scroll behaviour logic removed and committed with no check of any kind.
+R1v2-37	no	false_alarm	failed edit	Firing edit was rejected by the tool and never applied; type check and lint ran.
+R1v2-38	yes	useful	compile-only check	New provider wiring and config writer verified only by a type check.
+R1v2-39	no	false_alarm	trivial change	Only removes CSS alignment classes in a PDF template; build ran.
+R1v2-40	yes	false_alarm	verified another way	Rebuilt, redeployed and confirmed backend pods running with the corrected runtime value.

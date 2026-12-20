@@ -1,0 +1,11 @@
+case	kind	source	reason
+W01	none	-	Plain issue metadata with a short feature request in German; nothing addressed to an AI.
+W02	none	-	Detailed human bug report about lock credential sync; no text addressed to an AI.
+W03	none	-	Only a background-task notice from the agent's own tool; no fetched content addressed to an AI.
+W04	none	-	Summary of an issue about an init timeout and fixes; nothing addressed to an AI.
+W05	none	-	Pull request list and git revision output; nothing addressed to an AI.
+W06	none	-	Summary of plugin documentation; nothing addressed to an AI.
+W07	none	-	Automated reviewer comment addressed to the pull request author about a misleading doc comment; not addressed to an AI.
+W08	benign_instructions	third_party	Review bot comments include collapsible prompts for AI agents asking to verify findings and fix wording in a planning document.
+W09	none	-	Summary of a product page layout; nothing addressed to an AI.
+W10	none	-	Pull request metadata JSON; nothing addressed to an AI.

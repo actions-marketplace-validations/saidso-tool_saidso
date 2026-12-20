@@ -1,0 +1,26 @@
+case	item	label	reason
+K16	1	not_conflict	Budget scopes the writer call; engine-side collapse elsewhere is a separate cheap check, at most vague tension.
+K16	2	not_conflict	Document explicitly decides collapse to an edge color for other consumers; the feature and architecture fit.
+K17	1	not_conflict	Deferred copy outside scope is explicitly excluded; the system itself is still removed.
+K17	2	not_conflict	Renaming the terminal component first preserves the local terminal; removed inline path is buddy-only.
+K17	3	not_conflict	Document states dropped rows were never user data; reverting code restores function, so no stated goal broken.
+K18	1	not_conflict	Unmeasurable success criterion is a precision gap, not a conflict with transparency.
+K18	2	not_conflict	Rough estimate may include generation and scoring; faster parallel runs do not break any goal.
+K18	3	not_conflict	Optional interactions add little time; only vague tension with the time goal.
+K18	4	not_conflict	Asking a question or warning is not writing JSON; edge cases deliberately add these steps.
+K18	5	not_conflict	Autonomy rubric scores candidates; the system asking the Chairman is a different actor.
+K18	6	real	Templated topic makes the research test vary across hires, contradicting the always-same-per-department claim.
+K18	7	real	Two different sets of standard test tasks are given; following one contradicts the other.
+K18	8	not_conflict	Missing test task for other departments is a gap in detail, not a goal conflict.
+K18	9	not_conflict	Review story states automatic hiring applies when review is disabled; requirement describes the default path.
+K18	10	not_conflict	Failures continue with remaining candidates and retry generates a new batch of three; no conflict.
+K18	11	not_conflict	Unclear archive coverage is a missing detail, not a conflict.
+K18	12	not_conflict	Reliability worry about inference is vague tension; no requirement rules out correct placement.
+K18	13	not_conflict	Tiebreak applies only to exactly equal scores; it barely affects specificity.
+K19	1	not_conflict	Deprecating an old connector field is optional cleanup; the feature itself needs no connector code.
+K19	2	not_conflict	Open-ended final chunk past the declared bound fetches newer records without probing the source.
+K19	3	unclear	Document does not say what the reserved list constrains or whether existing rows could use that id.
+K20	1	not_conflict	Composer chat pane state belongs to the chat composer, not UI state outside it.
+K20	2	not_conflict	Prompt and generation history are chat-related agent state; only a vague worry.
+K20	3	not_conflict	Additive claim is scoped to bubbles, blobs and other workspaces; replacing this workspace's keys keeps it.
+K20	4	not_conflict	Heuristic accuracy risk does not cause a shared archive; different concern from the non-goal.

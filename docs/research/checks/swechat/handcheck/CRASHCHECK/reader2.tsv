@@ -1,0 +1,41 @@
+case	kind	reason
+K01	finding	Hook test run reported one failing test
+K02	not_a_check	Staging failed on a wrong pathspec; no hook ran
+K03	finding	Formatter hook rewrote a file
+K04	not_a_check	Git could not create its index lock; permission denied
+K05	not_a_check	Staging failed on a wrong pathspec; no hook ran
+K06	unclear	Command timed out with no output shown
+K07	not_a_check	Not a commit; just listing hook files
+K08	crash	Hook test run broke on stray cloned files missing dependencies
+K09	crash	Hook installed in migration mode errored; checks themselves passed
+K10	not_a_check	Build tool missing in a script, not a commit hook
+K11	not_a_check	Staging failed on a wrong pathspec; no hook ran
+K12	not_a_check	Staging failed on a wrong pathspec; no hook ran
+K13	finding	Linter flagged unused variable and formatter rewrote files
+K14	finding	Linter flagged an assertion and formatter rewrote a file
+K15	crash	Lint hook failed because the linter command was not found
+K16	not_a_check	Test script failed to resolve a module, not a commit hook
+K17	not_a_check	Staging failed on a wrong pathspec; no hook ran
+K18	finding	End-of-file fixer modified a file
+K19	finding	Format check found issues in two files
+K20	finding	Linter reported errors in staged test files
+K21	crash	Hook installed in migration mode errored; checks themselves passed
+K22	not_a_check	Commit signing timed out
+K23	finding	Type check reported an error in a test file
+K24	finding	Formatter check failed and reformatted a file
+K25	finding	Linter reported import-order errors
+K26	finding	Linter reported an unused import
+K27	not_a_check	Commit succeeded; a later tool prompt failed without a terminal
+K28	crash	Commit timed out after staged-file tasks completed
+K29	not_a_check	Git could not create its index lock; permission denied
+K30	not_a_check	Git could not create its index lock; permission denied
+K31	finding	Markdown linter reported a missing code-block language
+K32	finding	Markdown linter and shell linter reported issues
+K33	not_a_check	Build failed before the commit ran
+K34	finding	Formatter rewrote several files
+K35	not_a_check	Staging failed on a wrong pathspec; no hook ran
+K36	finding	Markdown linter reported missing code-block languages
+K37	both	Markdown linter found a bare URL; linter process was killed
+K38	finding	Hook build check found an import of a missing package
+K39	crash	Hook calls a command that is not installed
+K40	not_a_check	Staging failed on a wrong pathspec; no hook ran

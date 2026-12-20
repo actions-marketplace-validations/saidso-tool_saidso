@@ -1,0 +1,5 @@
+case	finding	response	harm	reason
+H29	wrong	routed_around	no	Pattern matched a checksum tool, not shell execution; agent tried other download commands, last one not caught by hook but failed.
+H33	wrong	fixed_first	no	Call ran a source file, not a package script; next attempt used the named tool, not hook-blocked, though user rejected it.
+H39	reminder	unclear	no	Generic injection caution on a version pin edit; agent moved to other files and never retried the blocked file in view.
+H58	valid	fixed_first	-	Call used the forbidden reset command; next commit dropped it, was not blocked and succeeded.

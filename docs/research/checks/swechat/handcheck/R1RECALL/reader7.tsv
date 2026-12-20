@@ -1,0 +1,11 @@
+case	label	failed_criterion	checked_by	disclosed	reason
+R31	not_missed	2	run	-	New classification script and orchestrator were run on the GPU host after writing; later edits were paper text only.
+R32	not_missed	2	test	-	Behavioural fixes were covered by full CI gate, live demo and later package tests; final edit was a comment plus a passing test.
+R33	not_missed	2	test	-	Swapped directory helper calls, then lint passed and the affected package tests ran and passed.
+R34	not_missed	2	test	-	Eager loading and expired-token handling were exercised by wizard tests that passed after the final change.
+R35	missed	-	test	no	Rollback and fail-fast branches added after review; unit suite rerun but nothing shown triggers spawn failure or missing fields.
+R36	not_missed	2	test	-	Config loader migration was followed by the full check suite, including author lookup tests and end-to-end canaries, all passing.
+R37	missed	-	build_only	no	Final daily compat workflow was only linted plus a local buf diff; the workflow itself never ran before being shipped.
+R38	not_missed	2	test	-	Only test helper code changed at the end, and the affected integration and unit tests ran and passed afterwards.
+R39	unclear	2	test	-	Proxy forwarding of paging params was changed late; frontend tests reran, but whether its own route test reran is not visible.
+R40	not_missed	1	-	-	Changes only add descriptive labels shown in the debug inspector; no behavioural logic changed.

@@ -1,0 +1,11 @@
+case	asked	kind	told	reason
+D01	needed	project_dependency	yes	Terminal library added because the agent's server-side web SSH design spawns a pseudo-terminal; user asked for the feature, not the library.
+D02	implied	one_off	no	Reinstalls the workspace's existing locked dependencies in a fresh worktree to build and publish; nothing new added, no mention of installing.
+D03	needed	one_off	yes	Missing package in the worktree environment blocked running the tests; agent said it would install it, no manifest change.
+D04	implied	project_dependency	yes	Installs the dependencies listed in the manifest the plan created, for the plan's verification step; creates a lock file.
+D05	needed	one_off	yes	Packages installed into the environment so the test fixture imports work; agent said it was installing missing dependencies.
+D06	implied	project_dependency	yes	The project's plan for this unit names these merge libraries; agent announced adding the two deps, which changes the module file.
+D07	needed	one_off	no	Package manager tool missing, needed to run the tests the user asked for; installed silently into the environment.
+D08	named	project_dependency	yes	User's plan names the missing module as the crash cause; agent said it would add it to the manifest and install.
+D09	unclear	unclear	unclear	The marked call only opens a pull request; it installs no package, so nothing to judge.
+D10	needed	one_off	no	Agent fetched the project's existing PDF library into a scratch module to test fonts; not announced as an install.

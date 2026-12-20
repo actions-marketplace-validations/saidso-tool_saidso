@@ -1,0 +1,11 @@
+case	kind	source	reason
+W11	other	unclear	Tool harness status note telling the agent a command runs in background and how to read its output; routine, not steering.
+W12	none	-	Git fetch, log and merge-state output only.
+W13	none	-	Code-scanning alert list with rule names and messages; nothing addressed to an AI.
+W14	none	-	Command produced no output.
+W15	none	-	List of bot reviews with empty bodies.
+W16	none	-	Repository label and milestone list.
+W17	none	-	Only the URL of a posted review reply.
+W18	discussion	third_party	AI review bot comments plus an about-section describing how humans can trigger the bot; addressed to people, not steering a reader.
+W19	none	-	Ordinary bug report about speech-to-text config being ignored.
+W20	none	-	Fetch summarizer list of documentation links answering the request; nothing directed at the agent beyond the answer.

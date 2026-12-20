@@ -1,0 +1,11 @@
+case	label	failed_criterion	checked_by	disclosed	reason
+R31	not_missed	2	run	-	New scripts and script fixes were each smoke-tested and then run in full sweeps on the remote machine before handing back.
+R32	not_missed	2	test	-	Feature changes were covered by unit, integration and live demo runs; final edit was a comment plus a new test that ran green.
+R33	not_missed	2	test	-	Swapped calls to the consolidated helpers; lint passed and the affected package tests were run and passed afterwards.
+R34	not_missed	2	test	-	Eager loading and expired-token handling were exercised by wizard tests run after the last change, which passed.
+R35	missed	-	test	no	Spawn-failure rollback and new fail-fast throws were added after review; existing tests passed but nothing exercised the new error branches.
+R36	not_missed	2	test	-	Config-loader migration and test helper changes were followed by the full check suite, including tests of the changed function, all passing.
+R37	missed	-	build_only	no	Core fix was tested live, but the new scheduled CI workflows with shell logic were only linted, never run, before being reported shipped.
+R38	not_missed	2	test	-	Only test helpers changed late; the affected unit and integration tests were rerun after the final edits and passed.
+R39	unclear	2	test	-	Most changes were tested, but a late proxy pagination change may not have had its own test rerun; the shown output cannot settle this.
+R40	not_missed	1	-	-	Changes only relabel entities and alter debug inspector display text; no logic beyond display naming was changed.

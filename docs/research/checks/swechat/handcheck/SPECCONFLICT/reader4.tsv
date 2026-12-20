@@ -1,0 +1,18 @@
+case	item	label	reason
+K06	1	not_conflict	Batches ship in dependency order; stopping after any batch stays consistent, so dependencies do not break independence.
+K06	2	not_conflict	Object is allowed only where truly unconstrained; named precise types are preferred where shape is known.
+K06	3	not_conflict	Out of scope means test Any counts, not that tests cannot change; mocks already conform to shapes.
+K07	1	not_conflict	The story's own test defines the loading signal as aria-busy plus one completion announcement.
+K07	2	not_conflict	Coalescing covers rapid inputs; discard covers slower in-flight cases. They are complementary, not contradictory.
+K07	3	not_conflict	Loading state can show immediately while the data load is coalesced; document allows immediate display.
+K08	1	not_conflict	Goal concerns shadow branches; storage options include session state without a lingering ref.
+K08	2	not_conflict	Carry-forward state is meant to persist until consumed or stale; goal targets shadow branches only.
+K09	1	not_conflict	Document explicitly puts conditional bug fixes in scope as Phase 6.
+K09	2	not_conflict	A documented known issue can be marked expected-failure, which still passes; fix is planned in Phase 6.
+K09	3	not_conflict	Backoff is a stated last-resort exception after primary explicit synchronization on the initialize response.
+K10	1	not_conflict	Document deliberately chooses one family connection; goal's point is subscription billing instead of developer key.
+K10	2	not_conflict	Overwrite is an explicit design choice; replaced account's tokens are no longer used, so owner is not harmed.
+K10	3	not_conflict	Disconnect still stops requests; who may disconnect a shared connection is a missing detail.
+K10	4	not_conflict	A record can keep a disconnected status while its tokens are deleted; both fit together.
+K10	5	not_conflict	Proactive refresh is the rule; the scenario covers the fallback when the token already expired.
+K10	6	unclear	Whether subscription tokens cover transcription depends on external provider facts the document cannot settle.
