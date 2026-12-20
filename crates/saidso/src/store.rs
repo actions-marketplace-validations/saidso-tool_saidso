@@ -1,8 +1,11 @@
 //! Local tamper-separate storage outside the agent's repository (`~/.saidso` by default).
 //!
 //! Nothing leaves the user's machine. Stores:
-//! - `config.json` (+ optional `allow.txt`) and `config.sig`: mute flag, rule allowlist, blocking opt-ins. Written
-//!   only by the saidso CLI; the hook reads it and warns when it changed outside the CLI (M2 tamper check).
+//! - `config.json` (+ optional `allow.txt`), `config.sig` and `config.key`: mute flag, rule allowlist, blocking
+//!   opt-ins. Written only by the saidso CLI, which keeps an HMAC-SHA256 of them in `config.sig`, keyed with the
+//!   random `config.key`; the hook reads them and warns when they changed outside the CLI (M2 tamper check). In a
+//!   user install the agent runs as the user and could read the key, so this is tamper evidence, not prevention:
+//!   forging the check needs a read of the key, which G1 reports.
 //!   With a `--system` install these live in an admin-only folder instead (`--config-dir`).
 //! - `counters.json`: monotonic finding / test-edit IDs (kept apart so the hook never rewrites the config)
 //! - `findings.jsonl`: surfaced findings (with R5 kept to at most one summary finding per session, round 38)
@@ -23,6 +26,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 /// Writes `text` to a temporary file next to `path`, then renames it over `path`, so readers see either the old
 /// or the new file and never a half-written one. Falls back to a plain write if the rename fails.
@@ -155,6 +159,46 @@ pub fn block_switch_for(rule: &str) -> Option<&'static str> {
 }
 
 /// FNV-1a 64-bit hash, stable across Rust versions (used to notice config edits made outside the CLI).
+/// Marks a keyed settings check in `config.sig`.
+const SIG_PREFIX: &str = "hmac-sha256:";
+
+/// HMAC-SHA256 (RFC 2104).
+pub fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {
+    const BLOCK: usize = 64;
+    let mut k = [0u8; BLOCK];
+    if key.len() > BLOCK {
+        k[..32].copy_from_slice(&Sha256::digest(key));
+    } else {
+        k[..key.len()].copy_from_slice(key);
+    }
+    let pad = |byte: u8| k.map(|b| b ^ byte);
+    let inner = Sha256::new().chain_update(pad(0x36)).chain_update(msg).finalize();
+    Sha256::new()
+        .chain_update(pad(0x5c))
+        .chain_update(inner)
+        .finalize()
+        .into()
+}
+
+/// Compares without stopping at the first difference.
+fn same_bytes(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn unhex(s: &str) -> Option<Vec<u8>> {
+    if !s.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok())
+        .collect()
+}
+
 pub fn fnv1a64(data: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for b in data {
@@ -166,11 +210,15 @@ pub fn fnv1a64(data: &[u8]) -> u64 {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigIntegrity {
-    /// Config matches the signature the CLI last wrote (or no config exists yet).
+    /// Config matches the keyed check the CLI last wrote (or no config exists yet).
     Ok,
+    /// Config matches an older, unkeyed checksum (before v0.4.2); the next `saidso install` or settings command
+    /// replaces it with the keyed check.
+    Legacy,
     /// Config was never signed (an M1 install that predates the signature).
     Unsigned,
-    /// Config or allow.txt changed outside the saidso CLI; holds the current hash.
+    /// Config or allow.txt changed outside the saidso CLI (or the check or its key did); holds a hash of the
+    /// current settings, used to report each distinct change once.
     Changed(String),
 }
 
@@ -183,6 +231,9 @@ pub struct Counters {
     /// Set once the CLI has signed the config, so a deleted `config.sig` counts as a change.
     #[serde(default)]
     pub config_signed_once: bool,
+    /// Set once the CLI has written a keyed check, so an old unkeyed checksum is no longer accepted.
+    #[serde(default)]
+    pub config_keyed: bool,
     /// Last changed-config hash already recorded as a finding (one finding per distinct change).
     #[serde(default)]
     pub reported_config_hash: Option<String>,
@@ -554,11 +605,57 @@ impl Store {
         self.config_dir().join("allow.txt")
     }
 
-    fn config_hash_now(&self) -> String {
+    fn key_path(&self) -> PathBuf {
+        self.config_dir().join("config.key")
+    }
+
+    /// The settings files as one message, each prefixed with its length so their boundary can't be shifted.
+    fn config_message(&self) -> Vec<u8> {
+        let mut msg = Vec::new();
+        for path in [self.config_path(), self.allow_path()] {
+            let bytes = fs::read(path).unwrap_or_default();
+            msg.extend((bytes.len() as u64).to_be_bytes());
+            msg.extend(bytes);
+        }
+        msg
+    }
+
+    /// The pre-v0.4.2 unkeyed checksum, accepted only until the keyed check replaces it.
+    fn legacy_config_hash(&self) -> String {
         let mut bytes = fs::read(self.config_path()).unwrap_or_default();
         bytes.push(0);
         bytes.extend(fs::read(self.allow_path()).unwrap_or_default());
         format!("{:016x}", fnv1a64(&bytes))
+    }
+
+    /// A hash of the current settings, used only to report each distinct change once.
+    fn config_hash_now(&self) -> String {
+        hex(&Sha256::digest(self.config_message())[..8])
+    }
+
+    fn read_key(&self) -> Option<Vec<u8>> {
+        let text = fs::read_to_string(self.key_path()).ok()?;
+        let key = unhex(text.trim())?;
+        (key.len() == 32).then_some(key)
+    }
+
+    /// The key for the settings check, created from the OS's random source on first use (CLI only).
+    fn key_or_create(&self) -> std::io::Result<Vec<u8>> {
+        if let Some(key) = self.read_key() {
+            return Ok(key);
+        }
+        let mut key = vec![0u8; 32];
+        getrandom::fill(&mut key).map_err(|e| std::io::Error::other(format!("no random source: {e}")))?;
+        let path = self.key_path();
+        atomic_write(&path, &format!("{}\n", hex(&key)))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            // A system install's key must stay readable by each user's hook; the settings themselves are admin-only.
+            let mode = if self.has_separate_config_dir() { 0o644 } else { 0o600 };
+            let _ = fs::set_permissions(&path, fs::Permissions::from_mode(mode));
+        }
+        Ok(key)
     }
 
     /// Compares the config on disk with the signature the CLI last wrote.
@@ -567,11 +664,22 @@ impl Store {
         let sig = fs::read_to_string(self.sig_path()).ok().map(|s| s.trim().to_string());
         match sig {
             Some(sig) => {
-                let now = self.config_hash_now();
-                if sig == now {
-                    ConfigIntegrity::Ok
+                let changed = || ConfigIntegrity::Changed(self.config_hash_now());
+                if let Some(mac) = sig.strip_prefix(SIG_PREFIX) {
+                    // A keyed check whose key is gone counts as a change: the key can't be recreated to match.
+                    match (self.read_key(), unhex(mac)) {
+                        (Some(key), Some(mac)) if same_bytes(&mac, &hmac_sha256(&key, &self.config_message())) => {
+                            ConfigIntegrity::Ok
+                        }
+                        _ => changed(),
+                    }
+                } else if self.key_path().exists() || self.load_counters().config_keyed {
+                    // Once keyed, an old-style checksum is a downgrade, which anyone could compute.
+                    changed()
+                } else if sig == self.legacy_config_hash() {
+                    ConfigIntegrity::Legacy
                 } else {
-                    ConfigIntegrity::Changed(now)
+                    changed()
                 }
             }
             // Once signed, a missing signature is a change, even with the settings files deleted too (that would
@@ -586,10 +694,13 @@ impl Store {
     pub fn sign_config(&self) -> std::io::Result<()> {
         fs::create_dir_all(self.config_dir())?;
         let _lock = self.lock();
-        atomic_write(&self.sig_path(), &format!("{}\n", self.config_hash_now()))?;
+        let key = self.key_or_create()?;
+        let mac = hmac_sha256(&key, &self.config_message());
+        atomic_write(&self.sig_path(), &format!("{SIG_PREFIX}{}\n", hex(&mac)))?;
         let mut c = self.load_counters();
-        if !c.config_signed_once {
+        if !c.config_signed_once || !c.config_keyed {
             c.config_signed_once = true;
+            c.config_keyed = true;
             self.save_counters(&c)?;
         }
         Ok(())

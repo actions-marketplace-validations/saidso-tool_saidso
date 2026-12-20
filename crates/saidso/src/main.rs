@@ -622,10 +622,12 @@ fn cmd_allow(rest: &[String]) -> Result<(), String> {
 fn integrity_text(store: &Store) -> String {
     match store.config_integrity() {
         ConfigIntegrity::Ok => "unchanged since the saidso CLI last wrote it".to_string(),
-        ConfigIntegrity::Unsigned => {
-            "not yet signed (written by an older version; any `saidso block/allow/mute` or `config accept` signs it)"
-                .to_string()
-        }
+        ConfigIntegrity::Legacy => "unchanged, but checked with an older unkeyed checksum; `saidso install` or any \
+             `saidso block/allow/mute` switches to the keyed check"
+            .to_string(),
+        ConfigIntegrity::Unsigned => "no tamper check yet (written by an older version; any `saidso block/allow/mute` \
+             or `config accept` adds one)"
+            .to_string(),
         ConfigIntegrity::Changed(_) => {
             "CHANGED outside the saidso CLI; review it (`saidso config show`), then `saidso config accept`".to_string()
         }
