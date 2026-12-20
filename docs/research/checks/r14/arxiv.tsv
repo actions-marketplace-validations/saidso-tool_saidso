@@ -1,0 +1,21 @@
+2309.02637	2023-09-06	Killing Two Birds with One Stone: Malicious Package Detection in NPM and PyPI using a Single Model of Malicious Behavior Sequence	Junan Zhang, Kaifeng Huang, Yiheng Huang, Bihuan Chen, Ruisi Wang, Chong Wang, et al.
+2403.12196	2024-03-18	Leveraging Large Language Models to Detect npm Malicious Packages	Nusrat Zahan, Philipp Burckhardt, Mikola Lysenko, Feross Aboukhadijeh, Laurie Williams
+2406.10279	2024-06-12	We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs	Joseph Spracklen, Raveen Wijewickrama, A H M Nazmus Sakib, Anindya Maiti, Bimal Viswanath, Murtuza Jadliwala
+2406.13352	2024-06-19	AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents	Edoardo Debenedetti, Jie Zhang, Mislav Balunović, Luca Beurer-Kellner, Marc Fischer, Florian Tramèr
+2503.00061	2025-02-27	Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents	Qiusi Zhan, Richard Fang, Henil Shalin Panchal, Daniel Kang
+2503.18813	2025-03-24	Defeating Prompt Injections by Design	Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, et al.
+2504.11703	2025-04-16	Progent: Securing AI Agents with Privilege Control	Tianneng Shi, Jingxuan He, Zhun Wang, Hongwei Li, Linyu Wu, Wenbo Guo, et al.
+2505.03574	2025-05-06	LlamaFirewall: An open source guardrail system for building secure AI agents	Sahana Chennabasappa, Cyrus Nikolaidis, Daniel Song, David Molnar, Stephanie Ding, Shengye Wan, et al.
+2510.09023	2025-10-10	The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections	Milad Nasr, Nicholas Carlini, Chawin Sitawarin, Sander V. Schulhoff, Jamie Hayes, Michael Ilie, et al.
+2601.10338	2026-01-15	Agent Skills in the Wild: An Empirical Study of Security Vulnerabilities at Scale	Yi Liu, Weizhe Wang, Ruitao Feng, Yao Zhang, Guangquan Xu, Gelei Deng, et al.
+2601.16458	2026-01-23	Bridging Expert Reasoning and LLM Detection: A Knowledge-Driven Framework for Malicious Packages	Wenbo Guo, Shiwen Song, Jiaxun Guo, Zhengzi Xu, Chengwei Liu, Haoran Ou, et al.
+2601.22136	2026-01-29	StepShield: When, Not Whether to Intervene on Rogue Agents	Gloria Felicia, Zitha Sasindran, Jinfeng He, Michael Eniolade, Hemant Kumar, Milan Hussain Angati
+2603.27549	2026-03-29	How Effective Are NPM Malicious Package Detectors? A Large-Scale Empirical Study	Wenbo Guo, Zhongwen Chen, Zhengzi Xu, Chengwei Liu, Ming Kang, Shiwen Song, et al.
+2606.01317	2026-05-31	SABER: Benchmarking Operational Safety of LLM Coding Agents in Stateful Project Workspaces	Qi Hu, Yifeng Tang, Qinghua Wang, Lanyang Zhao, Pengji Zhang, Yuhao Qing, et al.
+2606.07131	2026-06-05	MalSkillBench: A Runtime-Verified Benchmark of Malicious Agent Skills	Wenbo Guo, Wei Zeng, Chengwei Liu, Xiaojun Jia, Yijia Xu, Lei Tang, et al.
+2607.02857	2026-07-03	MOSAIC: Knowledge-Guided CLI Command Composition Attack in LLM Coding Agents	Jiangrong Wu, Huaijin Wang, Yihao Zhang, Yuhong Nan, Shuai Wang
+2607.21642	2026-07-21	CARE: Pre-Execution Command Verification for Shell-Executing LLM Agents	Yu Liu, Wenxiao Zhang, Zhiwei Yang, Zhongyi Zhang, Hanqi Feng, Xinyu Wang, et al.
+2609.06972	2026-09-07	AgentDrift: A Step-Labeled Benchmark of Injection-Hijacked LLM Agent Trajectories	Asif Pinjari, Mithun Paul Saint-Germain
+2609.26900	2026-09-22	Ajar: Measuring Open Privilege in Agent Defenses	Reshabh K Sharma, Linxi Jiang, Shuo Chen, Zhiqiang Lin
+2610.03448	2026-10-02	Passing the Test You Trained On: Re-evaluating Prompt-Injection Detectors for LLM Agents	Zhuowen Liu
+2611.03555	2026-11-02	MCP Tool Poisoning in Agentic AI Frameworks: A Cross-Framework Measurement Study	Farooq Shaikh, Biagio Montaruli

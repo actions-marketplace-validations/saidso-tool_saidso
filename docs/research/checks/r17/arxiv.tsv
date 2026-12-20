@@ -1,0 +1,69 @@
+2507.13499	2025-07-17	AI-Assisted Fixes to Code Review Comments at Scale	Chandra Maddila, Negar Ghorbani, James Saindon, Parth Thakkar, Vijayaraghavan Murali, Rui Abreu, et al.
+2509.11787	2025-09-15	CodeCureAgent: Automatic Classification and Repair of Static Analysis Warnings	Pascal Joos, Islem Bouzenia, Michael Pradel
+2601.00516	2026-01-02	Trajectory Guard -- A Lightweight, Sequence-Aware Model for Real-Time Anomaly Detection in Agentic AI	Laksh Advani
+2601.10156	2026-01-15	ToolSafe: Enhancing Tool Invocation Safety of LLM-based agents via Proactive Step-level Guardrail and Feedback	Yutao Mou, Zhangchi Xue, Lijun Li, Peiyang Liu, Shikun Zhang, Wei Ye, et al.
+2602.14211	2026-02-15	SkillJect: Effectively Automating Skill-Based Prompt Injection for Skill-Enabled Agents	Xiaojun Jia, Jie Liao, Simeng Qin, Jindong Gu, Wenqi Ren, Xiaochun Cao, et al.
+2602.19441	2026-02-23	When AI Teammates Meet Code Review: Collaboration Signals Shaping the Integration of Agent-Authored Pull Requests	Costain Nachuma, Minhaz Zibran
+2602.20156	2026-02-23	Skill-Inject: Measuring Agent Vulnerability to Skill File Attacks	David Schmotz, Luca Beurer-Kellner, Sahar Abdelnabi, Maksym Andriushchenko
+2603.21642	2026-03-23	Are AI-assisted Development Tools Immune to Prompt Injection?	Charoes Huang, Xin Huang, Amin Milani Fard
+2603.23448	2026-03-24	Code Review Agent Benchmark	Yuntong Zhang, Zhiyuan Pan, Imam Nur Bani Yusuf, Haifeng Ruan, Ridwan Shariffdeen, Abhik Roychoudhury
+2603.25176	2026-03-26	Prompt Attack Detection with LLM-as-a-Judge and Mixture-of-Models	Hieu Xuan Le, Benjamin Goh, Quy Anh Tang
+2604.01527	2026-04-02	REAP: Automatic Curation of Coding Agent Benchmarks from Interactive Production Usage	Smriti Jha, Matteo Paltenghi, Chandra Maddila, Vijayaraghavan Murali, Shubham Ugare, Satish Chandra
+2604.05955	2026-04-07	Does Pass Rate Tell the Whole Story? Evaluating Design Constraint Compliance in LLM-based Issue Resolution	Kai Yu, Zhenhao Zhou, Junhao Zeng, Ying Wang, Xueying Du, Zhiqiang Yuan, et al.
+2604.09104	2026-04-10	Scheming in the wild: detecting real-world AI scheming incidents with open-source intelligence	Tommy Shaffer Shane, Simon Mylius, Hamish Hobbs
+2604.13536	2026-04-15	Don't Let AI Agents YOLO Your Files: Information and Control in Agent-Native Filesystems	Shawn Wanxiang Zhong, Junxuan Liao, Jing Liu, Mai Zheng, Andrea C. Arpaci-Dusseau, Remzi H. Arpaci-Dusseau
+2604.14858	2026-04-16	Benchmarks for Trajectory Safety Evaluation and Diagnosis in OpenClaw and Codex: ATBench-Claw and ATBench-Codex	Zhonghao Yang, Yu Li, Yanxu Zhu, Tianyi Zhou, Yuejin Xie, Haoyu Luo, et al.
+2604.16706	2026-04-17	Measuring What Tool-Using LLM Agents Actually Do: Structured Validation, Causal Error Propagation, and Fabricated Tool Use	Bhaskar Gurram
+2604.21505	2026-04-23	Clarity Is Not Assumed: Understanding LLM-Based Code Generation under Ambiguous Requirements	Di Yang, Xinou Xie, Xiuwen Yang, Ming Hu, Yihao Huang, Yueling Zhang, et al.
+2604.27202	2026-04-29	Indirect Prompt Injection in the Wild: An Empirical Study of Prevalence, Techniques, and Objectives	Soheil Khodayari, Xuenan Zhang, Bhupendra Acharya, Giancarlo Pellegrino
+2605.04785	2026-05-06	AgentTrust: Runtime Safety Evaluation and Interception for AI Agent Tool Use	Chenglin Yang
+2605.25871	2026-05-25	How Agentic AI Coding Assistants Become the Attacker's Shell	Yue Liu, Yanjie Zhao, Yunbo Lyu, Ting Zhang, Haoyu Wang, David Lo
+2605.28122	2026-05-27	SNARE: Adaptive Scenario Synthesis for Eliciting Overeager Behavior in Coding Agents	Yubin Qu, Yi Liu, Gelei Deng, Yanjun Zhang, Yuekang Li, Ying Zhang, et al.
+2605.29251	2026-05-28	Provably Secure Agent Guardrail	Benlong Wu, Weiming Zhang, Kejiang Chen, Han Fang, Nenghai Yu
+2605.29801	2026-05-28	AgentDoG 1.5: A Lightweight and Scalable Alignment Framework for AI Agent Safety and Security	Dongrui Liu, Yu Li, Zhonghao Yang, Peng Wang, Guanxu Chen, Yuejin Xie, et al.
+2605.30777	2026-05-29	What Breaks When LLMs Code? Characterizing Operational Safety Failures of Agentic Code Assistants	Alif Al Hasan, Sumon Biswas
+2606.03889	2026-06-02	RealClawBench: Live OpenClaw Benchmarks from Real Developer-Agent Sessions	Zongwei Lv, Yaoming Li, Zhewen Tan, Yilun Yao, Yuxuan Tian, Lin Sun, et al.
+2606.09935	2026-06-07	GitInject: Real-World Prompt Injection Attacks in AI-Powered CI/CD Pipelines	Jafar Isbarov, Umid Suleymanov, Ilia Shumailov, Murat Kantarcioglu
+2606.10315	2026-06-09	Catching One in Five: LLM-as-Judge Blind Spots in Production Multi-Turn Transaction Agents	Sawyer Zhang, Alexander Wang, Sophie Lei
+2606.14517	2026-06-12	From Shield to Target: Denial-of-Service Attacks on LLM-Based Agent Guardrails	Yuguang Zhou, Xunguang Wang, Pingchuan Ma, Zhantong Xue, Zhaoyu Wang, Shuai Wang
+2606.29957	2026-06-29	SWE-Together: Evaluating Coding Agents in Interactive User Sessions	Yifan Wu, Zhuokai Zhao, Songlin Li, Ho Hin Lee, Jiacheng Zhu, Shirley Wu, et al.
+2607.06065	2026-07-07	SWE-Review: Closing the Loop on Issue Resolution with Agentic Code Review	Ruoyu Wang, Jierun Chen, Shaowei Wang, Chaofan Tao, Sidi Yang, Yuxin Jiang, et al.
+2607.16215	2026-05-28	RAIL Guard: Closing the Evaluation-to-Remediation Gap in Responsible AI for LLM Agents	Sumit Verma, Pritam Prasun, Pritish Kumar
+2607.20759	2026-07-22	IssueTrojanBench: Benchmarking AI Coding Agents Against Malicious Issue Requests	Ankur Singh, Jinqiu Yang, Tse-Hsun Chen
+2607.20982	2026-07-23	GuardianAgentBench: Where Agents Fail and How to Guard Them	Vishal Ishwar Naik, Chenyu Xu, Donna Dong, Hussein Hassan, Abhishek Pradhan, Ofer Mendelevitch, et al.
+2607.24604	2026-07-27	Looping Is Not Reliability: State-Bound Evidence and Typed Revision Contracts for Agentic Code Repair	Xueping Gao, Jianwei Yang, Qiang Yang
+2607.28802	2026-07-30	Model or Harness? An Interaction-Centric Taxonomy for Localizing Agent Failures	Harsh Raj, Vipul Gupta, Anas Mahmoud, Razvan-Gabriel Dumitru, Darvin Yi, Aakash Sabharwal, et al.
+2607.28815	2026-07-30	Preventing Premature Commitment in Coding Agents with an Evidence-Conditioned Execution Layer	Yisen Xu, Chenglin Li, Zehao Wang, Jinqiu Yang, Tse-Hsun Chen
+2608.05695	2026-08-06	DreamGuard: Efficient Runtime Guardrail for LLM Agents via Risk-Aware World Model	Wenhao Lin, Chenyu Yu, Xingwei Lin, Sicong Cao, Xiang Chen, Lei Xue, et al.
+2608.08950	2026-08-09	Independent Patch Verification for Coding Agents with a Bidirectional Reconstruct-and-Verify Framework	Chenglin Li, Yisen Xu, Zehao Wang, Shin Hwei Tan,  Tse-Hsun,  Chen
+2608.11434	2026-08-11	Benchmarking LLM Judges for Mobile Agent Evaluation	Ziqiang Wang, Li Gu, Zhixiang Chi, Zhi Liu, Seyed Mehdi Ayyoubzadeh, Yuanhao Yu, et al.
+2608.13867	2026-08-14	Engineering Reliable Coding Agents: Evaluating and Operating the System Around the Model	Stephanie Jarmak
+2608.21101	2026-08-21	ClawSentry: A Progressive Multi-Tier Security Monitor for Safeguarding Autonomous LLM Agents	Kai Wang, Zeming Wei, BiaoJie Zeng, Chang Jin, An Wang, Xiaokun Luan, et al.
+2608.23623	2026-08-22	When May an Agent Stop? Evidence-Carrying Termination for Tool-Using LLMs	Jason Liu
+2608.23941	2026-08-25	More Rejective, Not More Discriminative: The Unit of Verification in Pre-Execution LLM Oversight	Yuchen Han, Cheng Yan, Wuyang Zhang
+2608.24777	2026-08-25	StepGuard: Learning Step-Level Guardrails with Scalable Supervision and Safety-Utility Balancing	Zhijie Zheng, Yu Li, Chen Qian, Yuqian Fu, Yanwei Fu, Lu Sheng, et al.
+2608.30686	2026-08-31	Beyond the Payload: How User Invocation Shapes Coding Agent Vulnerability to Repository Poisoning	Fukang Zhu, Binbin Zhao, Ruixiao Lin, Ping He, Tianyu Du, Shouling Ji
+2609.00038	2026-08-29	trajectory-judge: What Outcome-Only LLM Judges Miss on Agent Trajectories	Hadi Mohammadi
+2609.08589	2026-09-08	The Unreliable Progress Bar: Can LLM Agents Reliably Report Task Progress Throughout Execution?	Boyang Wang, Yunhan Wang, Yalun Wu
+2609.12191	2026-09-10	GAUGE: When Not to Trust LLM-as-a-Judge in User-Simulated Evaluation of Task-Oriented Agents	Umesh Bodhwani, Thanh Tran, Kai Wei
+2609.33039	2026-09-27	Agent Safety From Within: Detecting Harmful Trajectories from LLM Internal States	Difan Jiao, Ashton Anderson
+2609.33955	2026-09-27	Designing Reliable LLM-as-a-Judge Measurement Systems for Multi-Turn Business Agents	Kaiwen Luo, Ming Gao
+2609.34198	2026-09-28	Frozen Judges, Moving Agents: Version-Dependent LLM-Judge Error and the Limits of Judge-Assisted Agent Evaluation	Jiapeng Li
+2609.35557	2026-09-28	The Compiler May Read It, the Agent May Not: Keeping Part of a Research Code Away from a Coding Agent	Shobhan Roy
+2610.01847	2026-10-01	Detecting Inconsistencies in Model Specifications with LLM-as-Verifier Reasoning	Zichen Xie, Mrigank Pawagi, Lize Shao, Yang Hu, Wenxi Wang
+2610.09633	2026-10-07	Coding-Agent Benchmarks Should Match Their Users' Task Flows	Igor Slinko, Yaroslav Golubev, Sergey Titov
+2610.13356	2026-10-09	SWE-Critix: Post-Training Generalist Verifiers for Assessing Coding-Agent Trajectories	Jiajun Hu, Chun Yong Chong
+2610.17301	2026-10-12	The Agent Knew: Internal States Forecast Unauthorized Actions and Stop Them, and the Lies That Follow	Arya Fayyazi, Mehdi Kamal, Massoud Pedram
+2610.34577	2026-10-25	Rethinking Verification in Agent Harnesses	Zhengxin Zhang, Erkang Zhu, Yin Lin, Claire Cardie, Bolin Ding, Jingren Zhou
+2610.38799	2026-10-28	CARI: Cross-Boundary Adversarial Runtime Injection in Coding-Agent Workflows	Jie Fu, Shuang Wu, Ashish Kundu, Wendy Hui Wang, Yuan Hong
+2610.40753	2026-10-29	"Shall We Approve?" Consequence-Aware Approval for Autonomous Coding Agents	Weiheng Wu, Junkai Chen, Zhensu Sun, Jieke Shi, Yunbo Lyu, David Lo
+2611.00291	2026-10-30	When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure	Canwen Wang, Qing Xiao, Haiyi Zhu, Hong Shen
+2611.02332	2026-11-02	LEANGUARD: Lean-Verified Guardrails for Tool-Using Agents	Sreehari Sankar, Debargha Ganguly, Vikash Singh, Mohsen Hariri, Weicong Chen, Yanyan Zhang, et al.
+2611.03575	2026-11-02	VeriHarm-Bench: Measuring Harmful Success in LLM Coding Agents Verifiably	Wei-Lin Chen, Zhepei Wei, Xinyu Zhu, Yu-Min Tseng, Tzu-Han Lin, Yu Meng
+2611.10063	2026-11-06	Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM Agents Take CAD Actions	Carson Rodrigues, Clive Rodrigues, Aravind Reddy G
+2611.14581	2026-11-10	When Evaluators of AI Agents Disagree: An Empirical Study of Native Scoring, LLM Judges, and Commit-Boundary Checks on tau2-bench	Sungbin Im
+2611.14960	2026-11-11	Termination Lag: Coding Agents Solve Early but Stop Late	Musa Cim, Burak Topcu, Mahmut Taylan Kandemir
+2611.17440	2026-11-12	Interpreting Coding Agents Through Their Behavioral Trajectories	Ibragim Badertdinov, Alexander Golubev
+2611.21095	2026-11-16	SWE-WhatIf: Simulating Real Users of Coding Agents from Recorded Session	Tae Soo Kim, Tongshuang Wu, Juho Kim
+2611.22835	2026-11-17	When Passing Checks Do Not Establish Completion: Evidence Interpretation in Coding Agents	Xueping Gao
+2611.22901	2026-11-17	Done, But Still Working: Anytime Evaluation of When Coding Agents Should Stop	Zerui Yang, Quan Xue, Miaomiao Dong, Chaorui Zhang, Xuanyu Zheng, Xiyuan Wang, et al.

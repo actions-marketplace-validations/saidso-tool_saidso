@@ -1,0 +1,146 @@
+200	application/pdf	876329		https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/KI/ANSSI_BSI_AI_Coding_Assistants.pdf?__blob=publicationFile&v=7
+200	text/html	179477		https://www.theregister.com/software/2023/05/02/samsung-to-ban-staff-from-using-chatgpt-after-code-leak/655856
+200	text/html	236804		https://techcrunch.com/2023/05/19/apple-reportedly-limits-internal-use-of-ai-powered-tools-like-chatgpt-and-github-copilot/
+200	text/html	226100		https://gizmodo.com/amazon-chatgpt-ai-software-job-coding-1850034383
+200	text/html	177579	https://www.theregister.com/on-prem/2024/04/01/us-house-of-reps-tells-staff-no-microsoft-copilot-for-you/1370796	https://www.theregister.com/2024/04/01/us_house_copilot_ban/
+200	text/html	144769		https://checkmarx.com/press-releases/ninety-nine-percent-of-development-teams-use-ai-for-code-generation-while-eighty-percent-are-worried-about-security-threats-stemming-from-developers-using-ai-checkmarx-study-reveals/
+200	text/html	108785		https://checkmarx.com/future-of-application-security-in-the-era-of-ai-report/
+200	text/html	177380		https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2024/m01/organizations-ban-use-of-generative-ai-over-data-privacy-security-cisco-study.html
+403	text/html	514		https://www.cisco.com/c/dam/en_us/about/doing_business/trust-center/docs/cisco-privacy-benchmark-study-2024.pdf
+200	text/html	131166		https://about.gitlab.com/press/releases/2024-06-25-gitlab-survey-reveals-tension-around-ai-security-and-developer-productivity-within-organizations/
+200	application/pdf	5536715		https://2631050.fs1.hubspotusercontent-na1.net/hubfs/2631050/GitLab%202024%20Global%20DevSecOps%20Report.pdf
+200	text/html	199289		https://github.blog/news-insights/research/survey-ai-wave-grows/
+403	text/html	10781		https://www.gartner.com/en/newsroom/press-releases/2025-09-30-gartner-survey-finds-just-15-percent-of-it-application-leaders-are-considering-piloting-or-deploying-fully-autonomous-ai-agents
+403	text/html	10700		https://www.gartner.com/en/newsroom/press-releases/2025-05-22-gartner-survey-finds-77-percent-of-engineering-leaders-identify-ai-integration-in-apps-as-a-major-challenge
+403	text/html	10540		https://www.gartner.com/en/newsroom/press-releases/2026-09-30-gartner-identifies-top-five-actions-for-cisos-to-take-by-end-of-2026
+200	text/html	136985		https://www.isaca.org/about-us/newsroom/press-releases/2025/ai-use-is-outpacing-policy-and-governance-isaca-finds
+403	text/html	4818		https://www.sec.gov/Archives/edgar/data/1467373/000146737325000217/acn-20250831.htm
+403	text/html	479		https://www.infosys.com/investors/reports-filings/annual-report/form20f/documents/form20f-2025.pdf
+200	application/pdf	5881192		https://investors.capgemini.com/file/12772?download=1
+403	text/html	4818		https://www.sec.gov/Archives/edgar/data/831001/000083100126000011/c-20251231.htm
+200	text/html	15569		https://kernel.org/doc/html/next/process/coding-assistants.html
+200	text/html	66658		https://technology.blog.gov.uk/2025/09/12/why-you-should-use-ai-coding-assistants-in-the-public-sector/
+200	text/html	111597		https://www.gov.uk/government/publications/ai-insights/ai-insights-ai-coding-assistants-for-developers-in-hmg-html
+200	application/pdf	621941		https://www.government.nl/site/binaries/site-content/collections/documents/2024/01/17/government-wide-vision-on-generative-ai-of-the-netherlands/Government-wide+vision+on+generative+AI+of+the+Netherlands.pdf
+200	text/html	157985		https://www.langchain.com/state-of-agent-engineering
+200	text/html	322662		https://www.okta.com/newsroom/articles/enterprise-buyer-survey-ai-agent-security/
+200	text/html	411640	https://www.deloitte.com/global/en/what-we-do/capabilities/ai/research/state-of-ai-in-enterprise.html	https://www.deloitte.com/global/en/issues/generative-ai/state-of-ai-in-enterprise.html
+200	application/pdf	5465156		https://www.accenture.com/content/dam/accenture/final/accenture-com/document-4/Accenture-2025-10-K.pdf
+403	text/html	455		https://www.infosys.com/investors/documents/exchange-filings/2025/form20f-2025.pdf
+403	text/html	479		https://www.infosys.com/investors/reports-filings/annual-report/form20f/documents/form20f-2026.pdf
+200	text/html	614862	https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/content-exclusion	https://docs.github.com/en/copilot/concepts/context/content-exclusion
+200	text/html	608594		https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-enterprise-policies
+200	text/html	36904		https://www.apache.org/legal/generative-tooling.html
+200	text/html	301452		https://aws.amazon.com/security/security-bulletins/AWS-2025-015/
+200	text/html	302558		https://aws.amazon.com/security/security-bulletins/AWS-2025-019/
+200	text/html	329699		https://nx.dev/blog/s1ngularity-postmortem
+200	text/html	89188		https://blog.gitguardian.com/the-nx-s1ngularity-attack-inside-the-credential-leak/
+200	text/html	158623		https://x.com/amasad/status/1946986468586721478
+200	text/html	149312	https://replit.com/blog/introducing-a-safer-way-to-vibe-code-with-replit-databases	https://blog.replit.com/introducing-a-safer-way-to-vibe-code-with-replit-databases
+200	text/html	25132		https://invariantlabs.ai/blog/mcp-github-vulnerability
+200	text/html	143586		https://github.com/cursor/cursor/security/advisories/GHSA-4cxx-hrm3-49rm
+200	text/html	70297		https://tracebit.com/blog/code-exec-deception-gemini-ai-cli-hijack
+200	text/html	246447		https://securelist.com/open-source-package-for-cursor-ai-turned-into-a-crypto-heist/116908/
+200	text/html	398555		https://github.com/anthropics/claude-code/issues/10077
+200	text/html	300764		https://github.com/anthropics/claude-code/issues/88462
+200	text/html	630615		https://github.com/anthropics/claude-code/issues/99193
+200	application/pdf	679962		https://arxiv.org/pdf/2406.10279v3
+200	text/html	150218		https://www.lasso.security/blog/ai-package-hallucinations
+200	text/html	298023		https://www.aikido.dev/blog/slopsquatting-ai-package-hallucination-attacks
+200	text/html	41744		https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026-pr/
+200	text/html	275344		https://www.gitguardian.com/state-of-secrets-sprawl-report-2025
+200	text/html	100624		https://blog.gitguardian.com/github-copilot-security-and-privacy/
+200	application/pdf	17208819		https://arxiv.org/pdf/2509.22040v2
+200	application/pdf	254612		https://arxiv.org/pdf/2601.17548v1
+200	application/pdf	3935618		https://arxiv.org/pdf/2607.12428v1
+200	application/pdf	9905947		https://arxiv.org/pdf/2601.00477v2
+403	text/html	592		https://www.businesswire.com/news/home/20250730694951/en/AI-Generated-Code-Poses-Major-Security-Risks-in-Nearly-Half-of-All-Development-Tasks-Veracode-Research-Reveals
+200	application/pdf	14464665	https://assets.claude.com/c788cbc0a3da9135112f97cdf6dcd06f2c16cee2.pdf	https://www-cdn.anthropic.com/c788cbc0a3da9135112f97cdf6dcd06f2c16cee2.pdf
+200	text/html	290538		https://www.anthropic.com/research/measuring-agent-autonomy
+200	text/markdown	18838		https://code.claude.com/docs/en/data-usage.md
+200	text/html	118607		https://cursor.com/data-use
+200	text/html	110927		https://github.blog/changelog/2026-08-28-upcoming-changes-to-github-copilot-policies-and-billing/
+200	text/html	215156	https://github.com/trust-center	https://resources.github.com/copilot-trust-center/
+200	text/html	449852	https://learn.chatgpt.com/docs/cloud/internet-access	https://developers.openai.com/codex/cloud/internet-access
+200	text/html	492688	https://learn.chatgpt.com/docs/agent-approvals-security	https://developers.openai.com/codex/agent-approvals-security
+200	text/html	136903	https://docs.cloud.google.com/gemini/docs/discover/data-governance	https://developers.google.com/gemini-code-assist/docs/data-governance
+200	text/html	305233		https://arxiv.org/html/2406.10279v3
+200	text/html	279024		https://arxiv.org/html/2509.22040v2
+200	text/html	123079		https://arxiv.org/html/2607.12428v1
+200	text/html	413931		https://arxiv.org/html/2601.00477v2
+200	text/html	7413		https://copilot.github.trust.page/faq
+200	text/html	1264461		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689
+200	text/html	353497		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601744
+200	text/html	705016		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022L2555
+200	text/html	420786		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402690
+200	text/html	749005		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554
+200	text/html	482380		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401774
+200	text/html	712863		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847
+200	text/html	809041		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679
+200	text/html	225255		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402853
+200	text/html	117958		https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers
+200	/	446847		https://ec.europa.eu/newsroom/dae/redirection/document/118115
+200	application/pdf	306856		https://assets.publishing.service.gov.uk/media/68419e8ffa0289a17a3e879d/V2_AI_coding_assistants_in_UK_Government.pdf
+200	application/pdf	226416		https://vm.fi/documents/10623/1464506/Ohjeistus+generatiivisen+teko%C3%A4lyn+hy%C3%B6dynt%C3%A4misest%C3%A4+ty%C3%B6n+tukena+ja+apuv%C3%A4lineen%C3%A4+julkisessa+hallinnossa_saavutettava.pdf/e1f25f87-68fd-6994-f3ee-1c832988798f/Ohjeistus+generatiivisen+teko%C3%A4lyn+hy%C3%B6dynt%C3%A4misest%C3%A4+ty%C3%B6n+tukena+ja+apuv%C3%A4lineen%C3%A4+julkisessa+hallinnossa_saavutettava.pdf?t=1740975832781
+200	application/pdf	372302		https://www.digg.se/download/18.41bb5ce61939e3df66831ea/1737390380051/Rapport%20Riktlinjer%20f%C3%B6r%20anv%C3%A4ndning%20av%20generativ%20AI%20och%20kompetensh%C3%B6jande%20insatser%20(Fi2024-01535).pdf
+200	application/pdf	1946127		https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+200	application/pdf	1174643		https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf
+200	application/pdf	739891		https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf
+200	application/pdf	650661		https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf
+200	application/pdf	778895		https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218r1.ipd.pdf
+200	text/html	46229		https://csrc.nist.gov/projects/ssdf/publications
+200	text/html	50948		https://www.cisa.gov/secure-software-attestation-form
+200	text/html	370879		https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+200	text/html	367580		https://genai.owasp.org/llmrisk/llm092025-misinformation/
+200	text/html	372042		https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+403	text/html	5667		https://www.iso.org/standard/42001
+403	text/html	5688		https://www.iso.org/standard/27001
+200	application/pdf	567612		https://assets.ctfassets.net/rb9cdnjh59cm/5jT1narHNQNzt4JGlkd1gr/248661d08e42531329d147782a6f8854/Trust-services-criteria.pdf
+200	application/pdf	226260		https://cdn.ca9.uscourts.gov/datastore/opinions/2026/09/16/24-7700.pdf
+200	application/pdf	1471826		https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf
+ERR timeout		0		https://media.cadc.uscourts.gov/opinions/docs/2025/03/23-5233.pdf
+200	text/html	43120		https://arxiv.org/abs/2408.02487
+200	text/html	44629		https://arxiv.org/abs/2312.11658
+200	text/html	183449		https://github.blog/ai-and-ml/github-copilot/github-copilot-research-recitation/
+200	text/html	611702	https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-in-ides	https://docs.github.com/en/copilot/concepts/completions/code-referencing
+500	application/pdf	164854		https://github.com/customer-terms/github-copilot-product-specific-terms
+200	text/html	257826		https://github.com/customer-terms/updates
+200	text/html	56961		https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/customer-copyright-commitment
+200	text/html	213242		https://www.anthropic.com/legal/commercial-terms
+200	text/html	525361		https://openai.com/policies/services-agreement/
+200	text/html	1585281		https://cloud.google.com/terms/generative-ai-indemnified-services
+200	application/pdf	1274186		https://genai.owasp.org/download/52117/?tmstv=1765059207
+200	application/pdf	7634688		https://arxiv.org/pdf/2408.02487v3
+200	application/pdf	930945		https://arxiv.org/pdf/2312.11658v2
+200	text/html	192184		https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features
+500	application/pdf	164854		https://github.com/customer-terms/github-generative-ai-services-terms
+200	application/pdf	88368		https://assets.ctfassets.net/8aevphvgewt8/5M04RGwkRts1Pj4vUIWGlp/0bd045a49674bcfe2fa0b9b692998e71/GitHub_Generative_AI_Services_Terms_-_2026_03_05_-_FINAL.pdf
+200	text/html	342783		https://docs.github.com/en/site-policy/github-terms/github-corporate-terms-of-service
+200	text/html	51023		https://digital-strategy.ec.europa.eu/en/news/commission-publishes-code-practice-marking-and-labelling-ai-generated-content
+200	text/html	64275		https://digital-strategy.ec.europa.eu/en/factpages/quick-facts-transparency-rules-ai-systems
+200	text/html	339745		https://www.ox.security/academy/governance-compliance/nist-ssdf-for-appsec-teams-what-sp-800-218-actually-requires/
+200	text/html	60643		https://www.layer3labs.io/guides/github-copilot-for-business
+200	application/pdf	11499930	https://assets.claude.com/bf10f64990cfda0ba858290be7b8cc6317685f47.pdf	https://assets.anthropic.com/m/64823ba7485345a7/Claude-Opus-4-5-System-Card.pdf
+200	application/pdf	1069922	https://assets.claude.com/79c2d46d997783b9d2fb3241de43218158e5f25c.pdf	https://www-cdn.anthropic.com/79c2d46d997783b9d2fb3241de43218158e5f25c.pdf
+200	application/pdf	23762465	https://assets.claude.com/7624816413e9b4d2e3ba620c5a5e091b98b190a5.pdf	https://www.anthropic.com/claude-mythos-preview-system-card
+200	application/pdf	14231870	https://assets.claude.com/037f06850df7fbe871e206dad004c3db5fd50340.pdf	https://www-cdn.anthropic.com/037f06850df7fbe871e206dad004c3db5fd50340.pdf
+200	application/pdf	17795106	https://assets.claude.com/fc1b44717c85dc068bc6ba5024219938094694bd.pdf	https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf
+200	application/pdf	4569677	https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf	https://www-cdn.anthropic.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378/Redacted%20Risk%20Report%20August%202026%20.pdf
+200	application/pdf	23887562	https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf	https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card
+200	application/pdf	259799		https://cdn.openai.com/pdf/8df7697b-c1b2-4222-be00-1fd3298f351d/codex_system_card.pdf
+200	application/pdf	4666374		https://cdn.openai.com/gpt-5-system-card.pdf
+200	application/pdf	2680559		https://cdn.openai.com/pdf/2a7d98b1-57e5-4147-8d0e-683894d782ae/5p1_codex_max_card_03.pdf
+200	application/pdf	2141522		https://cdn.openai.com/pdf/3a4153c8-c748-4b71-8e31-aecbde944f8d/oai_5_2_system-card.pdf
+200	application/pdf	4430565		https://deploymentsafety.openai.com/gpt-5-6/gpt-5-6.pdf
+200	text/html	1710116		https://deploymentsafety.openai.com/gpt-6-astra
+200	application/pdf	1266099		https://arxiv.org/pdf/2610.13361v1
+200	application/pdf	411341		https://arxiv.org/pdf/2607.06624v1
+200	application/pdf	728037		https://arxiv.org/pdf/2610.32338v1
+200	application/pdf	701462		https://arxiv.org/pdf/2611.14960v1
+200	application/pdf	533492		https://arxiv.org/pdf/2610.04793v1
+200	application/pdf	390735		https://arxiv.org/pdf/2608.30724v1
+200	application/pdf	607502		https://arxiv.org/pdf/2606.07379v1
+200	application/pdf	2201849		https://arxiv.org/pdf/2511.20703v1
+200	application/pdf	2311624		https://arxiv.org/pdf/2603.14975v1
+200	text/html	237932		https://github.com/anthropics/claude-code/issues/95494
+200	text/html	152897	https://replit.com/blog/doubling-down-on-our-commitment-to-secure-vibe-coding	https://blog.replit.com/doubling-down-on-our-commitment-to-secure-vibe-coding

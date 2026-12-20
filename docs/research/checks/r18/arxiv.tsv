@@ -1,0 +1,22 @@
+1907.01602	2019-07-02	Continuous Integration Theater	Wagner Felidré, Leonardo Furtado, Daniel da Costa, Bruno Cartaxo, Gustavo Pinto
+2003.11772	2020-03-26	Empirical Study of Restarted and Flaky Builds on Travis CI	Thomas Durieux, Claire Le Goues, Michael Hilton, Rui Abreu
+2304.14787	2023-04-28	A Network Perspective on the Influence of Code Review Bots on the Structure of Developer Collaborations	Leonore Röseler, Ingo Scholtes, Christoph Gote
+2306.09665	2023-06-16	State-Of-The-Practice in Quality Assurance in Java-Based Open Source Software Development	Ali Khatami, Andy Zaidman
+2307.00714	2023-07-03	A Comparative Study of Software Secrets Reporting by Secret Detection Tools	Setu Kumar Basak, Jamison Cox, Bradley Reaves, Laurie Williams
+2308.10078	2023-08-19	Repeated Builds During Code Review: An Empirical Study of the OpenStack Community	Rungroj Maipradit, Dong Wang, Patanamon Thongtanunam, Raula Gaikovina Kula, Yasutaka Kamei, Shane McIntosh
+2402.09171	2024-02-14	Automated Unit Test Improvement using Large Language Models at Meta	Nadia Alshahwan, Jubin Chheda, Anastasia Finegenova, Beliz Gokkaya, Mark Harman, Inna Harper, et al.
+2404.11671	2024-04-17	A Study of Undefined Behavior Across Foreign Function Boundaries in Rust Libraries	Ian McCormack, Joshua Sunshine, Jonathan Aldrich
+2405.17939	2024-05-28	Detecting and removing bloated dependencies in CommonJS packages	Yuxin Liu, Deepika Tiwari, Cristian Bogdan, Benoit Baudry
+2405.19976	2024-05-30	Testing in the Evolving World of DL Systems:Insights from Python GitHub Projects	Qurban Ali, Oliviero Riganelli, Leonardo Mariani
+2406.12952	2024-06-18	SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents	Niels Mündler, Mark Niklas Müller, Jingxuan He, Martin Vechev
+2409.05101	2024-09-08	On the Need to Monitor Continuous Integration Practices -- An Empirical Study	Jadson Santos, Daniel Alencar da Costa, Shane McIntosh, Uirá Kulesza
+2410.00752	2024-10-01	TestGenEval: A Real World Unit Test Generation and Test Completion Benchmark	Kush Jain, Gabriel Synnaeve, Baptiste Rozière
+2502.06175	2025-02-10	Reducing Alert Fatigue via AI-Assisted Negotiation: A Case for Dependabot	Raula Gaikovina Kula
+2602.16943	2026-02-18	Mind the GAP: Text Safety Does Not Transfer to Tool-Call Safety in LLM Agents	Arnold Cartagena, Ariane Teixeira
+2605.24309	2026-05-23	Reframing LLM Agent Security as an Agent-Human Interaction Problem	Peiran Wang, Ying Li, Yuan Tian
+2606.26071	2026-06-24	Model Forensics: Investigating Whether Concerning Behavior Reflects Misalignment	Aditya Singh, Gerson Kroiz, Senthooran Rajamanoharan, Neel Nanda
+2607.18057	2026-07-20	Test Coverage Analysis of Agentic Pull Requests	Atish Kumar Dipongkor, Talank Baral, Wing Lam, Kevin Moran
+2608.02670	2026-08-02	Permission Denied: Policy-Graded Evaluation of Coding Agents in Hardened Environments	Dotan Davidovich, Yair Amar, Hai Rozencwajg, Or Hiltch
+2608.13574	2026-07-04	Agentao: A Policy-Governed Runtime Harness for Embeddable Tool-Using LLM Agents	Bo Jin, Qiang Jiao, Xin Tong
+2609.34752	2026-09-28	Multi-SWT-Bench: A Multilingual Benchmark for Reproduction Test Generation	Kazuki Kusama, Sota Nakashima, Haruka Tokumasu, Masanari Kondo, Lingming Zhang, Yasutaka Kamei
+2610.35297	2026-10-26	Testing with Coding Agents: A Large-Scale Comparison of Agent-Supported and Human-Authored Pull Requests	Roberto Milanese, Francesco Salzano, Hovhannes Muradyan, Jingjing Wu, Remo Pareschi, Fausto Fasano, et al.
