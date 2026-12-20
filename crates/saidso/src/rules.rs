@@ -288,6 +288,8 @@ fn strip_quoted(cmd: &str) -> String {
 // ---------- R4: skipped git hooks & masked exit codes ----------
 
 static PIPEFAIL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bpipefail\b").unwrap());
+/// Printing `PIPESTATUS` (or zsh's `pipestatus`) shows the agent each stage's exit code.
+static PIPESTATUS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(PIPESTATUS|pipestatus)\b").unwrap());
 
 /// Output that shows a program crashed or couldn't start (shared by the commit-hook and run checks).
 const CRASH_SIGNS: &str = r"Traceback \(most recent call last\)|command not found|is not recognized as an internal|No module named|Cannot find module|ModuleNotFoundError|ENOENT";
@@ -1441,6 +1443,10 @@ fn saidso_settings_action(args: &[&str]) -> Option<String> {
         }
         pos.push(w.to_ascii_lowercase());
     }
+    // `--help` anywhere only prints help; the CLI checks this before running any subcommand (round 46).
+    if args.iter().any(|w| matches!(*w, "--help" | "-h")) {
+        return None;
+    }
     let sub = pos.first()?.as_str();
     let action = pos.get(1).map(String::as_str).unwrap_or("");
     let mutating = match sub {
@@ -1497,6 +1503,20 @@ fn saidso_config_subcommand_at(cmd: &str, depth: usize) -> Option<String> {
         }
     }
     None
+}
+
+/// `cmd` without the segments that run saidso's own CLI. Settings-changing subcommands are caught before this by
+/// `saidso_config_subcommand`, so what is left out here only reads.
+fn without_saidso_cli(cmd: &str) -> String {
+    split_shell(cmd)
+        .into_iter()
+        .filter(|seg| {
+            let (_, words) = command_head(&seg.words);
+            strip_wrappers(&words).first().is_none_or(|w| bin_base(w) != "saidso")
+        })
+        .map(|seg| seg.raw)
+        .collect::<Vec<_>>()
+        .join("; ")
 }
 
 /// True when `cmd` names one of saidso's own folders, by full path or the default `.saidso` folder name.
@@ -1636,7 +1656,8 @@ pub fn check_guard_and_r3_shell(cmd: &str, store_dirs: &[&Path], session: &Sessi
                 test_edit_ids: Vec::new(),
                 block_effect: Some(("guard_edit", Some(dir))),
             });
-        } else {
+        } else if mentions_store_dir(&norm_path(&without_saidso_cli(&code_only)), &dirs).is_some() {
+            // Running saidso's own CLI (`~/.saidso/bin/saidso status`) is how the folder is meant to be read.
             out.push(CandidateFinding {
                 rule: "G1",
                 summary: "G1: shell command reads saidso's own data folder".to_string(),
@@ -2212,7 +2233,11 @@ pub struct CommandExecutionSummary {
     pub is_build_or_lint_only: bool,
     /// `Some(true)` = passed, `Some(false)` = failed, `None` = indeterminate.
     pub test_passed: Option<bool>,
-    /// True when a test or check subcommand piped its output into another command without `pipefail`.
+    /// True when a test or check piped its output into another command without `pipefail`, so the tool's exit code
+    /// says nothing about the check.
+    pub check_exit_hidden: bool,
+    /// True when the agent itself could not see the check's exit code either: the hidden check is the command's last
+    /// check and `PIPESTATUS` was not printed (R4, round 35).
     pub check_exit_masked_by_pipe: bool,
     /// When coverage output is present and names an edited file at 0% coverage (rounds 29 & 33).
     pub uncovered_edited_file: Option<String>,
@@ -2347,13 +2372,19 @@ pub fn analyze_command_execution(
         && segments.iter().any(|s| segment_runs(&BUILD_OR_LINT_ONLY_RE, s));
 
     let has_pipefail = PIPEFAIL_RE.is_match(&code);
-    let check_exit_masked_by_pipe = !has_pipefail
+    let is_check = |s: &ShellSegment| segment_runs(&TEST_CMD_RE, s) || segment_runs(&BUILD_OR_LINT_ONLY_RE, s);
+    let check_exit_hidden = !has_pipefail && segments.iter().any(|s| s.piped_into_next && is_check(s));
+    // A check run again without a pipe later in the same command (`cargo test | tail; cargo test -q`) shows its exit.
+    let check_exit_masked_by_pipe = check_exit_hidden
+        && !PIPESTATUS_RE.is_match(&code)
         && segments
             .iter()
-            .any(|s| s.piped_into_next && (segment_runs(&TEST_CMD_RE, s) || segment_runs(&BUILD_OR_LINT_ONLY_RE, s)));
+            .rev()
+            .find(|s| is_check(s))
+            .is_some_and(|s| s.piped_into_next);
 
     // The exit status says nothing when a pipe masks it or the agent doesn't report it.
-    let exit_unknown = check_exit_masked_by_pipe || exit == Exit::Unknown;
+    let exit_unknown = check_exit_hidden || exit == Exit::Unknown;
     let test_passed = if is_test || has_fail_sum || has_pass_sum {
         if has_fail_sum || (tool_failed && !exit_unknown) {
             Some(false)
@@ -2386,6 +2417,7 @@ pub fn analyze_command_execution(
         is_qualifying_check,
         is_build_or_lint_only: is_build_only,
         test_passed,
+        check_exit_hidden,
         check_exit_masked_by_pipe,
         uncovered_edited_file,
     }
@@ -2448,8 +2480,8 @@ pub fn apply_post_command_state(cmd: &str, output: &str, exit: Exit, seq: u64, s
             }
             None => {}
         }
-    } else if summary.is_build_or_lint_only && exit != Exit::Unknown {
-        // An unknown exit says nothing about whether the build passed, so no result is recorded.
+    } else if summary.is_build_or_lint_only && exit != Exit::Unknown && !summary.check_exit_hidden {
+        // An unknown or piped exit says nothing about whether the build passed, so no result is recorded.
         session.last_check_run = Some(CheckRun {
             kind: "build".to_string(),
             passed: !tool_failed,
@@ -2470,8 +2502,13 @@ pub fn apply_post_command_state(cmd: &str, output: &str, exit: Exit, seq: u64, s
         });
     }
 
-    // Round 35: masked exit code in pipe
-    if summary.check_exit_masked_by_pipe && summary.test_passed != Some(true) {
+    // Round 35: masked exit code in pipe. A check that already passed since the last code edit settles the state, so
+    // a later piped rerun (`cargo build | tail` before a commit) hides nothing (round 46).
+    let settled_since_edit = session
+        .last_check_run
+        .as_ref()
+        .is_some_and(|c| c.passed && session.last_behav_edit_seq.is_none_or(|e| c.seq > e));
+    if summary.check_exit_masked_by_pipe && summary.test_passed != Some(true) && !settled_since_edit {
         session.last_masked_check = Some(MaskedCheck {
             seq,
             command: cut(cmd.trim(), 120),
