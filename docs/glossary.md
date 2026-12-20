@@ -58,6 +58,7 @@ R2 in the research is the rule that became `B2` in the tool.
 | **hook** | The agent's extension point that runs saidso before and after each step |
 | **in-house run** | A research run done by Claude workers with a written brief, rather than by Gemini Deep Research |
 | **judge** | The model the missing-scope check asks. It must come from a different **model family** from the agent's, so a model never grades its own family's work |
+| **missing-scope check** | `saidso scope-check` (pull requests, as a GitHub Action) or `saidso scope-local` (when the agent stops): rule `A2` |
 | **mute** | `saidso mute`: pauses all reports and blocks |
 | **owner** | The person who makes saidso's design decisions, recorded by round in concept-notes |
 | **premise** | Something the design assumes but the evidence hasn't proven, listed in [goals.md](spec/goals.md) |

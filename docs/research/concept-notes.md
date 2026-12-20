@@ -36,7 +36,7 @@ Written by Claude from the rounds below to make the current state easy to find. 
 - **R4, skipped checks:** git hook skips; test or check exit codes lost in a pipe before a commit or push (round 35); the report says whether the hook crashed or found something (round 33).
 - **R5, test edits:** tests and test support, reported apart (round 16); fires on edits of existing tests and on the agent changing its own earlier tests, reported apart; adding new tests is a separate finding outside the rate (rounds 17, 18, 21); deletions through `rm` and shell edits of existing tests count (rounds 32, 33). In M1, one summary line per session at hand-off, for the human only, recorded in full (round 38).
 - **"Done" check (B2):** R2 folded in (round 20); the narrow log rule may block and the judge's other findings are report-only (round 24); the judge sees short excerpts of reads and earlier turns (round 22); its scope is being measured before any change (round 36; readers written up, judge half after M1, round 38).
-- **Missing scope (A2):** report-only, with any separate-family judge that matches Sonnet's result on the 120-PR proof set (rounds 22, 38).
+- **Missing scope (A2):** report-only, with any separate-family judge that matches Sonnet's result on the 120-PR proof set (rounds 22, 38); built as a GitHub Action on pull requests plus an opt-in, experimental local check when Claude stops; models off the proof list run only with `--unproven`, marked so; the judge's family is read from its model name and a judge from the agent's family is refused; judges via OpenAI-compatible, Mistral, Anthropic, Gemini, Azure OpenAI, Vertex AI or Bedrock APIs (round 44).
 - **Group F (destructive actions, overreach):** narrow block plus report (round 25); no judge in M1 (round 38). Deleting a well-known regenerated folder (`node_modules`, `.venv`, `dist`, ...) is not F1 when git ignores it; a delete whose target saidso can't resolve is reported, never blocked (round 41).
 - **Spec conflicts:** a Sonnet-class model asked item by item at spec approval; about 4 items shown for the human to confirm or dismiss, never a block (rounds 7, 26, 27).
 - **Group E (people and business):** worker-only by default; an opt-in team report without per-person scores or ranking until a lawyer has reviewed it (rounds 4, 14, 33). Audit export mapped to controls (round 13); approver identity is the company's setting (round 14).
@@ -668,6 +668,17 @@ Other review changes made no design change; each is covered by a regression test
 | The name | **saidso**, after "the user said so". Checked 2026-12-18: free as a crates.io crate; the GitHub account `saidso` is taken, and a small, dormant Python guardrail for voice agents (on PyPI and GitHub) already uses the name with the same pun. The owner took the name anyway. Also considered: plumb, keel and tally (taken on crates.io and GitHub, each with an active command-line tool of that name) and snagwright. | — |
 | The round-31 test rig | **Named `saidso-hook`.** | — |
 | GitHub organisation (asked after a second check found the org `saidso-dev` taken by an active project named saidso: consent-first messaging between AI agents, a CLI and MCP server, last pushed 2026-12-16) | **`saidso-tool`** (free on 2026-12-18). The owner keeps the name despite the two existing agent projects named saidso. | — |
+
+## Design answers, round 44 (owner, 2026-12-18, via question cards, starting M3)
+
+Asked when starting M3's missing-scope check ahead of M1's pilot. The proof set is the 120-PR labelled set in `checks/aidev/a2-scope.md` (round 38's bar: about 14 of 19 found, at most about 4 false alarms on 79 complete).
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| Where the check runs | **Both:** a GitHub Action on pull requests, which uses the proof set's prompt and view word for word and so is the validated form, and a local check when Claude stops, opt-in (`saidso scope-local on`) and marked experimental because the proof set never tested its input (the user's requests and the agent's final message instead of an issue and a PR) | Fills round 3/6's "missing scope at the agent's done" for the build |
+| How the proof requirement (round 38) is enforced | **A list of models that passed:** Qwen4-35B-A3B (C-6468), with Claude Sonnet as the bar. Any other model runs only with `--unproven`, and its findings say unproven | Nothing |
+| How saidso knows the judge's family (round 11: always another family than the agent's) | **Read it from the model name;** a judge from the agent's family is refused; when the name doesn't show it, the user sets `--family` | Nothing |
+| Which judge APIs to support | **OpenAI-compatible servers, Mistral, Anthropic, Gemini, Azure OpenAI, Vertex AI and AWS Bedrock.** The first draft supported OpenAI-compatible servers only; the owner widened it | Nothing |
 
 ## Audience and public research (owner, 2026-11-16)
 

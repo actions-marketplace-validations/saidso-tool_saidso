@@ -53,7 +53,7 @@ The missing-scope check (A2) uses a language model as a judge, so the judge is h
 | Claude Sonnet (the bar) | 14 of 19 | 4 of 79 |
 | Qwen4-35B-A3B (open weights) | 15 of 19 | 0–4 of 79 |
 
-A judge has to match the bar before saidso relies on it. Some strong models fail it: one found more missing scope (17–18 of 19) but raised 9–10 false alarms, which is too many for a check that interrupts a person. Judges never come from the agent's own model family, so an agent isn't graded by a copy of itself.
+A judge has to match the bar before saidso uses it without the `--unproven` flag. Some strong models fail it: one found more missing scope (17–18 of 19) but raised 9–10 false alarms, which is too many for a check that interrupts a person. Judges never come from the agent's own model family, so an agent isn't graded by a copy of itself.
 
 ## What the evidence doesn't show
 
