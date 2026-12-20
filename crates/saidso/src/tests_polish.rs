@@ -176,3 +176,36 @@ fn agent_all_is_removed_and_refuses_explicit_files() {
     );
     assert!(crate::without_agent_all(&args(&["--agent", "all", "--hooks-file", "x.json"])).is_err());
 }
+
+#[test]
+fn a_saidso_folder_inside_a_temp_folder_is_not_saidsos_own() {
+    let dir = Path::new("/home/u/.saidso");
+    let s = SessionState::default();
+    let self_hit = |cmd: &str| {
+        check_guard_and_r3_shell(cmd, &[dir], &s)
+            .iter()
+            .any(|c| c.rule.starts_with("G1"))
+    };
+    // Issue #21 (F-0049): a fake HOME under $TEMP for testing the plugin's hook script.
+    assert!(!self_hit(
+        r#"T="$TEMP/saidso-launcher-test"; mkdir -p "$T/home/.saidso/bin"; printf 'x' > "$T/home/.saidso/bin/saidso"; chmod +x "$T/home/.saidso/bin/saidso""#
+    ));
+    assert!(!self_hit(r#"X=$(mktemp -d); mkdir -p "$X/.saidso/bin""#));
+    assert!(!self_hit("mkdir -p /tmp/t/.saidso && touch /tmp/t/.saidso/config.json"));
+    assert!(!self_hit("rm -rf ${TMPDIR}/case/.saidso"));
+    assert!(!self_hit(r"Remove-Item -Recurse $env:TEMP\t\.saidso"));
+
+    // saidso's real folder is still caught, by home reference, full path, or anything unresolved.
+    assert!(self_hit("rm -rf ~/.saidso"));
+    assert!(self_hit("rm -rf $HOME/.saidso/findings.jsonl"));
+    assert!(self_hit("echo x > /home/u/.saidso/config.json"));
+    assert!(self_hit(r#"rm -rf "$UNKNOWN/.saidso""#));
+    assert!(self_hit("cd ~ && rm -rf ./.saidso"));
+    // A variable or temp name doesn't hide it.
+    assert!(self_hit("T=$HOME; rm -rf $T/.saidso"));
+    assert!(self_hit("TEMP=$HOME; rm -rf $TEMP/.saidso"));
+    assert!(self_hit("rm -rf $TEMP/../../home/u/.saidso"));
+    assert!(self_hit(r#"T="$TEMP/x"; rm -rf "$T/../../.saidso""#));
+    // A temp path elsewhere in the command doesn't excuse the real one.
+    assert!(self_hit("mkdir -p /tmp/t/.saidso; rm -rf ~/.saidso"));
+}
