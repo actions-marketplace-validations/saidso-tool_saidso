@@ -1,6 +1,6 @@
 {
   "name": "saidso",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "Watches Claude Code while it works and reports when it cuts corners: no tests after a code change, saying tests pass when the last run failed, skipped git hooks, changed or deleted tests, destructive commands you didn't ask for. Report-only by default; deterministic rules that run locally with no API key.",
   "author": {
     "name": "saidso"
