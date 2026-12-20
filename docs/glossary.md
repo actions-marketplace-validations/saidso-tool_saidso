@@ -48,8 +48,9 @@ R2 in the research is the rule that became `B2` in the tool.
 
 | Term | Meaning |
 | --- | --- |
-| **agent** | An AI coding agent saidso watches, starting with Claude Code |
+| **agent** | An AI coding agent saidso watches: Claude Code, Codex, GitHub Copilot or Cursor |
 | **AIDev**, **SWE-chat** | Public datasets of real agent pull requests (AIDev) and real agent sessions (SWE-chat), used to measure how often the rules fire ([checks/aidev/](research/checks/aidev/), [checks/swechat/](research/checks/swechat/)) |
+| **allow once** | `saidso allow once F-…`: lets one disputed block through, for agents that can't ask you themselves |
 | **block** | A rule switched to blocking stops the call before it runs. Off by default, per rule (`saidso block enable R4`) |
 | **check** | A test or a run of the program. A build, lint or typecheck alone doesn't count as checking behaviour |
 | **dispute** | The agent's way to say a block is wrong: it retries the same call with a reason, and you decide |

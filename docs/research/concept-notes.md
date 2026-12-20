@@ -680,6 +680,22 @@ Asked when starting M3's missing-scope check ahead of M1's pilot. The proof set 
 | How saidso knows the judge's family (round 11: always another family than the agent's) | **Read it from the model name;** a judge from the agent's family is refused; when the name doesn't show it, the user sets `--family` | Nothing |
 | Which judge APIs to support | **OpenAI-compatible servers, Mistral, Anthropic, Gemini, Azure OpenAI, Vertex AI and AWS Bedrock.** The first draft supported OpenAI-compatible servers only; the owner widened it | Nothing |
 
+## Design answers, round 45 (owner, 2026-12-19, via question cards, starting M4)
+
+Asked when starting M4's second-agent support ahead of M1's pilot (the owner: "pilot comes last").
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| Build order | **M4 before the M1 pilot;** the pilot comes last | Round 44's order (M3 ahead of the pilot) extended to M4 |
+| Which second agent | **All three: Codex, GitHub Copilot and Cursor.** Built in that order. Stack Overflow's 2026 survey: Claude Code 67%/66% (solo developers / companies of 1,000+), Copilot 55%/69%, Codex 35%/28%, Cursor 26%/25% | The roadmap's example "Claude Code + Cursor" |
+
+How it was built (not owner decisions; recorded so they can be revisited):
+- Each agent's hook input is translated to Claude Code's shape, and saidso's answer back to the agent's; the rules are shared. Findings and sessions record the agent and, when the hook says, its model; the local missing-scope check vets the judge against that model's family.
+- None of the three can hand a decision to the user the way Claude Code's permission prompt does, so a dispute (round 40) stays a deny that tells the user how to let it through: `saidso allow once <FINDING>` in their own terminal. Settings commands stay `G1-SELF` for the agent.
+- Codex (checked against its source): its hooks get no exit code for a shell command, so a test or build counts as failed or passed only when its output's own summary says so; `apply_patch` edits are split per file. Hooks run only after the user approves them in Codex's `/hooks`.
+- Copilot (from its docs only): saidso owns `~/.copilot/hooks/saidso.json`. Copilot's hooks can't show the user a message mid-task, so saidso's notes wait for the stop hook (stderr, exit code 2); its stop hook has no final message, so B2 reads it from the transcript, best-effort.
+- Cursor (from its docs only): native hooks in `~/.cursor/hooks.json`; the final message comes from `afterAgentResponse`, and notes for the user wait for the next prompt (`beforeSubmitPrompt`). Cursor also runs Claude Code's hooks by default; saidso ignores Cursor's payloads there, so nothing is counted twice.
+
 ## Audience and public research (owner, 2026-11-16)
 
 - **Who the pages are for:** any type of group that uses AI. Each group gets its own information on why it needs saidso and how it benefits.
