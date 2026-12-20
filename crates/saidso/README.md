@@ -258,7 +258,7 @@ saidso report --missed                # link to the form for a corner-cut saidso
 - **Hooks didn't run in an already-open terminal:** start a fresh `claude` session (or check `/hooks` in Claude Code).
 - **Enterprise-managed Claude Code (`allowManagedHooksOnly`):** run `/status` in Claude Code; if `Enterprise managed settings` restricts user/project hooks, an administrator must allow user hooks or use `saidso install --system`.
 - **Non-interactive runs (`claude -p`):** nobody can answer a dispute prompt there, so a disputed call stays denied.
-- **Windows without Git Bash:** `saidso install` registers hooks in Claude Code's direct `exec` form (`command` + `args`), so no bash shell or `jq` installation is required.
+- **Windows without Git Bash:** `saidso install` registers hooks in Claude Code's direct `exec` form (`command` + `args`), so no bash shell or `jq` installation is required. The Claude Code plugin works there too: Claude Code runs its hooks in PowerShell, which runs the plugin's `saidso-hook.cmd`.
 
 ## Intended purpose & licence
 

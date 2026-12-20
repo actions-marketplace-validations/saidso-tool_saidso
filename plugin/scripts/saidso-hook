@@ -5,7 +5,10 @@
 # `saidso` on PATH). If saidso's hooks are already in Claude Code settings (from `saidso install`), it does
 # nothing, so each event is checked once. With no binary it tells the user how to install one at session start.
 #
-# Usage (from hooks.json): sh saidso-hook <EVENT>
+# The command in hooks.json runs `./saidso-hook`: sh and Git Bash run this script, and PowerShell (Claude Code's
+# hook shell on Windows without Git Bash) runs saidso-hook.cmd, which does the same. Keep the two in step.
+#
+# Usage (from hooks.json): ./saidso-hook <EVENT>
 
 event="${1:-}"
 home="${HOME:-${USERPROFILE:-}}"
@@ -54,4 +57,8 @@ EOF
     skip
 fi
 
+# hooks.json changed into the plugin's scripts folder; go back to the project like a hook without the plugin.
+if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
+    cd "$CLAUDE_PROJECT_DIR" 2>/dev/null || true
+fi
 exec "$bin" hook

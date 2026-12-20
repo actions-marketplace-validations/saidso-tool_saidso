@@ -1,52 +1,52 @@
 {
-  "description": "saidso's hooks: each event goes to the saidso binary (normally ~/.saidso/bin/saidso), which records findings locally.",
+  "description": "saidso's hooks: each event goes to the saidso binary (normally ~/.saidso/bin/saidso), which records findings locally. The command works in sh, Git Bash and PowerShell: ./saidso-hook is the sh script there, and saidso-hook.cmd in PowerShell. exit $LASTEXITCODE keeps saidso's exit code 2 (block) in PowerShell and is a plain exit in sh.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" SessionStart" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook SessionStart; exit $LASTEXITCODE" }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" UserPromptSubmit" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook UserPromptSubmit; exit $LASTEXITCODE" }
         ]
       }
     ],
     "PreToolUse": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" PreToolUse" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook PreToolUse; exit $LASTEXITCODE" }
         ]
       }
     ],
     "PostToolUse": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" PostToolUse" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook PostToolUse; exit $LASTEXITCODE" }
         ]
       }
     ],
     "PostToolUseFailure": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" PostToolUseFailure" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook PostToolUseFailure; exit $LASTEXITCODE" }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" Stop" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook Stop; exit $LASTEXITCODE" }
         ]
       }
     ],
     "SessionEnd": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/saidso-hook\" SessionEnd" }
+          { "type": "command", "command": "cd \"${CLAUDE_PLUGIN_ROOT}/scripts\"; ./saidso-hook SessionEnd; exit $LASTEXITCODE" }
         ]
       }
     ]
