@@ -17,6 +17,12 @@ pub mod hook;
 pub mod install;
 pub mod rules;
 pub mod store;
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+mod tests_fixes;
+#[cfg(test)]
+mod tests_m2;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
