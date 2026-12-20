@@ -11,7 +11,7 @@
       "name": "saidso",
       "source": "./plugin",
       "description": "Reports when Claude Code cuts corners: no tests after a code change, saying tests pass when they failed, skipped git hooks, changed tests, destructive commands. Report-only by default; runs locally.",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "category": "productivity"
     }
   ]
