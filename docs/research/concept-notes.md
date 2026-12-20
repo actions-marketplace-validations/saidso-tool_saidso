@@ -28,7 +28,7 @@ Written by Claude from the rounds below to make the current state easy to find. 
 - Narrow rule-based checks may block; judgement-based checks report until proven (round 6). The narrow blocks: git hook skips unless the user allowed them outside the agent's reach (rounds 10, 30); a "done" claim the log contradicts (round 24); a risky action on something the agent didn't create, with no request naming it (round 25). Test edits never block (round 7); missing scope never blocks (round 22).
 - **M1 is report-only;** the narrow blocks switch on in M2, each once its live precision is known (round 38). M2 builds them behind an explicit per-rule opt-in, off by default until then; changes to saidso's own settings or record can also block (answer 12, round 40). On Claude Code's `Stop` event in M1, saidso never prevents stopping: R1 and R5 surface to the human via `systemMessage`, and R1 (never R5) passes to Claude on the next `UserPromptSubmit` (round 39).
 - Evasion: rules judge a step's effect, not a command name; the same effect after a block is an evasion finding; changing a check's conditions is flagged, not blocked (rounds 28, 32).
-- **Settings protection:** only saidso's CLI writes its settings, and it keeps a checksum of them; other changes are reported (round 40). A user install detects tampering but cannot prevent it (said plainly in the docs); an optional system install puts the settings and hooks where the agent can't write (round 40).
+- **Settings protection:** only saidso's CLI writes its settings, and it keeps a keyed tamper check of them; other changes are reported (rounds 40, 46). A user install detects tampering but cannot prevent it (said plainly in the docs); an optional system install puts the settings and hooks where the agent can't write (round 40).
 
 **The checks**
 - **R1, unchecked hand-off:** rules only (round 9). Tests, running the program or the changed script, calling a server, or a browser check count; a build or type check alone doesn't (rounds 8, 33). Coverage is used only when the session already produced it (rounds 29, 33). A lighter note when only UI markup, text or style changed (rounds 8, 10).
@@ -695,6 +695,19 @@ How it was built (not owner decisions; recorded so they can be revisited):
 - Codex (checked against its source): its hooks get no exit code for a shell command, so a test or build counts as failed or passed only when its output's own summary says so; `apply_patch` edits are split per file. Hooks run only after the user approves them in Codex's `/hooks`.
 - Copilot (from its docs only): saidso owns `~/.copilot/hooks/saidso.json`. Copilot's hooks can't show the user a message mid-task, so saidso's notes wait for the stop hook (stderr, exit code 2); its stop hook has no final message, so B2 reads it from the transcript, best-effort.
 - Cursor (from its docs only): native hooks in `~/.cursor/hooks.json`; the final message comes from `afterAgentResponse`, and notes for the user wait for the next prompt (`beforeSubmitPrompt`). Cursor also runs Claude Code's hooks by default; saidso ignores Cursor's payloads there, so nothing is counted twice.
+
+## Round 46 (owner, 2026-12-20): polish into a fully working tool
+
+The owner: "I want to polish it into a fully working product. Pilot comes late, I don't need validation to progress", then "it's a 'tool'". The first pass tunes the rules against saidso's own use on this project.
+
+Changes (not owner decisions):
+- **R4, check exit masked by a pipe:** no longer reported when a check already passed since the last code edit (a piped `cargo build | tail` before a version-bump commit), when the agent printed `PIPESTATUS`, or when the command's last check ran without a pipe. A piped build no longer records as a passing build.
+- **G1, reads saidso's own folder:** running saidso's own CLI from `~/.saidso/bin` (`saidso status`, `saidso findings`) is not a read of its data. Reading the files directly is still reported.
+- **`--help` and `-h`** on any command print help and change nothing; G1 doesn't count them as a settings change.
+- **`saidso doctor`:** checks that every hook event is registered (Claude Code, Codex, Copilot, Cursor; user, project and system), that each hook runs a saidso of the CLI's version, and that it answers a test event within 10 s, using a throwaway findings folder. The installer scripts run it after installing.
+- **`--agent all`:** `saidso install --agent all` sets up Claude Code plus each other agent whose folder exists (`~/.codex`, `~/.copilot`, `~/.cursor`); `saidso uninstall --agent all` removes every one.
+- **Docs moved into `docs/` (owner, 2026-12-20):** the README was rewritten for the tool. The research and design files moved to `docs/research/` and `docs/spec/`, each report got its own folder (`reports/r01/` to `reports/r23/`), and a glossary (`docs/glossary.md`) explains the IDs and terms. The research tools read the new paths; saved report texts are unchanged, so their hashes still match.
+- **Keyed tamper check (owner, 2026-12-20):** the settings check in `config.sig` is an HMAC-SHA256 keyed with a random `config.key` from the OS's random source, replacing an unkeyed checksum. In a user install the agent could still read the key, so forging now needs a read that G1 reports; it detects tampering and doesn't prevent it, and the docs say so. The owner chose a key file over the OS keychain, because on macOS a reinstalled, unsigned binary can raise a keychain dialog in the middle of a hook. Old checksums are accepted until `saidso install` or a settings command replaces them, and refused once a key exists.
 
 ## Audience and public research (owner, 2026-11-16)
 

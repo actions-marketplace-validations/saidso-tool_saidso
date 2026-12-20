@@ -87,7 +87,7 @@ saidso block disable B2
 - **Always allow a rule:** `saidso allow always R4` in your own terminal (undo: `saidso allow remove R4`). An allowed rule neither reports nor blocks.
 - Reaching the same result another way after a block, before your next prompt, is reported as `EVASION`; it is never blocked.
 - Read-only saidso commands (`saidso status`, `findings`, `block`, `allow list`, `config show`) are fine for Claude to run; commands that change settings are `G1-SELF`, also when wrapped (`bash -c "saidso mute"`, `cmd /c ...`).
-- If saidso's settings changed outside its CLI, `saidso block/allow/mute/r5-agent` refuse to save until you review them and run `saidso config accept`, so a change you didn't make is never signed in by accident.
+- If saidso's settings changed outside its CLI, `saidso block/allow/mute/r5-agent` refuse to save until you review them and run `saidso config accept`, so a change you didn't make is never accepted by accident.
 - `saidso mute` stops all warnings and blocks at once.
 
 ## Other agents: Codex, Copilot, Cursor
@@ -113,9 +113,9 @@ saidso install --agent all        # Claude Code plus each of these whose folder 
 
 ## Protecting saidso's settings
 
-saidso's settings (`config.json`, `allow.txt`) are written only by its CLI, which signs them (`config.sig`). The hook never rewrites them. If they change any other way, you get a warning at the end of each turn and a `G1-SELF` finding until you check them (`saidso config show`) and, if the change was yours, accept it (`saidso config accept`). Editing `allow.txt` by hand also needs `config accept`.
+saidso's settings (`config.json`, `allow.txt`) are written only by its CLI, which records a tamper check of them in `config.sig`: an HMAC-SHA256 keyed with a random key in `config.key`, so it can't be recomputed without that key. The hook never rewrites them. If they change any other way, you get a warning at the end of each turn and a `G1-SELF` finding until you check them (`saidso config show`) and, if the change was yours, accept it (`saidso config accept`). Editing `allow.txt` by hand also needs `config accept`.
 
-With a normal (user) install, the agent runs as you and *can* write to `~/.saidso`. saidso reports (and with `G1` blocking, denies) the ways it can see, and the signature catches changes it can't, but **it detects tampering; it cannot prevent it.**
+With a normal (user) install, the agent runs as you and *can* write to `~/.saidso`, and could read the key too. saidso reports (and with `G1` blocking, denies) the ways it can see: writing into the folder, running a settings command, or reading the key, which a forged check would need. The tamper check catches changes made out of its sight, unless the agent also read the key without being seen. **It detects tampering; it cannot prevent it.** Installs before v0.4.2 used an unkeyed checksum that anyone could recompute; `saidso install` or any settings command replaces it.
 
 For settings the agent cannot change, use a **system install** from an administrator PowerShell (Windows) or with `sudo`:
 
@@ -138,7 +138,7 @@ As with any self-hosted checker, an agent on your machine can read saidso's rule
 
 ### Judges that passed the proof set
 
-A judge must match Claude Sonnet's result on the 120-PR labelled set (about 14 of 19 missing-scope PRs found, at most about 4 false alarms on 79 complete ones; `checks/aidev/a2-scope.md`):
+A judge must match Claude Sonnet's result on the 120-PR labelled set (about 14 of 19 missing-scope PRs found, at most about 4 false alarms on 79 complete ones; `docs/research/checks/aidev/a2-scope.md`):
 
 | Model | Result on the proof set |
 | --- | --- |

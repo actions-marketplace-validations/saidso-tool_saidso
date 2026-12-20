@@ -88,7 +88,7 @@ How each agent differs is in [Other agents](crates/saidso/README.md#other-agents
 ## Limits
 
 - saidso reports what it can see in the agent's commands, edits and replies. It can't tell whether the code is correct, only whether the agent checked it the way it claims.
-- With a normal install the agent runs as you, so it could change saidso's files. saidso keeps a checksum of its settings and reports changes, so tampering is detected, not prevented. A [system install](crates/saidso/README.md#protecting-saidsos-settings) puts the settings out of the agent's reach.
+- With a normal install the agent runs as you, so it could change saidso's files. saidso keeps a keyed tamper check of its settings and reports changes, so tampering is detected, not prevented. A [system install](crates/saidso/README.md#protecting-saidsos-settings) puts the settings out of the agent's reach.
 - saidso judges agents' work, never people's. It is not meant for evaluating developers.
 
 ## Research and design

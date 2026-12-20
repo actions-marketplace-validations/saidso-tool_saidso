@@ -54,6 +54,7 @@ R2 in the research is the rule that became `B2` in the tool.
 | **block** | A rule switched to blocking stops the call before it runs. Off by default, per rule (`saidso block enable R4`) |
 | **check** | A test or a run of the program. A build, lint or typecheck alone doesn't count as checking behaviour |
 | **dispute** | The agent's way to say a block is wrong: it retries the same call with a reason, and you decide |
+| **doctor** | `saidso doctor`: checks that the hooks are installed, up to date and answering |
 | **finding** | One thing saidso reported, with an ID (`F-…`), the rule, and who was told |
 | **hand-off** | The point where the agent stops and hands the work back to you |
 | **hook** | The agent's extension point that runs saidso before and after each step |
@@ -68,5 +69,6 @@ R2 in the research is the rule that became `B2` in the tool.
 | **session** | One agent conversation, from start to end |
 | **store** | saidso's local folder, `~/.saidso`: findings, sessions and settings |
 | **system install** | `saidso install --system`: settings in an admin-only folder that the agent can't change |
+| **tamper check** | A keyed hash (HMAC-SHA256) of saidso's settings, kept in `config.sig` with its key in `config.key`. Only saidso's CLI writes it, so a change made any other way is reported. It detects tampering; only a system install prevents it |
 | **test support** | Files that tests rely on but that aren't tests themselves (fixtures, helpers, `conftest.py`). R5 counts them |
 | **verdict** | How a claim held up against its source: Exact, Roughly right, Not in source, Contradicted or Unverifiable |
