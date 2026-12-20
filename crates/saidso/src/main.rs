@@ -24,6 +24,8 @@ mod tests;
 mod tests_fixes;
 #[cfg(test)]
 mod tests_m2;
+#[cfg(test)]
+mod tests_m3;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
