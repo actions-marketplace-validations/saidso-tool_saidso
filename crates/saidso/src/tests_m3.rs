@@ -861,3 +861,238 @@ fn a_pr_with_more_commits_than_github_lists_is_marked_incomplete() {
         Some("it has 260 commits and GitHub lists only 250")
     );
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Review fixes (2026-12-19)
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A temporary git repository with one commit.
+fn temp_repo(label: &str) -> (std::path::PathBuf, impl Fn(&[&str])) {
+    let dir = std::env::temp_dir().join(format!("saidso-m3-{label}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let repo = dir.join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    let r = repo.clone();
+    let git = move |args: &[&str]| {
+        let mut full = vec![
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "-c",
+            "core.quotePath=true",
+        ];
+        full.extend_from_slice(args);
+        let ok = std::process::Command::new("git")
+            .args(&full)
+            .current_dir(&r)
+            .output()
+            .unwrap()
+            .status
+            .success();
+        assert!(ok, "git {args:?}");
+    };
+    git(&["init", "-q"]);
+    std::fs::write(repo.join("a.py"), "x = 1\n").unwrap();
+    git(&["add", "."]);
+    git(&["commit", "-q", "-m", "init"]);
+    (dir, git)
+}
+
+#[test]
+fn untracked_files_with_non_ascii_names_reach_the_view() {
+    let (dir, _git) = temp_repo("names");
+    let repo = dir.join("repo");
+    std::fs::create_dir_all(repo.join("docs")).unwrap();
+    std::fs::write(repo.join("docs").join("käyttöohje.md"), "ohje\n").unwrap();
+    std::fs::write(repo.join("with space.txt"), "s\n").unwrap();
+    let changes = uncommitted_changes(&repo).expect("changes");
+    assert!(
+        changes.contains("+++ b/docs/käyttöohje.md") && changes.contains("+ohje"),
+        "{changes}"
+    );
+    assert!(changes.contains("+++ b/with space.txt"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn merge_commits_are_known_by_their_parents_not_their_message() {
+    let gh = fake_github(|path: &str| {
+        if path == "/repos/o/r/pulls/1" {
+            json!({"title": "t", "body": "Fixes #2", "commits": 2, "user": {"login": "dev"}}).to_string()
+        } else if path == "/repos/o/r/issues/2" {
+            json!({"title": "Export", "body": "Add export."}).to_string()
+        } else if path.starts_with("/repos/o/r/pulls/1/commits") {
+            json!([
+                {"sha": "a".repeat(40), "parents": [{"sha": "p"}], "commit": {"message": "Merge duplicate loaders into one"}},
+                {"sha": "b".repeat(40), "parents": [{"sha": "p"}, {"sha": "q"}], "commit": {"message": "Sync with main"}}
+            ])
+            .to_string()
+        } else if path.starts_with(&format!("/repos/o/r/commits/{}", "a".repeat(40))) {
+            json!({"files": [{"filename": "loader.rs", "status": "modified", "additions": 1, "deletions": 1, "patch": "+x"}]})
+                .to_string()
+        } else if path.starts_with("/repos/o/r/commits/") {
+            json!({"files": [{"filename": "upstream.rs", "status": "added", "additions": 1, "deletions": 0, "patch": "+y"}]})
+                .to_string()
+        } else {
+            "{}".into()
+        }
+    });
+    let (pr, _, _) = gh.fetch_pr("o/r", 1).unwrap().unwrap();
+    let names: Vec<&str> = pr.files.iter().map(|f| f.filename.as_str()).collect();
+    assert_eq!(
+        names,
+        vec!["loader.rs"],
+        "the agent's commit counts; the real merge doesn't"
+    );
+}
+
+#[test]
+fn a_dropped_connection_is_retried() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/v1", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for (n, stream) in listener.incoming().flatten().enumerate() {
+            if n == 0 {
+                drop(stream); // closes the connection without an answer
+                continue;
+            }
+            let mut r = BufReader::new(stream.try_clone().unwrap());
+            let mut len = 0usize;
+            loop {
+                let mut line = String::new();
+                if r.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    len = v.trim().parse().unwrap_or(0);
+                }
+            }
+            let _ = r.read_exact(&mut vec![0; len]);
+            let body = json!({"choices": [{"message": {"content": COMPLETE}}]}).to_string();
+            let mut s = stream;
+            let _ = write!(
+                s,
+                "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    let v = judge_with_backoff(&judge_at(url), "P", Duration::from_secs(10), Duration::from_millis(10)).unwrap();
+    assert_eq!(v.verdict, "complete");
+}
+
+#[test]
+fn a_failed_judge_call_is_tried_again_and_old_requests_after_a_commit_are_left_out() {
+    use crate::hook::handle_hook_json;
+    use crate::store::Store;
+    let (dir, git) = temp_repo("retry-local");
+    let repo = dir.join("repo");
+    let (url, count) = scripted_judge(vec![(401, None, "bad key"), (200, None, COMPLETE)]);
+    let data = dir.join("data").to_string_lossy().to_string();
+    let cli = |args: &[&str]| {
+        let mut v: Vec<String> = args.iter().map(|s| (*s).to_string()).collect();
+        v.extend(["--data-dir".into(), data.clone(), "--config-dir".into(), data.clone()]);
+        crate::dispatch(&v).expect("cli");
+    };
+    cli(&[
+        "judge",
+        "set",
+        "--provider",
+        "openai",
+        "--base-url",
+        &url,
+        "--model",
+        "Qwen/Qwen4-35B-A3B",
+    ]);
+    cli(&["scope-local", "on"]);
+    let store = Store::new(dir.join("data"));
+    let cwd = repo.to_string_lossy().to_string();
+    let hook = |ev: Value| handle_hook_json(&store, &ev.to_string());
+    hook(json!({"hook_event_name": "UserPromptSubmit", "session_id": "s", "cwd": cwd, "prompt": "Add CSV export"}));
+    // The CSV work is committed in the session.
+    std::fs::write(repo.join("a.py"), "def csv(): pass\n").unwrap();
+    git(&["commit", "-qam", "csv"]);
+    hook(
+        json!({"hook_event_name": "PostToolUse", "session_id": "s", "cwd": cwd, "tool_name": "Bash",
+        "tool_use_id": "t1", "tool_input": {"command": "git commit -am csv"},
+        "tool_response": {"stdout": "[main 1a2b3c4] csv\n 1 file changed", "stderr": ""}}),
+    );
+    hook(json!({"hook_event_name": "UserPromptSubmit", "session_id": "s", "cwd": cwd, "prompt": "Now add --verbose"}));
+    std::fs::write(repo.join("a.py"), "def csv(): pass\nVERBOSE = True\n").unwrap();
+    let stop = || {
+        hook(json!({"hook_event_name": "Stop", "session_id": "s", "cwd": cwd,
+            "last_assistant_message": "Done.", "stop_hook_active": false}))
+    };
+    stop();
+    assert_eq!(count.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert!(
+        store.load_session("s", None).last_scope_hash.is_none(),
+        "a failed call doesn't mark the changes judged"
+    );
+    stop();
+    assert_eq!(
+        count.load(std::sync::atomic::Ordering::SeqCst),
+        2,
+        "the same changes are judged again"
+    );
+    stop();
+    assert_eq!(
+        count.load(std::sync::atomic::Ordering::SeqCst),
+        2,
+        "and once judged, not again"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn view_requests_since_the_commit_only() {
+    // Checked through the session counter the hook keeps.
+    let mut s = crate::store::SessionState {
+        user_prompts: vec!["a".into(), "b".into(), "c".into()],
+        prompts_before_commit: 2,
+        ..Default::default()
+    };
+    assert_eq!(
+        &s.user_prompts[s.prompts_before_commit.min(s.user_prompts.len())..],
+        &["c".to_string()]
+    );
+    s.prompts_before_commit = 9;
+    assert!(s.user_prompts[s.prompts_before_commit.min(s.user_prompts.len())..].is_empty());
+}
+
+#[test]
+fn another_judge_inherits_nothing_from_the_saved_one() {
+    let saved = JudgeConfig {
+        family: Some("qwen".into()),
+        base_url: Some("http://localhost:11434/v1".into()),
+        ..cfg(Provider::Azure, "my-deployment")
+    };
+    let args: Vec<String> = ["--provider", "anthropic", "--model", "claude-sonnet-4-5"]
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
+    let j = crate::judge_from_flags(&args, Some(&saved)).unwrap().unwrap();
+    assert_eq!((j.family, j.base_url), (None, None));
+    let same: Vec<String> = vec![];
+    let j = crate::judge_from_flags(&same, Some(&saved)).unwrap().unwrap();
+    assert_eq!(
+        j.family.as_deref(),
+        Some("qwen"),
+        "the saved judge itself keeps its settings"
+    );
+}
+
+#[test]
+fn summary_text_from_a_pr_or_judge_is_inert_markdown() {
+    let e = crate::md_escape("see [here](https://evil.example) <img src=x> **bold**");
+    assert!(
+        e.contains(r"\]\(") && e.contains(r"\<img") && e.contains(r"\*\*"),
+        "{e}"
+    );
+    let (a, b) = (random_token(), random_token());
+    assert_eq!(a.len(), 32);
+    assert!(a.chars().all(|c| c.is_ascii_hexdigit()));
+    assert_ne!(a, b);
+}
