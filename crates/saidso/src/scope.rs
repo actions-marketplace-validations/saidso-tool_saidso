@@ -515,8 +515,37 @@ pub fn parse_verdict(text: &str) -> Option<Verdict> {
     let verdict = obj.get("verdict")?.as_str()?.trim().to_string();
     matches!(verdict.as_str(), "missing_scope" | "complete" | "unclear").then(|| Verdict {
         verdict,
-        reason: obj.get("reason").and_then(Value::as_str).unwrap_or("").to_string(),
+        reason: one_line(
+            obj.get("reason").and_then(Value::as_str).unwrap_or(""),
+            MAX_REASON_CHARS,
+        ),
     })
+}
+
+/// Longest judge reason kept (the prompt asks for at most 25 words).
+const MAX_REASON_CHARS: usize = 300;
+
+/// Text from a model or a server, made safe to print on one line: line breaks, tabs and other whitespace become
+/// single spaces, other control characters (terminal escapes) are dropped, and it is cut to `max` characters. A
+/// pull request can steer what its judge writes, and in GitHub Actions a printed line that starts with `::` is a
+/// workflow command.
+pub fn one_line(s: &str, max: usize) -> String {
+    let cleaned: String = s
+        .chars()
+        .map(|c| if c.is_whitespace() { ' ' } else { c })
+        .filter(|c| !c.is_control())
+        .collect();
+    let joined = cleaned
+        .split(' ')
+        .filter(|w| !w.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    if joined.chars().count() > max {
+        let cut: String = joined.chars().take(max.saturating_sub(1)).collect();
+        format!("{}…", cut.trim_end())
+    } else {
+        joined
+    }
 }
 
 fn agent() -> ureq::Agent {
@@ -775,10 +804,19 @@ pub struct PrData {
     /// First lines of the commit messages, oldest first, merge commits left out.
     pub commit_messages: Vec<String>,
     pub files: Vec<CommitFile>,
+    /// Set when GitHub couldn't list all of the pull request's commits or files, so the view would be partial.
+    pub incomplete: Option<String>,
 }
+
+/// Most pages of 100 files fetched per commit (GitHub lists at most 3,000 files of a commit).
+const MAX_FILE_PAGES: usize = 30;
 
 /// Why a pull request is outside what the proof set covers, so it is not judged.
 pub fn proof_scope_problem(pr: &PrData) -> Option<String> {
+    // The proof set's readers saw every file and patch; a partial view isn't what was proven.
+    if let Some(why) = &pr.incomplete {
+        return Some(why.clone());
+    }
     if pr
         .files
         .iter()
@@ -922,10 +960,15 @@ pub struct GitHub {
 
 impl GitHub {
     pub fn from_env() -> Self {
-        Self {
-            api: env_nonempty("GITHUB_API_URL").unwrap_or_else(|| "https://api.github.com".into()),
-            token: env_nonempty("GITHUB_TOKEN").or_else(|| env_nonempty("GH_TOKEN")),
-        }
+        Self::new(
+            env_nonempty("GITHUB_API_URL").unwrap_or_else(|| "https://api.github.com".into()),
+            env_nonempty("GITHUB_TOKEN").or_else(|| env_nonempty("GH_TOKEN")),
+        )
+    }
+
+    /// A client for the API at `api` (tests point it at a stand-in server).
+    pub fn new(api: String, token: Option<String>) -> Self {
+        Self { api, token }
     }
 
     fn get(&self, path: &str) -> Result<Value, String> {
@@ -978,6 +1021,16 @@ impl GitHub {
                 break;
             }
         }
+        // GitHub lists at most 250 commits of a pull request; the PR itself says how many it has.
+        let mut incomplete = None;
+        if let Some(total) = pr.get("commits").and_then(Value::as_u64)
+            && total > commits.len() as u64
+        {
+            incomplete = Some(format!(
+                "it has {total} commits and GitHub lists only {}",
+                commits.len()
+            ));
+        }
         static MERGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^merge\b").unwrap());
         let (mut messages, mut texts, mut files) = (Vec::new(), Vec::new(), Vec::new());
         for c in &commits {
@@ -988,16 +1041,40 @@ impl GitHub {
             }
             messages.push(msg.lines().next().unwrap_or("").to_string());
             let sha = s(c, "/sha");
-            let detail = self.get(&format!("/repos/{repo}/commits/{sha}"))?;
-            for f in detail.get("files").and_then(Value::as_array).into_iter().flatten() {
-                files.push(CommitFile {
-                    sha: sha.clone(),
-                    filename: s(f, "/filename"),
-                    status: s(f, "/status"),
-                    additions: f.get("additions").and_then(Value::as_u64).unwrap_or(0),
-                    deletions: f.get("deletions").and_then(Value::as_u64).unwrap_or(0),
-                    patch: f.get("patch").and_then(Value::as_str).map(str::to_string),
-                });
+            // GitHub lists a commit's files in pages; without paging only the first 300 come back. It lists at most
+            // 3,000 files per commit, so 30 full pages mean the list may still be cut.
+            let mut page = 1;
+            loop {
+                let detail = self.get(&format!("/repos/{repo}/commits/{sha}?per_page=100&page={page}"))?;
+                let batch = detail
+                    .get("files")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                for f in &batch {
+                    files.push(CommitFile {
+                        sha: sha.clone(),
+                        filename: s(f, "/filename"),
+                        status: s(f, "/status"),
+                        additions: f.get("additions").and_then(Value::as_u64).unwrap_or(0),
+                        deletions: f.get("deletions").and_then(Value::as_u64).unwrap_or(0),
+                        patch: f.get("patch").and_then(Value::as_str).map(str::to_string),
+                    });
+                }
+                if batch.len() < 100 {
+                    break;
+                }
+                if page == MAX_FILE_PAGES {
+                    incomplete.get_or_insert_with(|| {
+                        format!(
+                            "commit {} changes more files than GitHub lists ({} or more)",
+                            first_chars(&sha, 8),
+                            MAX_FILE_PAGES * 100
+                        )
+                    });
+                    break;
+                }
+                page += 1;
             }
         }
         Ok(Ok((
@@ -1009,6 +1086,7 @@ impl GitHub {
                 issue_body: s(&issue, "/body"),
                 commit_messages: messages,
                 files,
+                incomplete,
             },
             s(&pr, "/user/login"),
             texts,

@@ -1053,8 +1053,10 @@ fn github_event_pr() -> Result<(String, u64), String> {
     Ok((repo, n))
 }
 
-/// Writes the result for a person: to the job summary in GitHub Actions, and to stdout.
+/// Writes the result for a person: to the job summary in GitHub Actions, and to stdout. Each line is printed as
+/// one line whatever it quotes (a judge's answer, a server's error), so none can start a workflow command.
 fn scope_report(github: bool, title: &str, lines: &[String], annotation: Option<(&str, String)>) {
+    let lines: Vec<String> = lines.iter().map(|l| scope::one_line(l, 2000)).collect();
     let md = format!(
         "### saidso: missing-scope check\n\n**{title}**\n\n{}\n",
         lines.join("\n")
@@ -1068,9 +1070,15 @@ fn scope_report(github: bool, title: &str, lines: &[String], annotation: Option<
             }
         }
         if let Some((level, msg)) = annotation {
-            println!("::{level} title=saidso missing-scope check::{}", msg.replace('\n', " "));
+            println!("{}", annotation_command(level, &msg));
         }
     }
+}
+
+/// A GitHub Actions annotation command whose message is one line, with `%` escaped as the runner expects.
+pub(crate) fn annotation_command(level: &str, msg: &str) -> String {
+    let msg = scope::one_line(msg, 2000).replace('%', "%25");
+    format!("::{level} title=saidso missing-scope check::{msg}")
 }
 
 /// `saidso scope-check`: judge one pull request against the one issue it closes. Report-only: exits 0 whatever
