@@ -520,6 +520,54 @@ pub fn uninstall_agent_hooks(agent: Agent, store: &Store, hooks_path: &Path) -> 
     Ok(true)
 }
 
+/// The saidso binaries that `agent`'s hooks in `hooks_path` run, each once, in file order (`saidso doctor`).
+pub fn hook_binaries(agent: Agent, hooks_path: &Path) -> Vec<String> {
+    let Ok(root) = read_settings_object(hooks_path) else {
+        return Vec::new();
+    };
+    let Some(hooks) = root.get("hooks").and_then(Value::as_object) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = Vec::new();
+    for entry in hooks.values().filter_map(Value::as_array).flatten() {
+        let handlers: Vec<&Value> = match agent {
+            // Claude Code and Codex group handlers under `hooks`.
+            Agent::Claude | Agent::Codex => entry
+                .get("hooks")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter(|h| is_saidso_handler(h))
+                .collect(),
+            _ if agent_entry_is_saidso(entry, agent) => vec![entry],
+            _ => Vec::new(),
+        };
+        for bin in handlers.into_iter().filter_map(handler_binary) {
+            if !out.contains(&bin) {
+                out.push(bin);
+            }
+        }
+    }
+    out
+}
+
+/// The program a hook handler runs: `command` when the arguments are separate (`args`), else the first word of its
+/// command line (`'path'` as written for sh and PowerShell, `"path"`, or a bare word).
+fn handler_binary(h: &Value) -> Option<String> {
+    let cmd = ["command", "bash", "powershell"]
+        .iter()
+        .find_map(|k| h.get(*k).and_then(Value::as_str))?;
+    if h.get("args").is_some() {
+        return Some(cmd.to_string());
+    }
+    let cmd = cmd.trim_start();
+    let cmd = cmd.strip_prefix("& ").unwrap_or(cmd).trim_start();
+    if let Some(q) = cmd.strip_prefix('\'') {
+        return q.split('\'').next().map(str::to_string);
+    }
+    split_first_word(cmd).map(|(first, _)| first.to_string())
+}
+
 /// How many of `agent`'s hook events in `hooks_path` run saidso.
 pub fn check_agent_hooks_installed(agent: Agent, hooks_path: &Path) -> usize {
     let has_saidso: fn(&Value) -> bool = match agent {
