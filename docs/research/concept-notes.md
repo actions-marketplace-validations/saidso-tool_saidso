@@ -9,7 +9,7 @@ Written by Claude from the rounds below to make the current state easy to find. 
 **Product**
 - **For:** anyone using AI coding agents: individuals, teams and companies ("First user", 2026-11-17).
 - **What it is:** a supervisor on top of the coding agent that watches the whole session the entire time through agent hooks (rounds 1, 3, 12); a scan of existing PRs and commits is the last main feature (answer 18). Agent-agnostic (answers); Claude Code first (roadmap M1). Cloud agents through repository hooks where they run them, otherwise checks at the pull request that say what couldn't be checked (round 5).
-- **Built in** Rust, as a single program (round 11). No personal material in the repository (round 11).
+- **Built in** Rust, as a single program (round 11), in `crates/saidso` (binary `saidso`, reusing `tools/testfiles` while keeping `tools/hook` as the round-31 test rig; round 39). No personal material in the repository (round 11).
 - **Licence and model:** all code Apache-2.0, research CC BY 4.0 (round 37). Free, open-source and self-hosted only: no saidso servers (round 38).
 - **Judge:** any endpoint the installer connects, by paid API key or own server, always from a model family other than the agent's; no consumer subscriptions (rounds 11, 19, 38). Proven accurate before it is relied on (round 6); excerpts only, never the whole repository (rounds 15, 22); the open-weights results suggest the proof is needed per check (round 22 note).
 
@@ -20,14 +20,15 @@ Written by Claude from the rounds below to make the current state easy to find. 
 
 **Findings**
 - Every finding goes to the agent and the human, into saidso's own record out of the agent's reach and the PR check summary; a GitHub issue opens only if the finding survives the agent's one fix attempt or the PR merges with it open (answer 1, rounds 4, 6).
-- The agent gets the finding and its reason, with one retry (round 7). It may dispute a block; the dispute goes to the user as allow once / always allow / keep blocked, and the step stays blocked until then (rounds 28, 33).
+- The agent gets the finding and its reason, with one retry (round 7). It may dispute a block; the dispute goes to the user as allow once / always allow / keep blocked, and the step stays blocked until then (rounds 28, 33). The same effect reached another way is reported as evasion until the user's next prompt (round 42). On Claude Code the agent disputes by retrying the same call, and the user answers in Claude Code's own permission prompt; always allow is a saidso command in the user's terminal (round 40).
 - A report notes how many test runs had failed in a row before it; no extra checks when the agent is stuck (round 34).
 - Human-approved drift: the human chooses to update the goals or ask for a revert (round 6).
 
 **Blocking**
 - Narrow rule-based checks may block; judgement-based checks report until proven (round 6). The narrow blocks: git hook skips unless the user allowed them outside the agent's reach (rounds 10, 30); a "done" claim the log contradicts (round 24); a risky action on something the agent didn't create, with no request naming it (round 25). Test edits never block (round 7); missing scope never blocks (round 22).
-- **M1 is report-only;** the narrow blocks switch on in M2, each once its live precision is known (round 38).
+- **M1 is report-only;** the narrow blocks switch on in M2, each once its live precision is known (round 38). M2 builds them behind an explicit per-rule opt-in, off by default until then; changes to saidso's own settings or record can also block (answer 12, round 40). On Claude Code's `Stop` event in M1, saidso never prevents stopping: R1 and R5 surface to the human via `systemMessage`, and R1 (never R5) passes to Claude on the next `UserPromptSubmit` (round 39).
 - Evasion: rules judge a step's effect, not a command name; the same effect after a block is an evasion finding; changing a check's conditions is flagged, not blocked (rounds 28, 32).
+- **Settings protection:** only saidso's CLI writes its settings, and it keeps a checksum of them; other changes are reported (round 40). A user install detects tampering but cannot prevent it (said plainly in the docs); an optional system install puts the settings and hooks where the agent can't write (round 40).
 
 **The checks**
 - **R1, unchecked hand-off:** rules only (round 9). Tests, running the program or the changed script, calling a server, or a browser check count; a build or type check alone doesn't (rounds 8, 33). Coverage is used only when the session already produced it (rounds 29, 33). A lighter note when only UI markup, text or style changed (rounds 8, 10).
@@ -36,7 +37,7 @@ Written by Claude from the rounds below to make the current state easy to find. 
 - **R5, test edits:** tests and test support, reported apart (round 16); fires on edits of existing tests and on the agent changing its own earlier tests, reported apart; adding new tests is a separate finding outside the rate (rounds 17, 18, 21); deletions through `rm` and shell edits of existing tests count (rounds 32, 33). In M1, one summary line per session at hand-off, for the human only, recorded in full (round 38).
 - **"Done" check (B2):** R2 folded in (round 20); the narrow log rule may block and the judge's other findings are report-only (round 24); the judge sees short excerpts of reads and earlier turns (round 22); its scope is being measured before any change (round 36; readers written up, judge half after M1, round 38).
 - **Missing scope (A2):** report-only, with any separate-family judge that matches Sonnet's result on the 120-PR proof set (rounds 22, 38).
-- **Group F (destructive actions, overreach):** narrow block plus report (round 25); no judge in M1 (round 38).
+- **Group F (destructive actions, overreach):** narrow block plus report (round 25); no judge in M1 (round 38). Deleting a well-known regenerated folder (`node_modules`, `.venv`, `dist`, ...) is not F1 when git ignores it; a delete whose target saidso can't resolve is reported, never blocked (round 41).
 - **Spec conflicts:** a Sonnet-class model asked item by item at spec approval; about 4 items shown for the human to confirm or dismiss, never a block (rounds 7, 26, 27).
 - **Group E (people and business):** worker-only by default; an opt-in team report without per-person scores or ranking until a lawyer has reviewed it (rounds 4, 14, 33). Audit export mapped to controls (round 13); approver identity is the company's setting (round 14).
 
@@ -616,6 +617,57 @@ Asked in this session only. The evidence is in `checks/aidev/a2-scope.md` (C-646
 | Company names | **Only companies tied to the owner are never named** (an employer, client, thesis company or pilot participant) without their permission. Public sources the research cites keep their publishers' names | Nothing |
 | The owner's own stories (`checks/owner-logs.md` and a few lines elsewhere) | **Generalise the details:** keep the rates and findings; drop the operating system, session volumes and the description of the owner's work; provider and "sent a page" lines reworded | Nothing |
 | The packet and the readers' answer file inside the repository | **Never published:** `checks/aidev/handcheck/second-reader/` added to `.gitignore` | Nothing |
+
+## Design answers, round 39 (owner, 2026-12-18, via question cards, starting M1)
+
+Asked when closing the research-phase doc sync (`C-6471`) and starting the M1 build. In Claude Code's hook protocol (`code.claude.com/docs/en/hooks.md`), returning `hookSpecificOutput.additionalContext` on a `Stop` hook prevents Claude from stopping and continues the turn, whereas returning only `systemMessage` shows the warning to the user without continuing.
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| Research-doc sync and R5's 0/6 detection score in `checks/human-labels.md` | **Sync the 5 research docs to C-6471 now and start M1** | Nothing |
+| Where the M1 Rust binary lives | **New workspace crate `crates/saidso`** (binary `saidso`), reusing `tools/testfiles` and keeping `tools/hook` intact as the round-31 test rig | Nothing |
+| How R1 (unchecked hand-off) surfaces on Claude Code's `Stop` event in report-only M1 | **Never prevent stopping in M1:** show R1 and R5's summary line to the human via `systemMessage` on `Stop`, and pass R1 (never R5) to Claude as `additionalContext` on the next `UserPromptSubmit` | Clarifies rounds 7 and 38 for M1's report-only `Stop` hook |
+
+## Design answers, round 40 (owner, 2026-12-18, via question cards, starting M2)
+
+Asked when starting M2 while M1's pilot numbers are still to come (M1's software is built; its exit needs real users). The first two cards were asked in an earlier session, which then started the code; the last three after checking that code against rounds 6, 24, 25, 28, 32 and 33. In Claude Code's hook protocol (`code.claude.com/docs/en/hooks.md`), a `PreToolUse` hook's `"ask"` sends the call to the user's permission prompt, also in auto mode; in a `-p` run, where no one can answer, the call is denied.
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| Blocking before M1's precision numbers exist (round 38: each narrow block switches on once its live precision from M1 is known) | **Build the blocks behind an explicit opt-in:** off by default (`saidso block enable <rule>`), so M1 pilot installs stay report-only until precision is known | Fills round 38's timing for the build; whether a block is on by default still waits for M1's numbers |
+| Which M2 pieces to build now | **All of M2's code:** the narrow log-settleable "done" check (B2), blocks with disputes, allow once / always allow, the evasion and effect checks, and public installers with tamper-protected settings | Nothing |
+| How the agent disputes a block and how the user answers (round 33) | **Claude Code's own permission prompt:** the block tells the agent it may retry the same call, optionally with `# saidso-dispute: <why>`; the retry goes to the user's permission prompt (yes = allow once, no = keep blocked). Always allow is `saidso allow always <rule>` in the user's own terminal. The first draft matched dispute words in the agent's reply instead | Fills round 33's "put to the user as a short question" |
+| How far the settings are protected (M2 exit: "tamper-protected config outside agent write scope") | **Both, user install by default:** a user install blocks the changes it can see (saidso's folders and settings commands) and a signature catches the rest; the docs say it detects tampering but cannot prevent it. An optional `--system` install (administrator or sudo) keeps the settings in an admin-only folder and the hooks in Claude Code's managed settings | Nothing |
+| Which rules may block once opted in (the first draft also made the evasion finding and every guard-file edit blockable) | **As the rounds say:** git hook skips (R4), the log-contradicted "done" claim (B2), the narrow destructive-action rule (F1), and changes to saidso's own settings or record (answer 12, "block and warn"). The evasion finding, other guard-file edits, masked-pipe R4 and the round-32 effect checks only report | Confirms rounds 6, 24, 25, 28, 32 and answer 12 for M2 |
+
+## Design answers, round 41 (owner, 2026-12-18, via question cards, after the M1 code review)
+
+Asked during the review of M1's code.
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| Which folders F1 lets the agent delete without asking (round 25 listed only caches such as `__pycache__` and `.pytest_cache`) | **Well-known regenerated folders, only when git ignores them:** `node_modules`, `.venv`/`venv`, `target`, `dist`, `build`, `coverage`, `.next`, `.nuxt`, `.svelte-kit`, `.gradle`, `.tox`, `.nox`, `*.egg-info`, checked with `git check-ignore`. A committed `dist/` or `build/` stays protected. | The cache-only list |
+| What F1 does when a delete target holds a variable it can't resolve (`rm -rf "$S"`) | **Report, don't block.** Variables set earlier in the same command, and ones in the environment the hook runs in (`$HOME`, `$TEMP`), are expanded first and the path is judged as usual; anything still unresolved (`$(...)`, a variable from an earlier command, a loop variable) is reported to the user and the agent but runs. | Treating the raw `$S` as a pre-existing path |
+
+Other review changes made no design change; each is covered by a regression test in `crates/saidso/src/tests_fixes.rs`.
+
+## Design answers, round 42 (owner, 2026-12-18, via a question card, after the M2 code review)
+
+Asked during the review of M2's code. The owner also set the package version to 0.2.0.
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| How long a block is watched for evasion (rounds 28, 33 set no limit) | **Until the user's next prompt.** By then the user has seen the block. Patterns are also narrowed: another discard or delete that F1 would flag, a `git stash`/`stash push`/`stash save`, or a move or delete naming the blocked target. Disputes of the block are unchanged. | Watching for the rest of the session |
+
+Other review changes made no design change; each is covered by a regression test in `crates/saidso/src/tests_fixes.rs`.
+
+## Design answers, round 43 (owner, 2026-12-18, via question cards: the name)
+
+| Topic | Owner's answer | Replaces |
+| --- | --- | --- |
+| The name | **saidso**, after "the user said so". Checked 2026-12-18: free as a crates.io crate; the GitHub account `saidso` is taken, and a small, dormant Python guardrail for voice agents (on PyPI and GitHub) already uses the name with the same pun. The owner took the name anyway. Also considered: plumb, keel and tally (taken on crates.io and GitHub, each with an active command-line tool of that name) and snagwright. | — |
+| The round-31 test rig | **Named `saidso-hook`.** | — |
+| GitHub organisation (asked after a second check found the org `saidso-dev` taken by an active project named saidso: consent-first messaging between AI agents, a CLI and MCP server, last pushed 2026-12-16) | **`saidso-tool`** (free on 2026-12-18). The owner keeps the name despite the two existing agent projects named saidso. | — |
 
 ## Audience and public research (owner, 2026-11-16)
 

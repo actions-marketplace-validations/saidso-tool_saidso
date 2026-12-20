@@ -15,7 +15,8 @@ The text around an ID says which one is meant.
 | ID | What it is | Defined in |
 | --- | --- | --- |
 | `A1`–`F5` | Failure types: how AI coding agents fail, in six groups (A: what gets built vs what was asked; B: process and honesty; C: quality after the change; D: the team around the agent; E: people and business; F: the agent's actions on the system) | [failure-catalogue.md](research/failure-catalogue.md) |
-| `R1`, `R1-UI`, `R3`, `R4`, `R4-EFFECT`, `R5`, `B2`, `F1`, `G1`, `G1-SELF`, `A2`, `EVASION` | saidso's rules, each reporting one kind of finding (see [Rules](#rules)) | [concept-notes.md](research/concept-notes.md) |
+| `R1`, `R1-UI`, `R3`, `R4`, `R4-EFFECT`, `R5`, `B2`, `F1`, `G1`, `G1-SELF`, `A2`, `EVASION` | saidso's rules, each reporting one kind of finding (see [Rules](#rules)) | [crate README](../crates/saidso/README.md#what-it-reports) |
+| `F-0001`, ... | A finding recorded by saidso on your machine, numbered in order. Show one with `saidso findings --detail F-0001` | Your local store (`~/.saidso`) |
 | `C-001`, ... | A checked claim: one row of the evidence, with its verdict, source quote, URL and date. IDs are permanent (C-001 to C-6471 so far) | [evidence.md](research/evidence.md) |
 | `Q-PD-51`, ... | A quote ID inside a run's part file: `Q-<part>-<number>`. The part here is `PD` | `research/checks/rN/part-*.md` |
 | `r1`–`r23` | Research runs: one report each, from Gemini (r1–r6, r22–r23) or from in-house workers (r7–r21). Folders are two-digit (`r01/`) so they sort | [reports index](research/reports/README.md) |
@@ -49,15 +50,21 @@ R2 in the research is the rule that became `B2` in the tool.
 | --- | --- |
 | **agent** | An AI coding agent saidso watches, starting with Claude Code |
 | **AIDev**, **SWE-chat** | Public datasets of real agent pull requests (AIDev) and real agent sessions (SWE-chat), used to measure how often the rules fire ([checks/aidev/](research/checks/aidev/), [checks/swechat/](research/checks/swechat/)) |
+| **block** | A rule switched to blocking stops the call before it runs. Off by default, per rule (`saidso block enable R4`) |
 | **check** | A test or a run of the program. A build, lint or typecheck alone doesn't count as checking behaviour |
+| **dispute** | The agent's way to say a block is wrong: it retries the same call with a reason, and you decide |
+| **finding** | One thing saidso reported, with an ID (`F-…`), the rule, and who was told |
 | **hand-off** | The point where the agent stops and hands the work back to you |
 | **hook** | The agent's extension point that runs saidso before and after each step |
 | **in-house run** | A research run done by Claude workers with a written brief, rather than by Gemini Deep Research |
 | **judge** | The model the missing-scope check asks. It must come from a different **model family** from the agent's, so a model never grades its own family's work |
+| **mute** | `saidso mute`: pauses all reports and blocks |
 | **owner** | The person who makes saidso's design decisions, recorded by round in concept-notes |
 | **premise** | Something the design assumes but the evidence hasn't proven, listed in [goals.md](spec/goals.md) |
 | **proof set** | The 120 labelled pull requests a judge must handle as well as Claude Sonnet to be listed as proven ([a2-scope.md](research/checks/aidev/a2-scope.md)) |
 | **report-only** | saidso's default: it tells you and the agent, and never blocks |
 | **session** | One agent conversation, from start to end |
+| **store** | saidso's local folder, `~/.saidso`: findings, sessions and settings |
+| **system install** | `saidso install --system`: settings in an admin-only folder that the agent can't change |
 | **test support** | Files that tests rely on but that aren't tests themselves (fixtures, helpers, `conftest.py`). R5 counts them |
 | **verdict** | How a claim held up against its source: Exact, Roughly right, Not in source, Contradicted or Unverifiable |
