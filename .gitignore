@@ -1,0 +1,28 @@
+# Saved copies of sources are copyrighted full texts and are never published.
+# The index (URL to file name) is tracked.
+sources/*
+!sources/index.tsv
+
+# Temporary lock written by add-claims while it edits docs/research/evidence.md
+docs/research/evidence.md.lock
+
+# Rust build output and local release packages
+/target/
+/dist/
+
+# Local list of private terms, read by add-claims and build-paper
+.private-terms
+
+# Human-label packet and answer file: dataset text and the answer key, not published
+docs/research/checks/aidev/handcheck/second-reader/
+
+# Local working folders
+papers/
+on-hold/
+graphify-out/
+.playwright-mcp/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

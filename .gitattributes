@@ -1,0 +1,3 @@
+# Store text with LF line endings in the repository; PDFs are binary.
+* text=auto eol=lf
+*.pdf binary
