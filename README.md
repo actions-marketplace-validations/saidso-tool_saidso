@@ -14,7 +14,7 @@ It runs on your machine as a Claude Code hook. It sees every command the agent r
 Each finding goes to you and, for most rules, to the agent too, so it can fix things before you look.
 
 - **Report-only by default.** saidso never blocks anything until you switch on blocking for a rule.
-- **Local and private.** The rules are deterministic and run offline: no API key, no LLM calls, nothing leaves your machine.
+- **Local and private.** The rules are deterministic and run offline: no API key, no LLM calls, nothing leaves your machine. The one exception is an opt-in check that sends a pull request to a model you choose.
 - **Free and open source** under Apache-2.0.
 
 ## Install
@@ -61,6 +61,10 @@ Findings live in `~/.saidso` (`%USERPROFILE%\.saidso` on Windows), outside your 
 
 Blocking is opt-in, rule by rule: `saidso block enable R4 F1`. If the agent thinks a block is wrong, it can dispute it, and you decide. Claude Code asks you in its permission prompt. The full rule list, blocking, disputes and how saidso protects its own settings are in the [crate README](crates/saidso/README.md#what-it-reports).
 
+## Missing-scope check (opt-in)
+
+`saidso scope-check` asks a model whether an agent's pull request does everything the issue it closes asks for, and flags work that's missing without the PR saying so. It runs as a report-only [GitHub Action](action.yml) and never fails a pull request. You choose the judge (OpenAI-compatible servers, Mistral, Anthropic, Gemini, Azure OpenAI, Vertex AI or Bedrock). saidso refuses a judge from the same model family as the agent, so a model doesn't grade its own family's work. Setup: [Missing-scope check](crates/saidso/README.md#missing-scope-check-opt-in).
+
 ## Limits
 
 - saidso reports what it can see in the agent's commands, edits and replies. It can't tell whether the code is correct, only whether the agent checked it the way it claims.
@@ -75,7 +79,7 @@ saidso's rules come from a research phase: more than 6,000 checked claims about 
 
 | Part | Licence |
 | --- | --- |
-| Code: `crates/saidso/` and the tools in `tools/` | [Apache License 2.0](LICENSE-APACHE) |
+| Code: `crates/saidso/` (including the missing-scope check and its judge connection), `action.yml`, and the tools in `tools/` | [Apache License 2.0](LICENSE-APACHE) |
 | Research: `docs/` and the review paper in `paper/` | [Creative Commons Attribution 4.0](LICENSE-CC-BY-4.0) |
 
 Quotations from cited sources remain their authors' work and are not covered by these licences. The saved source copies in `sources/` are not part of the repository.

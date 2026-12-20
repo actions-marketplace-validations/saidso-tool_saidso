@@ -3,7 +3,7 @@
 `saidso` watches Claude Code sessions locally and flags skipped verification, bypassed git hooks, test edits, unasked destructive commands, "done" claims the log contradicts, and tampering with guard files or with saidso itself.
 
 - **Report-only by default:** out of the box it never blocks a command or stops Claude from finishing a turn. You can switch four narrow rules to blocking with `saidso block enable` (see [Blocking](#blocking-opt-in)).
-- **Zero LLM calls, zero network:** deterministic local rules only; no API key required and nothing leaves your machine.
+- **Zero LLM calls, zero network by default:** the hook's rules are deterministic and local; no API key required and nothing leaves your machine. The only exception is the opt-in [missing-scope check](#missing-scope-check-opt-in), which sends a pull request (or, if you turn on its local version, your session's requests and changes) to a judge endpoint you choose.
 - **Local store outside your repositories:** findings and session records live in `~/.saidso` (`%USERPROFILE%\.saidso` on Windows).
 
 ## 5-minute install
@@ -104,6 +104,90 @@ sudo ./saidso install --system          # macOS / Linux
 This copies the binary to `C:\Program Files\saidso\` (`/usr/local/bin/` elsewhere), keeps the settings in an admin-only folder (`C:\Program Files\saidso\`, `/etc/saidso/`, or `/Library/Application Support/saidso/`), and registers the hooks in Claude Code's managed settings, which user settings can't override or disable. Findings stay in each user's own `~/.saidso`. Afterwards, `saidso block`, `allow`, `mute` and `uninstall --system` work only from an administrator terminal. (An agent that can run `sudo` without a password could still change them.)
 
 As with any self-hosted checker, an agent on your machine can read saidso's rules; that trade-off is yours to accept.
+
+## Missing-scope check (opt-in)
+
+`saidso scope-check` asks a model whether an AI coding agent's pull request builds everything the issue it closes asks for, and flags work that's missing without the PR saying so. It is **report-only**: it never fails or blocks a pull request, whatever the verdict, and a judge outage is reported as a warning.
+
+- **What it checks:** a pull request whose description closes exactly one issue in the same repository (`Fixes #12`, `closes owner/repo#12`, or a closing word before the issue's URL), made by a coding agent saidso recognises (Claude Code, OpenAI Codex, Gemini; Copilot, Cursor and Devin need `agent-family`, since saidso can't tell which model they ran). Other PRs, PRs whose patches total more than 100,000 characters, and PRs where GitHub omits a patch are reported as *Not checked*, because the proof set didn't cover them.
+- **What the judge sees:** the issue's title and description, the PR's title, description, commit messages, changed-file list and patches, laid out exactly as in the 120-PR proof set. `--show-view` prints that text and sends nothing.
+- **Which judge:** the judge must be from another model family than the agent's, and saidso refuses to run one from the same family. It infers the family from the model name; if it can't (an Azure deployment name, say), set `family`. For Claude Code pull requests, a Claude judge is refused.
+
+### Judges that passed the proof set
+
+A judge must match Claude Sonnet's result on the 120-PR labelled set (about 14 of 19 missing-scope PRs found, at most about 4 false alarms on 79 complete ones; `checks/aidev/a2-scope.md`):
+
+| Model | Result on the proof set |
+| --- | --- |
+| Qwen4-35B-A3B (open weights, Apache-2.0) | 15 of 19 found, 0–4 false alarms, with `reasoning: low` (C-6468) |
+| Claude Sonnet | The bar itself: 14 of 19 found, 4 false alarms. Not usable on Claude Code's PRs (same family) |
+
+Any other model needs `--unproven` (Action input `unproven: true`), and its findings say *unproven*. Even judges on this list miss some cases and raise some false alarms, so read a flag as a prompt to look, not a verdict. Only hosted judges have been measured; the same models on your own server, and on live PRs, have not.
+
+### Connecting a judge
+
+| `provider` | Needs | Key read from (override with `key-env`) |
+| --- | --- | --- |
+| `openai` (any OpenAI-compatible server: OpenAI, DeepInfra, vLLM, Ollama, ...) | `base-url`, e.g. `https://api.deepinfra.com/v1/openai` | `SAIDSO_JUDGE_API_KEY` |
+| `mistral` | — | `MISTRAL_API_KEY` |
+| `anthropic` | — | `ANTHROPIC_API_KEY` |
+| `gemini` | — | `GEMINI_API_KEY` |
+| `azure` (Azure OpenAI) | `base-url` (`https://<resource>.openai.azure.com`), `model` = deployment name, usually `family`; `api-version` defaults to `2024-10-21` | `AZURE_OPENAI_API_KEY` |
+| `vertex` (Vertex AI, Gemini models) | `project`; `region` defaults to `global` | `GOOGLE_OAUTH_ACCESS_TOKEN` (e.g. from `gcloud auth print-access-token`) |
+| `bedrock` (AWS Bedrock) | `region` (or `AWS_REGION`) | `AWS_BEARER_TOKEN_BEDROCK`, or `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (+ `AWS_SESSION_TOKEN`) |
+
+Every setting can be a flag (`--provider`, `--model`, `--base-url`, ...), a `SAIDSO_JUDGE_*` environment variable (`SAIDSO_JUDGE_PROVIDER`, `SAIDSO_JUDGE_MODEL`, ...), or a judge saved with `saidso judge set`; flags win over variables, and variables over the saved judge.
+
+### In GitHub Actions
+
+Add `.github/workflows/saidso.yml`:
+
+```yaml
+name: saidso missing-scope check
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: saidso-tool/saidso@v0.3.0
+        with:
+          provider: openai
+          base-url: https://api.deepinfra.com/v1/openai
+          model: Qwen/Qwen4-35B-A3B
+          reasoning: low
+        env:
+          SAIDSO_JUDGE_API_KEY: ${{ secrets.SAIDSO_JUDGE_API_KEY }}
+```
+
+The result goes to the job summary, with a warning annotation when scope may be missing. The action downloads the saidso release matching its tag and checks its SHA-256. Pull requests from forks get no repository secrets, so on them the judge has no key and the check reports *Judge unavailable* instead of a verdict. All inputs are listed in [action.yml](../../action.yml).
+
+### From your terminal
+
+```sh
+export SAIDSO_JUDGE_API_KEY=...       # or the provider's own key variable
+saidso judge set --provider openai --base-url https://api.deepinfra.com/v1/openai \
+  --model Qwen/Qwen4-35B-A3B --reasoning low
+saidso judge show                     # provider, family, proof status, where the key is read from
+saidso scope-check --pr owner/repo#12 # or a pull request URL; add --json for machine-readable output
+saidso scope-check --pr owner/repo#12 --show-view   # print what the judge would get; send nothing
+```
+
+`scope-check` reads the PR with `GITHUB_TOKEN` (or `GH_TOKEN`) if set; public repositories work without one, within GitHub's anonymous rate limit. It exits 0 whatever the verdict, and non-zero only when it is misconfigured.
+
+### Local check when Claude stops (experimental)
+
+`saidso scope-local on` (after `saidso judge set`) also runs the check inside Claude Code: when Claude ends a turn with uncommitted changes, the judge compares them with what you asked for in the session and reports an `A2` finding to you and to Claude if something seems missing. It judges each distinct set of changes once, never blocks, and gives the judge at most 25 seconds.
+
+- **Experimental:** the proof set never tested this input (your requests and Claude's final message instead of an issue and a PR), so its findings are marked experimental and its accuracy is unknown.
+- **What leaves your machine:** your requests in the session (the latest 6,000 characters), Claude's final message, and the uncommitted diff, including new untracked files, up to 100,000 characters. Larger change sets aren't checked.
+- **Agent family:** the local check judges Claude Code, so a Claude judge is refused.
+- Turn it off with `saidso scope-local off`, or silence it with `saidso allow always A2`.
 
 ## Reviewing findings, muting, or uninstalling
 

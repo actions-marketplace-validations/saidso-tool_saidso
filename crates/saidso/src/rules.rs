@@ -1400,7 +1400,20 @@ fn saidso_settings_action(args: &[&str]) -> Option<String> {
             skip = !w.contains('=')
                 && matches!(
                     *w,
-                    "--data-dir" | "--config-dir" | "--reason" | "--claude-settings" | "--bin"
+                    "--data-dir"
+                        | "--config-dir"
+                        | "--reason"
+                        | "--claude-settings"
+                        | "--bin"
+                        | "--provider"
+                        | "--model"
+                        | "--base-url"
+                        | "--key-env"
+                        | "--family"
+                        | "--region"
+                        | "--project"
+                        | "--api-version"
+                        | "--reasoning"
                 );
             continue;
         }
@@ -1414,6 +1427,8 @@ fn saidso_settings_action(args: &[&str]) -> Option<String> {
         "allow" => matches!(action, "always" | "remove"),
         "config" => action == "accept",
         "r5-agent" => matches!(action, "on" | "off"),
+        "judge" => matches!(action, "set" | "clear"),
+        "scope-local" => matches!(action, "on" | "off"),
         _ => false,
     };
     mutating.then(|| sub.to_string())
