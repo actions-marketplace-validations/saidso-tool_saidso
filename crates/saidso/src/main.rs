@@ -31,6 +31,8 @@ mod tests_m2;
 mod tests_m3;
 #[cfg(test)]
 mod tests_m4;
+#[cfg(test)]
+mod tests_polish;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -57,6 +59,11 @@ fn dispatch(args: &[String]) -> Result<(), String> {
     let sub = args.first().map(String::as_str).unwrap_or("help");
     let rest = if args.is_empty() { &[] } else { &args[1..] };
 
+    // `saidso <command> --help` prints help and changes nothing; without this check `install --help` would install.
+    if sub != "hook" && rest.iter().any(|a| a == "--help" || a == "-h") {
+        print_help();
+        return Ok(());
+    }
     match sub {
         "hook" => {
             // The hook reads only the config folder it was installed with; it never auto-detects one.
