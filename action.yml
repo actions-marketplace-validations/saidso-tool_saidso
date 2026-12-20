@@ -86,7 +86,7 @@ runs:
                 tag=$(gh api --paginate "repos/$repo/tags" --jq ".[] | select(.commit.sha == \"$ACTION_REF\") | .name" | grep -E '^v[0-9]' | head -n1 || true)
               fi
               if [ -z "$tag" ]; then
-                echo "::error::saidso: pin the action to a release tag (e.g. @v0.4.1) or a release's commit, or set the version input; '$ACTION_REF' is neither"
+                echo "::error::saidso: pin the action to a release tag (e.g. @v0.4.2) or a release's commit, or set the version input; '$ACTION_REF' is neither"
                 exit 1
               fi
               ;;
