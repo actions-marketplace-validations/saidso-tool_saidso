@@ -577,3 +577,139 @@ fn local_check_reports_missing_scope_once_per_set_of_changes() {
     assert_eq!(seen.lock().unwrap().len(), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A stand-in judge that gives the scripted responses in order (status, `Retry-After`, answer content; the last
+/// one repeats) and counts the requests.
+fn scripted_judge(
+    script: Vec<(u16, Option<&'static str>, &'static str)>,
+) -> (String, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/v1", listener.local_addr().unwrap());
+    let count = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let seen = count.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let mut r = BufReader::new(stream.try_clone().unwrap());
+            let mut len = 0usize;
+            loop {
+                let mut line = String::new();
+                if r.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    len = v.trim().parse().unwrap_or(0);
+                }
+            }
+            let _ = r.read_exact(&mut vec![0; len]);
+            let n = seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let (status, retry_after, content) = script[n.min(script.len() - 1)];
+            let body = if status == 200 {
+                json!({"choices": [{"message": {"content": content}}]}).to_string()
+            } else {
+                content.to_string()
+            };
+            let extra = retry_after.map(|s| format!("retry-after: {s}\r\n")).unwrap_or_default();
+            let mut s = stream;
+            let _ = write!(
+                s,
+                "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\n{extra}connection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    (url, count)
+}
+
+fn judge_at(url: String) -> JudgeConfig {
+    JudgeConfig {
+        base_url: Some(url),
+        ..cfg(Provider::Openai, "Qwen/Qwen4-35B-A3B")
+    }
+}
+
+const COMPLETE: &str = "{\"verdict\": \"complete\", \"reason\": \"all built\"}";
+
+#[test]
+fn transient_statuses_are_the_proof_runs() {
+    for s in [408, 409, 425, 429, 500, 502, 503, 504] {
+        assert!(is_transient_status(s), "{s}");
+    }
+    for s in [200, 400, 401, 403, 404, 422, 501] {
+        assert!(!is_transient_status(s), "{s}");
+    }
+}
+
+#[test]
+fn retry_waits_grow_honour_retry_after_and_are_capped() {
+    let base = Duration::from_secs(10);
+    assert_eq!(retry_wait(1, None, base), Duration::from_secs(10));
+    assert_eq!(retry_wait(3, None, base), Duration::from_secs(30));
+    assert_eq!(retry_wait(20, None, base), Duration::from_secs(120), "capped");
+    assert_eq!(retry_wait(1, Some(" 7 "), base), Duration::from_secs(7));
+    assert_eq!(retry_wait(1, Some("3600"), base), Duration::from_secs(120), "capped");
+    // An HTTP-date Retry-After isn't parsed; the usual wait applies.
+    assert_eq!(
+        retry_wait(2, Some("Wed, 21 Oct 2026 07:28:00 GMT"), base),
+        Duration::from_secs(20)
+    );
+}
+
+#[test]
+fn rate_limits_and_server_errors_are_retried() {
+    let (url, count) = scripted_judge(vec![
+        (429, None, "slow down"),
+        (503, None, "overloaded"),
+        (200, None, COMPLETE),
+    ]);
+    let v = judge_with_backoff(&judge_at(url), "P", Duration::from_secs(10), Duration::from_millis(10)).unwrap();
+    assert_eq!(v.verdict, "complete");
+    assert_eq!(count.load(std::sync::atomic::Ordering::SeqCst), 3);
+}
+
+#[test]
+fn transient_retries_dont_use_up_verdict_attempts() {
+    // Two answers without a verdict and three rate limits still leave the third attempt.
+    let script = vec![
+        (429, None, ""),
+        (200, None, "no json here"),
+        (502, None, ""),
+        (200, None, "still none"),
+        (429, Some("0"), ""),
+        (200, None, COMPLETE),
+    ];
+    let (url, count) = scripted_judge(script);
+    let v = judge_with_backoff(&judge_at(url), "P", Duration::from_secs(10), Duration::from_millis(10)).unwrap();
+    assert_eq!(v.verdict, "complete");
+    assert_eq!(count.load(std::sync::atomic::Ordering::SeqCst), 6);
+}
+
+#[test]
+fn other_errors_are_not_retried() {
+    let (url, count) = scripted_judge(vec![(401, None, "bad key")]);
+    let e = judge_with_backoff(&judge_at(url), "P", Duration::from_secs(10), Duration::from_millis(10)).unwrap_err();
+    assert!(e.contains("HTTP 401") && e.contains("bad key"), "{e}");
+    assert_eq!(count.load(std::sync::atomic::Ordering::SeqCst), 1);
+}
+
+#[test]
+fn transient_retries_stop_after_eight() {
+    let (url, count) = scripted_judge(vec![(503, None, "down")]);
+    let e = judge_with_backoff(&judge_at(url), "P", Duration::from_secs(10), Duration::from_millis(5)).unwrap_err();
+    assert!(e.contains("HTTP 503"), "{e}");
+    assert_eq!(
+        count.load(std::sync::atomic::Ordering::SeqCst),
+        9,
+        "the first call and 8 retries"
+    );
+}
+
+#[test]
+fn a_wait_past_the_budget_gives_up_at_once() {
+    let (url, count) = scripted_judge(vec![(429, Some("60"), "slow down")]);
+    let start = std::time::Instant::now();
+    let e = judge_with_backoff(&judge_at(url), "P", Duration::from_secs(3), Duration::from_millis(10)).unwrap_err();
+    assert!(e.contains("HTTP 429") && e.contains("no time left"), "{e}");
+    assert!(start.elapsed() < Duration::from_secs(2), "took {:?}", start.elapsed());
+    assert_eq!(count.load(std::sync::atomic::Ordering::SeqCst), 1);
+}

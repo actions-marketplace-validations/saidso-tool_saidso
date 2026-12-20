@@ -527,12 +527,43 @@ fn agent() -> ureq::Agent {
         .into()
 }
 
+/// HTTP statuses the proof runs retried as transient (rate limits, overload, gateway errors).
+pub fn is_transient_status(status: u16) -> bool {
+    matches!(status, 408 | 409 | 425 | 429 | 500 | 502 | 503 | 504)
+}
+
+/// Most transient errors retried per judgement, and the longest single wait (as in the proof runs).
+const MAX_TRANSIENT_RETRIES: u32 = 8;
+const MAX_RETRY_WAIT: Duration = Duration::from_secs(120);
+
+/// The wait before transient retry `n` (1-based): the server's `Retry-After` in seconds if it gave one, else
+/// `base` × n; never more than `MAX_RETRY_WAIT`.
+pub(crate) fn retry_wait(n: u32, retry_after: Option<&str>, base: Duration) -> Duration {
+    retry_after
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .map_or(base * n, Duration::from_secs)
+        .min(MAX_RETRY_WAIT)
+}
+
 /// Asks the judge once per attempt, up to three attempts for an answer without a valid verdict (as the proof
-/// runs did). `budget` bounds all attempts together, so a caller that must answer in time (the `Stop` hook) can.
+/// runs did). Rate limits and server errors (`is_transient_status`) are retried after a wait, up to 8 times, and
+/// don't use up an attempt. `budget` bounds everything together, waits included, so a caller that must answer
+/// in time (the `Stop` hook) can.
 pub fn judge(cfg: &JudgeConfig, prompt: &str, budget: Duration) -> Result<Verdict, String> {
+    judge_with_backoff(cfg, prompt, budget, Duration::from_secs(10))
+}
+
+/// `judge` with the base wait between transient retries as a parameter (tests use a short one).
+pub fn judge_with_backoff(
+    cfg: &JudgeConfig,
+    prompt: &str,
+    budget: Duration,
+    backoff: Duration,
+) -> Result<Verdict, String> {
     let deadline = std::time::Instant::now() + budget;
     let mut last = String::new();
-    for _ in 0..3 {
+    let (mut attempts, mut transient) = (0, 0);
+    while attempts < 3 {
         let left = deadline.saturating_duration_since(std::time::Instant::now());
         if left.is_zero() {
             return Err(format!(
@@ -550,11 +581,28 @@ pub fn judge(cfg: &JudgeConfig, prompt: &str, budget: Duration) -> Result<Verdic
             Err(e) => return Err(format!("judge call failed: {e}")),
         };
         let status = resp.status().as_u16();
+        let retry_after = resp
+            .headers()
+            .get("retry-after")
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_string);
         let text = resp.body_mut().read_to_string().unwrap_or_default();
         if !(200..300).contains(&status) {
             let short: String = text.chars().take(300).collect();
-            return Err(format!("judge returned HTTP {status}: {short}"));
+            let err = format!("judge returned HTTP {status}: {short}");
+            if !is_transient_status(status) || transient >= MAX_TRANSIENT_RETRIES {
+                return Err(err);
+            }
+            transient += 1;
+            let wait = retry_wait(transient, retry_after.as_deref(), backoff);
+            // Don't sleep through the rest of the budget only to give up.
+            if wait >= deadline.saturating_duration_since(std::time::Instant::now()) {
+                return Err(format!("{err} (no time left to retry within {} s)", budget.as_secs()));
+            }
+            std::thread::sleep(wait);
+            continue;
         }
+        attempts += 1;
         let parsed: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         match response_text(cfg.provider, &parsed).as_deref().and_then(parse_verdict) {
             Some(v) => return Ok(v),
