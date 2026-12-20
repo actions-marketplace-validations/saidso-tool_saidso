@@ -201,7 +201,7 @@ jobs:
   scope:
     runs-on: ubuntu-latest
     steps:
-      - uses: saidso-tool/saidso@v0.4.5
+      - uses: saidso-tool/saidso@v0.4.6
         with:
           provider: openai
           base-url: https://api.deepinfra.com/v1/openai
