@@ -1,7 +1,5 @@
 name: saidso missing-scope check
-description: >-
-  Report-only check that an AI coding agent's pull request builds everything the one issue it closes asks for,
-  judged by a model from another family than the agent's.
+description: "Report-only check that an agent's pull request builds everything its linked issue asks for, judged by another model family."
 branding:
   icon: check-square
   color: blue
