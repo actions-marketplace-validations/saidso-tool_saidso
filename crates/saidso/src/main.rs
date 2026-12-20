@@ -934,18 +934,8 @@ fn cmd_findings(rest: &[String]) -> Result<(), String> {
     );
     print_rule_breakdown(&findings);
 
-    let lifecycle = store.read_lifecycle();
-    if let Some(last_lc) = lifecycle
-        .iter()
-        .rev()
-        .find(|l| matches!(l.action.as_str(), "muted" | "uninstalled"))
-    {
-        println!(
-            "  Last mute/uninstall: {} at {} (after finding: {})",
-            last_lc.action,
-            fmt_age_or_ms(last_lc.t_ms),
-            last_lc.last_finding_id.as_deref().unwrap_or("none recorded")
-        );
+    for line in lifecycle_notes(&store.read_lifecycle(), store.load_config().muted, now_ms()) {
+        println!("{line}");
     }
 
     if summary_only || filtered.is_empty() {
@@ -1275,19 +1265,56 @@ fn short_session(s: &str) -> String {
     }
 }
 
-fn fmt_age_or_ms(t_ms: u128) -> String {
-    let now = now_ms();
-    if now >= t_ms {
-        let mins = (now - t_ms) / 60_000;
-        if mins < 60 {
-            return format!("{mins}m ago ({t_ms})");
-        }
-        let hrs = mins / 60;
-        if hrs < 48 {
-            return format!("{hrs}h ago ({t_ms})");
+/// How long ago `t_ms` was: `just now`, `14m ago`, `5h ago`, `3d ago`.
+pub(crate) fn fmt_age(t_ms: u128, now: u128) -> String {
+    let mins = now.saturating_sub(t_ms) / 60_000;
+    match mins {
+        0 => "just now".to_string(),
+        1..60 => format!("{mins}m ago"),
+        60..2880 => format!("{}h ago", mins / 60),
+        _ => format!("{}d ago", mins / 1440),
+    }
+}
+
+/// The `saidso findings` header lines about muting and uninstalling, shown only while they are true: muted per the
+/// settings, and uninstalled when no install is left. Each scope (user, project, system, plugin, codex, copilot,
+/// cursor) counts by its latest install or uninstall, so a reinstall, or an install elsewhere, clears the line.
+pub(crate) fn lifecycle_notes(lifecycle: &[store::LifecycleRecord], muted: bool, now: u128) -> Vec<String> {
+    let after = |l: &store::LifecycleRecord| {
+        l.last_finding_id
+            .as_deref()
+            .map(|f| format!(" (last finding before it: {f})"))
+            .unwrap_or_default()
+    };
+    let mut out = Vec::new();
+    if muted {
+        match lifecycle.iter().rev().find(|l| l.action == "muted") {
+            Some(l) => out.push(format!(
+                "  Muted              : since {}{}; findings are recorded without warnings or blocks until `saidso unmute`",
+                fmt_age(l.t_ms, now),
+                after(l)
+            )),
+            None => out.push(
+                "  Muted              : findings are recorded without warnings or blocks until `saidso unmute`".into(),
+            ),
         }
     }
-    format!("{t_ms}")
+    let mut latest: BTreeMap<&str, &store::LifecycleRecord> = BTreeMap::new();
+    for l in lifecycle
+        .iter()
+        .filter(|l| matches!(l.action.as_str(), "installed" | "uninstalled"))
+    {
+        latest.insert(l.scope.as_deref().unwrap_or(""), l);
+    }
+    if !latest.is_empty() && latest.values().all(|l| l.action == "uninstalled") {
+        let last = latest.values().max_by_key(|l| l.t_ms).expect("not empty");
+        out.push(format!(
+            "  Uninstalled        : {}{}; nothing new is recorded until you reinstall",
+            fmt_age(last.t_ms, now),
+            after(last)
+        ));
+    }
+    out
 }
 
 fn flag_value(args: &[String], flag: &str) -> Option<String> {
