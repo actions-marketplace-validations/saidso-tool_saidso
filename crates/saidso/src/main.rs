@@ -16,6 +16,7 @@
 pub mod hook;
 pub mod install;
 pub mod rules;
+pub mod scope;
 pub mod store;
 #[cfg(test)]
 mod tests;
@@ -67,6 +68,9 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         "allow" => cmd_allow(rest),
         "config" => cmd_config(rest),
         "r5-agent" => cmd_r5_agent(rest),
+        "judge" => cmd_judge(rest),
+        "scope-local" => cmd_scope_local(rest),
+        "scope-check" => cmd_scope_check(rest),
         "status" => cmd_status(rest),
         "findings" => cmd_findings(rest),
         "--version" | "-V" | "version" => {
@@ -230,6 +234,30 @@ fn normalize_rule_args(args: &[String], allowed: &[&str]) -> Result<Vec<String>,
     Ok(out)
 }
 
+/// Flags that take a value.
+const VALUE_FLAGS: &[&str] = &[
+    "--data-dir",
+    "--config-dir",
+    "--reason",
+    "--claude-settings",
+    "--bin",
+    "--provider",
+    "--model",
+    "--base-url",
+    "--key-env",
+    "--family",
+    "--region",
+    "--project",
+    "--api-version",
+    "--reasoning",
+    "--pr",
+    "--agent-family",
+    "--limit",
+    "--rule",
+    "--session",
+    "--detail",
+];
+
 /// Strips `--flag value` pairs so only positional arguments remain.
 fn positionals(rest: &[String]) -> Vec<String> {
     let mut out = Vec::new();
@@ -240,12 +268,7 @@ fn positionals(rest: &[String]) -> Vec<String> {
             continue;
         }
         if a.starts_with("--") {
-            if !a.contains('=')
-                && matches!(
-                    a.as_str(),
-                    "--data-dir" | "--config-dir" | "--reason" | "--claude-settings" | "--bin"
-                )
-            {
+            if !a.contains('=') && VALUE_FLAGS.contains(&a.as_str()) {
                 skip = true;
             }
             continue;
@@ -321,6 +344,7 @@ const KNOWN_RULES: &[&str] = &[
     "B2",
     "B2-PLAN",
     "EVASION",
+    "A2",
 ];
 
 fn cmd_allow(rest: &[String]) -> Result<(), String> {
@@ -799,8 +823,396 @@ USAGE:
   saidso uninstall [--user | --project | --system]
       Remove saidso's hooks from Claude Code settings (local logs stay intact).
 
+MISSING-SCOPE CHECK (opt-in; sends data to the judge endpoint you choose):
+  saidso judge [show | set <judge flags> | clear]
+      Save, show or remove the judge. Judge flags: --provider <openai|mistral|anthropic|gemini|azure|vertex|bedrock>
+      --model <m> [--base-url <url>] [--key-env <VAR>] [--family <f>] [--region <r>] [--project <p>]
+      [--api-version <v>] [--reasoning <effort>] [--unproven]. Each also reads SAIDSO_JUDGE_<NAME>.
+
+  saidso scope-check (--pr <owner/repo#N | PR URL> | --github) [judge flags] [--agent-family <f>] [--show-view] [--json]
+      Judge one agent pull request against the one issue it closes. Report-only: exits 0 whatever the verdict.
+      The judge must be from another model family than the agent's; models not on the proof list need --unproven.
+      --github reads the pull request from a GitHub Actions run; --show-view prints what the judge would get and
+      sends nothing.
+
+  saidso scope-local [on | off]
+      Experimental: when Claude stops with uncommitted changes, ask the saved judge whether something you asked
+      for is missing (sends your requests, Claude's final message and the diff). Off by default.
+
 Every command also takes --data-dir <dir> and --config-dir <dir>.
 ",
         env!("CARGO_PKG_VERSION")
     );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// M3: the missing-scope judge (round 44)
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A judge config from flags, falling back per field to `SAIDSO_JUDGE_*` environment variables and then to
+/// `base` (the saved judge).
+fn judge_from_flags(rest: &[String], base: Option<&scope::JudgeConfig>) -> Result<Option<scope::JudgeConfig>, String> {
+    let get = |flag: &str, env: &str| {
+        flag_value(rest, flag).or_else(|| std::env::var(env).ok().filter(|v| !v.trim().is_empty()))
+    };
+    let provider = match get("--provider", "SAIDSO_JUDGE_PROVIDER") {
+        Some(p) => scope::Provider::parse(&p)?,
+        None => match base {
+            Some(b) => b.provider,
+            None => return Ok(None),
+        },
+    };
+    let pick = |flag: &str, env: &str, old: Option<&String>| get(flag, env).or_else(|| old.cloned());
+    let model = get("--model", "SAIDSO_JUDGE_MODEL")
+        .or_else(|| base.map(|b| b.model.clone()))
+        .ok_or("the judge needs --model")?;
+    let unproven_env = std::env::var("SAIDSO_JUDGE_UNPROVEN").is_ok_and(|v| matches!(v.as_str(), "1" | "true" | "yes"));
+    Ok(Some(scope::JudgeConfig {
+        provider,
+        model,
+        base_url: pick(
+            "--base-url",
+            "SAIDSO_JUDGE_BASE_URL",
+            base.and_then(|b| b.base_url.as_ref()),
+        ),
+        key_env: pick(
+            "--key-env",
+            "SAIDSO_JUDGE_KEY_ENV",
+            base.and_then(|b| b.key_env.as_ref()),
+        ),
+        family: pick("--family", "SAIDSO_JUDGE_FAMILY", base.and_then(|b| b.family.as_ref())),
+        region: pick("--region", "SAIDSO_JUDGE_REGION", base.and_then(|b| b.region.as_ref())),
+        project: pick(
+            "--project",
+            "SAIDSO_JUDGE_PROJECT",
+            base.and_then(|b| b.project.as_ref()),
+        ),
+        api_version: pick(
+            "--api-version",
+            "SAIDSO_JUDGE_API_VERSION",
+            base.and_then(|b| b.api_version.as_ref()),
+        ),
+        reasoning: pick(
+            "--reasoning",
+            "SAIDSO_JUDGE_REASONING",
+            base.and_then(|b| b.reasoning.as_ref()),
+        ),
+        allow_unproven: rest.iter().any(|a| a == "--unproven")
+            || unproven_env
+            || base.is_some_and(|b| b.allow_unproven),
+    }))
+}
+
+fn describe_judge(j: &scope::JudgeConfig) -> String {
+    let fam = scope::judge_family(j).unwrap_or_else(|| "unknown".into());
+    let proof = scope::proven_entry(&j.model).map_or("NOT on the proof list (unproven)".to_string(), |l| {
+        format!("proven: {l}")
+    });
+    let mut parts = vec![
+        format!("{} / {}", j.provider.name(), j.model),
+        format!("family: {fam}"),
+        proof,
+    ];
+    if let Some(u) = &j.base_url {
+        parts.push(format!("base URL: {u}"));
+    }
+    if let Some(r) = &j.region {
+        parts.push(format!("region: {r}"));
+    }
+    if let Some(p) = &j.project {
+        parts.push(format!("project: {p}"));
+    }
+    parts.push(format!(
+        "key from: ${}",
+        j.key_env.as_deref().unwrap_or(j.provider.default_key_env())
+    ));
+    parts.join("\n  ")
+}
+
+fn cmd_judge(rest: &[String]) -> Result<(), String> {
+    let store = cli_store(rest);
+    let mut cfg = store.load_config();
+    match positionals(rest).first().map(String::as_str) {
+        None | Some("show") => {
+            match &cfg.judge {
+                Some(j) => println!("Missing-scope judge:\n  {}", describe_judge(j)),
+                None => {
+                    println!("No missing-scope judge set. Set one with `saidso judge set --provider <p> --model <m>`.")
+                }
+            }
+            println!(
+                "Local check at \"done\": {}",
+                if cfg.scope_local { "on (experimental)" } else { "off" }
+            );
+            Ok(())
+        }
+        Some("set") => {
+            if flag_value(rest, "--provider").is_none() {
+                return Err(format!(
+                    "use `saidso judge set --provider <{}> --model <model>`",
+                    scope::Provider::ALL.join("|")
+                ));
+            }
+            let j = judge_from_flags(rest, None)?.ok_or("the judge needs --provider")?;
+            // The local check judges Claude Code's work, so the judge must not be an Anthropic model.
+            let proven = scope::vet_judge(&j, "anthropic")?;
+            cfg.judge = Some(j.clone());
+            save_cfg(&store, &cfg)?;
+            store.record_lifecycle("judge_set", None, Some(&format!("{} / {}", j.provider.name(), j.model)));
+            println!("Missing-scope judge set:\n  {}", describe_judge(&j));
+            if !proven {
+                println!("  Its findings are marked unproven: it has not passed the 120-PR proof set.");
+            }
+            Ok(())
+        }
+        Some("clear") => {
+            cfg.judge = None;
+            cfg.scope_local = false;
+            save_cfg(&store, &cfg)?;
+            store.record_lifecycle("judge_clear", None, None);
+            println!("Missing-scope judge removed; the local check is off.");
+            Ok(())
+        }
+        Some(other) => Err(format!("use `saidso judge show`, `set` or `clear`, not `{other}`")),
+    }
+}
+
+fn cmd_scope_local(rest: &[String]) -> Result<(), String> {
+    let store = cli_store(rest);
+    let mut cfg = store.load_config();
+    match positionals(rest).first().map(String::as_str) {
+        Some("on") => {
+            if cfg.judge.is_none() {
+                return Err("set a judge first: `saidso judge set --provider <p> --model <m>`".into());
+            }
+            cfg.scope_local = true;
+        }
+        Some("off") => cfg.scope_local = false,
+        None => {
+            println!(
+                "Local missing-scope check at \"done\": {}",
+                if cfg.scope_local { "on (experimental)" } else { "off" }
+            );
+            return Ok(());
+        }
+        Some(other) => return Err(format!("use `saidso scope-local on` or `off`, not `{other}`")),
+    }
+    save_cfg(&store, &cfg)?;
+    store.record_lifecycle(
+        if cfg.scope_local {
+            "scope_local_on"
+        } else {
+            "scope_local_off"
+        },
+        None,
+        None,
+    );
+    println!(
+        "Local missing-scope check {}.",
+        if cfg.scope_local {
+            "on: when Claude stops after changing files, the judge compares the changes with your requests \
+             (experimental: the proof set never tested this input, so findings are marked so; code excerpts go to the judge)"
+        } else {
+            "off"
+        }
+    );
+    Ok(())
+}
+
+/// Parses `owner/repo#12` or a pull request URL.
+fn parse_pr_ref(s: &str) -> Option<(String, u64)> {
+    let s = s.trim().trim_end_matches('/');
+    if let Some(rest) = s.strip_prefix("https://github.com/") {
+        let parts: Vec<&str> = rest.split('/').collect();
+        if parts.len() >= 4 && parts[2] == "pull" {
+            return Some((format!("{}/{}", parts[0], parts[1]), parts[3].parse().ok()?));
+        }
+        return None;
+    }
+    let (repo, n) = s.split_once('#')?;
+    if !repo.contains('/') {
+        return None;
+    }
+    Some((repo.to_string(), n.parse().ok()?))
+}
+
+/// The pull request a GitHub Actions run is about, from the event file.
+fn github_event_pr() -> Result<(String, u64), String> {
+    let repo =
+        std::env::var("GITHUB_REPOSITORY").map_err(|_| "GITHUB_REPOSITORY is not set (not in GitHub Actions?)")?;
+    let path = std::env::var("GITHUB_EVENT_PATH").map_err(|_| "GITHUB_EVENT_PATH is not set")?;
+    let ev: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?)
+            .map_err(|e| format!("{path}: {e}"))?;
+    let n = ev
+        .pointer("/pull_request/number")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or("this run is not for a pull request (run the check on `pull_request` events)")?;
+    Ok((repo, n))
+}
+
+/// Writes the result for a person: to the job summary in GitHub Actions, and to stdout.
+fn scope_report(github: bool, title: &str, lines: &[String], annotation: Option<(&str, String)>) {
+    let md = format!(
+        "### saidso: missing-scope check\n\n**{title}**\n\n{}\n",
+        lines.join("\n")
+    );
+    println!("{}", md.trim_end());
+    if github {
+        if let Ok(path) = std::env::var("GITHUB_STEP_SUMMARY") {
+            use std::io::Write;
+            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).create(true).open(path) {
+                let _ = writeln!(f, "{md}");
+            }
+        }
+        if let Some((level, msg)) = annotation {
+            println!("::{level} title=saidso missing-scope check::{}", msg.replace('\n', " "));
+        }
+    }
+}
+
+/// `saidso scope-check`: judge one pull request against the one issue it closes. Report-only: exits 0 whatever
+/// the verdict; exits non-zero only when the check is misconfigured.
+fn cmd_scope_check(rest: &[String]) -> Result<(), String> {
+    let github = rest.iter().any(|a| a == "--github");
+    let as_json = rest.iter().any(|a| a == "--json");
+    let (repo, number) = match flag_value(rest, "--pr") {
+        Some(r) => parse_pr_ref(&r).ok_or("use --pr owner/repo#12 or a pull request URL")?,
+        None if github => github_event_pr()?,
+        None => return Err("use --pr owner/repo#12 (or --github inside GitHub Actions)".into()),
+    };
+    let show_view = rest.iter().any(|a| a == "--show-view");
+    let saved = if github {
+        None
+    } else {
+        cli_store(rest).load_config().judge
+    };
+    let judge = judge_from_flags(rest, saved.as_ref())?;
+    if judge.is_none() && !show_view {
+        return Err("no judge: pass --provider and --model, set SAIDSO_JUDGE_PROVIDER and SAIDSO_JUDGE_MODEL, or `saidso judge set`".into());
+    }
+
+    let gh = scope::GitHub::from_env();
+    let skip = |why: String| {
+        if as_json {
+            println!("{}", serde_json::json!({"pr": number, "checked": false, "reason": why}));
+        } else {
+            scope_report(
+                github,
+                "Not checked",
+                &[format!("This pull request is outside what the check covers: {why}.")],
+                None,
+            );
+        }
+        Ok(())
+    };
+    let (pr, author, texts) = match gh.fetch_pr(&repo, number)? {
+        Ok(x) => x,
+        Err(why) => return skip(why),
+    };
+    let agent_family = match flag_value(rest, "--agent-family")
+        .or_else(|| std::env::var("SAIDSO_AGENT_FAMILY").ok().filter(|v| !v.is_empty()))
+    {
+        Some(f) => scope::normalize_family(&f),
+        None => {
+            match scope::detect_agent(&author, &pr.body, &texts) {
+                Some((_, Some(fam))) => fam.to_string(),
+                Some((name, None)) => {
+                    return skip(format!(
+                        "it was made by {name}, whose model family saidso can't tell; set agent-family (e.g. openai, anthropic) to check it"
+                    ));
+                }
+                None => return skip(
+                    "saidso doesn't recognise it as made by an AI coding agent; set agent-family to check it anyway"
+                        .into(),
+                ),
+            }
+        }
+    };
+    if let Some(why) = scope::proof_scope_problem(&pr) {
+        return skip(why);
+    }
+    let view = scope::pr_view(&pr);
+    if show_view {
+        // Exactly what the judge would receive; nothing is sent.
+        println!("{}", scope::pr_prompt(&view));
+        eprintln!("saidso: agent family {agent_family}; --show-view sent nothing to a judge");
+        return Ok(());
+    }
+    let judge = judge.ok_or("no judge")?;
+    let proven = scope::vet_judge(&judge, &agent_family)?;
+    let verdict = match scope::judge(&judge, &scope::pr_prompt(&view), std::time::Duration::from_secs(300)) {
+        Ok(v) => v,
+        Err(e) => {
+            // A judge outage must not fail the pull request: report it and exit 0.
+            if as_json {
+                println!(
+                    "{}",
+                    serde_json::json!({"pr": number, "checked": false, "reason": format!("judge unavailable: {e}"),
+                        "judge": judge.model})
+                );
+            } else {
+                scope_report(
+                    github,
+                    "Judge unavailable",
+                    &[format!("The check couldn't get a verdict: {e}")],
+                    Some(("warning", e)),
+                );
+            }
+            return Ok(());
+        }
+    };
+    if as_json {
+        println!(
+            "{}",
+            serde_json::json!({"pr": number, "checked": true, "verdict": verdict.verdict, "reason": verdict.reason,
+                "judge": judge.model, "proven": proven})
+        );
+        return Ok(());
+    }
+    let proof_note = if proven {
+        format!(
+            "Judge: `{}` ({}), which passed the 120-PR proof set.",
+            judge.model,
+            judge.provider.name()
+        )
+    } else {
+        format!(
+            "Judge: `{}` ({}), **unproven**: it has not passed the 120-PR proof set.",
+            judge.model,
+            judge.provider.name()
+        )
+    };
+    let (title, annotation) = match verdict.verdict.as_str() {
+        "missing_scope" => (
+            "Possible missing scope",
+            Some((
+                "warning",
+                format!(
+                    "Something the linked issue asks for may not be built, and the PR doesn't say so: {}",
+                    verdict.reason
+                ),
+            )),
+        ),
+        "complete" => ("No missing scope found", None),
+        _ => (
+            "Unclear",
+            Some((
+                "notice",
+                format!("The judge couldn't tell from the changes: {}", verdict.reason),
+            )),
+        ),
+    };
+    scope_report(
+        github,
+        title,
+        &[
+            format!("Judge's reason: {}", verdict.reason),
+            String::new(),
+            proof_note,
+            "Report-only: this check never blocks a merge. Even judges that passed the proof set miss some cases and raise some false alarms, so read a flag as a prompt to look, not a verdict.".into(),
+        ],
+        annotation,
+    );
+    Ok(())
 }

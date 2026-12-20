@@ -205,6 +205,12 @@ pub struct Config {
     /// Whether R5's session summary also reaches the agent on the next prompt (off by default; round 40).
     #[serde(default)]
     pub r5_notify_agent: bool,
+    /// The missing-scope judge (`saidso judge set`; M3, round 44). Keys stay in environment variables.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub judge: Option<crate::scope::JudgeConfig>,
+    /// The experimental local missing-scope check at the agent's "done" (`saidso scope-local on`; round 44).
+    #[serde(default)]
+    pub scope_local: bool,
     /// Legacy M1 counters, read once for migration into `counters.json`; never written again.
     #[serde(default, skip_serializing)]
     pub next_finding_seq: u64,
@@ -420,6 +426,9 @@ pub struct SessionState {
     pub r5_finding_id: Option<String>,
     #[serde(default)]
     pub last_reported_r5_summary: Option<String>,
+    /// Hash of the changes the local missing-scope check last judged, so the same changes are judged once.
+    #[serde(default)]
+    pub last_scope_hash: Option<String>,
 }
 
 pub struct Store {

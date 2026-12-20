@@ -80,10 +80,11 @@ pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
     let cwd = ev.get("cwd").and_then(Value::as_str).map(str::to_string);
     // Parallel tool calls run their hooks at the same time: hold the store lock from loading the session to saving
     // it, so no run overwrites another's session state, finding IDs or findings.
-    let _lock = store.lock();
+    let lock = store.lock();
     let cfg = store.load_config();
     let mut session = store.load_session(&session_id, cwd.as_deref());
     session.updated_ms = now_ms();
+    let mut scope_job: Option<ScopeJob> = None;
 
     let out = match event.as_str() {
         "SessionStart" => handle_session_start(store, &ev, &mut session),
@@ -91,7 +92,7 @@ pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
         "PreToolUse" => handle_pre_tool_use(store, &cfg, &ev, cwd.as_deref(), &mut session),
         "PostToolUse" => handle_post_tool_use(store, &cfg, &ev, cwd.as_deref(), &mut session),
         "PostToolUseFailure" => handle_post_tool_failure(store, &ev, &mut session),
-        "Stop" => handle_stop(store, &cfg, &ev, cwd.as_deref(), &mut session),
+        "Stop" => handle_stop(store, &cfg, &ev, cwd.as_deref(), &mut session, &mut scope_job),
         "SessionEnd" => {
             store.append_event(&json!({
                 "t": now_ms(),
@@ -112,7 +113,72 @@ pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
     };
 
     store.save_session(&session);
-    out
+    drop(lock);
+    match scope_job {
+        Some(job) => run_scope_job(store, &session_id, cwd.as_deref(), job, out),
+        None => out,
+    }
+}
+
+/// The local missing-scope check's judge call, prepared under the store lock and run after it is released: the
+/// lock is shared by every session, and a judge call can take many seconds.
+struct ScopeJob {
+    judge: crate::scope::JudgeConfig,
+    prompt: String,
+    proven: bool,
+}
+
+/// Longest the local check may wait for the judge, over all attempts (Claude Code waits for the `Stop` hook).
+const LOCAL_JUDGE_BUDGET: std::time::Duration = std::time::Duration::from_secs(25);
+
+/// Calls the judge with no lock held, then retakes the lock only to record a finding and add it to `out`.
+fn run_scope_job(
+    store: &Store,
+    session_id: &str,
+    cwd: Option<&str>,
+    job: ScopeJob,
+    out: Option<Value>,
+) -> Option<Value> {
+    let verdict = crate::scope::judge(&job.judge, &job.prompt, LOCAL_JUDGE_BUDGET);
+    let v = match verdict {
+        Ok(v) if v.verdict == "missing_scope" => v,
+        Ok(_) => return out,
+        Err(e) => {
+            store.record_lifecycle("scope_judge_error", Some(session_id), Some(&e));
+            return out;
+        }
+    };
+    let _lock = store.lock();
+    let mut session = store.load_session(session_id, cwd);
+    let summary = format!(
+        "A2 (experimental{}): something you asked for may not be built, and Claude didn't say so: {}",
+        if job.proven { "" } else { ", unproven judge" },
+        v.reason
+    );
+    let rec = new_record(
+        store,
+        &session,
+        cwd,
+        "A2",
+        "Stop",
+        summary.clone(),
+        Some(format!("judge: {} / {}", job.judge.provider.name(), job.judge.model)),
+        true,
+        false,
+        Vec::new(),
+    );
+    session.pending_agent_notices.push(format!("[{}] {summary}", rec.id));
+    store.upsert_finding(&rec);
+    session.updated_ms = now_ms();
+    store.save_session(&session);
+    store.append_event(&json!({"t": now_ms(), "event": "Stop", "session": session_id, "fired": ["A2"]}));
+    let line = format!("saidso [{}]: {summary}", rec.id);
+    let mut out = out.unwrap_or_else(|| json!({}));
+    out["systemMessage"] = match out.get("systemMessage").and_then(Value::as_str) {
+        Some(prev) => json!(format!("{prev}\n{line}")),
+        None => json!(line),
+    };
+    Some(out)
 }
 
 /// Folders the agent must not write to: saidso's data folder and, for `--system` installs, its config folder.
@@ -668,6 +734,7 @@ fn handle_stop(
     ev: &Value,
     cwd: Option<&str>,
     session: &mut SessionState,
+    scope_job: &mut Option<ScopeJob>,
 ) -> Option<Value> {
     let last_msg = ev.get("last_assistant_message").and_then(Value::as_str).unwrap_or("");
     let has_bg = ev
@@ -777,6 +844,38 @@ fn handle_stop(
             human_msgs.push(format!("saidso [{}]: {msg_with_streak}", rec.id));
         }
         store.upsert_finding(&rec);
+    }
+
+    // 2b. A2, the experimental local missing-scope check (M3, round 44): off unless the user turned it on and set
+    //     a judge. Judges each distinct set of uncommitted changes once; report-only. Only prepared here: the judge
+    //     is called after the store lock is released (`run_scope_job`).
+    if cfg.scope_local
+        && !cfg.muted
+        && !stop_hook_active
+        && !store.is_rule_allowed(cfg, "A2")
+        && let Some(judge) = cfg.judge.as_ref()
+        && let Some(dir) = cwd.map(std::path::Path::new)
+        && let Some(changes) = crate::scope::uncommitted_changes(dir)
+    {
+        let hash = crate::scope::text_hash(&changes);
+        if session.last_scope_hash.as_deref() != Some(hash.as_str()) && !session.user_prompts.is_empty() {
+            session.last_scope_hash = Some(hash);
+            match crate::scope::vet_judge(judge, "anthropic") {
+                Ok(proven) => {
+                    let view = crate::scope::local_view(&session.user_prompts, last_msg, &changes);
+                    *scope_job = Some(ScopeJob {
+                        judge: judge.clone(),
+                        prompt: crate::scope::local_prompt(&view),
+                        proven,
+                    });
+                }
+                Err(_) => store.record_lifecycle(
+                    "scope_judge_refused",
+                    Some(&session.session_id),
+                    Some("the saved judge failed the family or proof check"),
+                ),
+            }
+        }
     }
 
     // 3. R5: one summary line per session at hand-off, counted as one finding (round 38); human only unless the
