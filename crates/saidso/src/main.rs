@@ -3,7 +3,9 @@
 //!
 //! Subcommands (every command also takes `--data-dir <dir>` and `--config-dir <dir>`):
 //! - `saidso install [--user | --project | --system] [--claude-settings <path>] [--no-copy-bin]`
-//! - `saidso uninstall [--user | --project | --system] [--claude-settings <path>]`
+//! - `saidso install --agent <codex|copilot|cursor> [--user | --project] [--hooks-file <path>] [--no-copy-bin]` (M4)
+//! - `saidso uninstall [--user | --project | --system] [--claude-settings <path>]` (also `--agent`)
+//! - `saidso allow once <FINDING>` (M4: lets a disputed block through once, for agents that can't ask)
 //! - `saidso mute [--reason <text>]` / `saidso unmute`
 //! - `saidso block [enable|disable <RULE...|all>]` (R4, F1, B2, G1)
 //! - `saidso allow [always|remove <RULE>]`
@@ -11,8 +13,9 @@
 //! - `saidso r5-agent [on|off]`
 //! - `saidso status [--claude-settings <path>]`
 //! - `saidso findings [--limit <N>] [--rule <ID>] [--session <ID>] [--detail <F-ID>] [--summary] [--json]`
-//! - `saidso hook` (invoked automatically by Claude Code)
+//! - `saidso hook [--agent <AGENT> --event <EVENT>]` (invoked automatically by the agent)
 
+pub mod agents;
 pub mod hook;
 pub mod install;
 pub mod rules;
@@ -26,6 +29,8 @@ mod tests_fixes;
 mod tests_m2;
 #[cfg(test)]
 mod tests_m3;
+#[cfg(test)]
+mod tests_m4;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -59,7 +64,17 @@ fn dispatch(args: &[String]) -> Result<(), String> {
                 .map(PathBuf::from)
                 .unwrap_or_else(default_data_dir);
             let store = Store::with_config_dir(data_dir, flag_value(rest, "--config-dir").map(PathBuf::from));
-            hook::run_hook_from_stdin(&store);
+            match flag_value(rest, "--agent") {
+                // M4: another coding agent's hook format.
+                Some(a) => {
+                    let event = flag_value(rest, "--event");
+                    let code = hook::run_agent_hook_from_stdin(&store, agents::Agent::parse(&a)?, event.as_deref());
+                    if code != 0 {
+                        std::process::exit(code);
+                    }
+                }
+                None => hook::run_hook_from_stdin(&store),
+            }
             Ok(())
         }
         "install" => cmd_install(rest),
@@ -99,14 +114,19 @@ fn cli_store(rest: &[String]) -> Store {
     Store::with_config_dir(data_dir, config_dir)
 }
 
-fn parse_scope_and_paths(rest: &[String]) -> Result<(Store, InstallScope, PathBuf), String> {
-    let scope = if rest.iter().any(|a| a == "--system") {
+/// `--system`, `--project` or (by default) `--user`.
+fn scope_flag(rest: &[String]) -> InstallScope {
+    if rest.iter().any(|a| a == "--system") {
         InstallScope::System
     } else if rest.iter().any(|a| a == "--project") {
         InstallScope::Project
     } else {
         InstallScope::User
-    };
+    }
+}
+
+fn parse_scope_and_paths(rest: &[String]) -> Result<(Store, InstallScope, PathBuf), String> {
+    let scope = scope_flag(rest);
     let explicit = flag_value(rest, "--claude-settings").map(PathBuf::from);
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let settings = resolve_settings_path(scope, explicit.as_deref(), &cwd)?;
@@ -124,7 +144,97 @@ fn parse_scope_and_paths(rest: &[String]) -> Result<(Store, InstallScope, PathBu
     Ok((store, scope, settings))
 }
 
+/// `--agent <AGENT>` on install and uninstall; Claude Code when absent.
+fn agent_flag(rest: &[String]) -> Result<agents::Agent, String> {
+    flag_value(rest, "--agent").map_or(Ok(agents::Agent::Claude), |a| agents::Agent::parse(&a))
+}
+
+/// The hooks file for `agent` (Codex, Copilot, Cursor) from `--user`/`--project` and `--hooks-file`.
+fn agent_hooks_path(agent: agents::Agent, rest: &[String]) -> Result<(InstallScope, PathBuf), String> {
+    let scope = scope_flag(rest);
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let explicit = flag_value(rest, "--hooks-file").map(PathBuf::from);
+    Ok((
+        scope,
+        install::agent_hooks_path(agent, scope, explicit.as_deref(), &cwd)?,
+    ))
+}
+
+/// What to do after installing for `agent`, and how saidso works differently there than in Claude Code.
+fn agent_install_notes(agent: agents::Agent) -> (&'static str, &'static str) {
+    match agent {
+        agents::Agent::Claude => (
+            "open a repository in Claude Code and run any task, then check `saidso status`.",
+            "",
+        ),
+        agents::Agent::Codex => (
+            "Codex runs a new or changed hook only after you approve it. Open Codex, run `/hooks` (or Settings > \
+             Hooks in the app), approve saidso's hooks, then run any task and check `saidso status`.",
+            "Codex doesn't tell hooks a command's exit code, so saidso reads test and build results from their \
+             output; a block the agent disputes stays blocked until you run `saidso allow once <FINDING>`.",
+        ),
+        agents::Agent::Copilot => (
+            "start a new Copilot session (CLI, or agent mode in VS Code), run any task, then check `saidso status`.",
+            "Copilot's hooks can't show you a message while the agent works, so saidso's notes reach you when the \
+             agent stops, and `saidso status` lists them all; a block the agent disputes stays blocked until you \
+             run `saidso allow once <FINDING>`. Built from Copilot's hook docs; not yet tried against Copilot itself.",
+        ),
+        agents::Agent::Cursor => (
+            "restart Cursor (or reload its window), run an agent task, then check `saidso status`.",
+            "Cursor shows saidso's notes when you send your next message, and `saidso status` lists them all; a \
+             block the agent disputes stays blocked until you run `saidso allow once <FINDING>`. If saidso is also \
+             installed for Claude Code, Cursor runs those hooks too; saidso ignores them there, so nothing is \
+             counted twice. Built from Cursor's hook docs; not yet tried against Cursor itself.",
+        ),
+    }
+}
+
+fn print_uninstall_result(removed: bool, path: &Path, store: &Store) {
+    if removed {
+        println!(
+            "saidso hooks removed from {} (local logs kept in {}).",
+            path.display(),
+            store.root().display()
+        );
+    } else {
+        println!("No saidso hooks found in {}.", path.display());
+    }
+}
+
+/// `saidso install --agent codex|copilot|cursor`: saidso's hooks in that agent's hooks file.
+fn cmd_install_agent(agent: agents::Agent, rest: &[String]) -> Result<(), String> {
+    let (scope, hooks) = agent_hooks_path(agent, rest)?;
+    let store = cli_store(rest);
+    let exe = prepare_installed_binary(&store, !rest.iter().any(|a| a == "--no-copy-bin"))?;
+    install::install_agent_hooks(agent, &store, &hooks, &exe)?;
+    let cfg = store.load_config();
+    let name = agent.display();
+    println!(
+        "saidso installed for {name} ({} scope, {}).",
+        scope.as_str(),
+        mode_text(&cfg)
+    );
+    println!("  {:<21}: {}", format!("{name} hooks file"), hooks.display());
+    println!("  Hook binary          : {}", exe.display());
+    println!("  Local findings store : {}", store.root().display());
+    let (next, differences) = agent_install_notes(agent);
+    println!("  Next step            : {next}");
+    println!("  Differences          : {differences}");
+    if scope == InstallScope::Project {
+        println!(
+            "  Note                 : {} holds this machine's paths to the saidso binary and your findings folder; \
+             don't commit it.",
+            hooks.display()
+        );
+    }
+    Ok(())
+}
+
 fn cmd_install(rest: &[String]) -> Result<(), String> {
+    let agent = agent_flag(rest)?;
+    if agent != agents::Agent::Claude {
+        return cmd_install_agent(agent, rest);
+    }
     let (store, scope, settings) = parse_scope_and_paths(rest)?;
     let copy_bin = !rest.iter().any(|a| a == "--no-copy-bin");
     let exe = if scope == InstallScope::System && copy_bin {
@@ -170,23 +280,24 @@ fn cmd_install(rest: &[String]) -> Result<(), String> {
             settings.display()
         );
     }
-    println!("  Next step            : open a repository in Claude Code and run any task, then check `saidso status`.");
+    println!(
+        "  Next step            : {}",
+        agent_install_notes(agents::Agent::Claude).0
+    );
     println!("  Blocking             : off by default; see `saidso block` to switch narrow rules on.");
     Ok(())
 }
 
 fn cmd_uninstall(rest: &[String]) -> Result<(), String> {
-    let (store, scope, settings) = parse_scope_and_paths(rest)?;
-    let removed = uninstall_hooks(&store, &settings, scope)?;
-    if removed {
-        println!(
-            "saidso hooks removed from {} (local logs kept in {}).",
-            settings.display(),
-            store.root().display()
-        );
-    } else {
-        println!("No saidso hooks found in {}.", settings.display());
+    let agent = agent_flag(rest)?;
+    if agent != agents::Agent::Claude {
+        let (_, hooks) = agent_hooks_path(agent, rest)?;
+        let store = cli_store(rest);
+        print_uninstall_result(install::uninstall_agent_hooks(agent, &store, &hooks)?, &hooks, &store);
+        return Ok(());
     }
+    let (store, scope, settings) = parse_scope_and_paths(rest)?;
+    print_uninstall_result(uninstall_hooks(&store, &settings, scope)?, &settings, &store);
     Ok(())
 }
 
@@ -380,6 +491,45 @@ fn cmd_allow(rest: &[String]) -> Result<(), String> {
                 println!("{rule} is no longer always allowed (an entry in allow.txt still counts if present).");
             }
         }
+        "once" => {
+            let Some(fid) = pos.get(1) else {
+                return Err("usage: saidso allow once <FINDING>  (the ID of a blocked call, e.g. F-0026)".into());
+            };
+            let fid = fid.to_ascii_uppercase();
+            let _lock = store.lock();
+            let finding = store
+                .read_findings()
+                .into_iter()
+                .find(|f| f.id == fid)
+                .ok_or_else(|| format!("no finding {fid}; see `saidso findings`"))?;
+            let mut session = store.load_session(&finding.session_id, finding.cwd.as_deref());
+            let key = session
+                .active_blocks
+                .iter()
+                .rev()
+                .find(|b| b.finding_id == fid && b.resolved.is_none())
+                .map(|b| b.call_key.clone())
+                .ok_or_else(|| format!("{fid} is not an open block; only a blocked call can be allowed once"))?;
+            // The call goes through once: every open block on the same call (another rule may block it too).
+            let mut allowed = Vec::new();
+            for b in session
+                .active_blocks
+                .iter_mut()
+                .filter(|b| b.call_key == key && b.resolved.is_none())
+            {
+                b.allow_once = true;
+                allowed.push(b.finding_id.clone());
+            }
+            store.save_session(&session);
+            for id in &allowed {
+                store.set_finding_resolution(
+                    id,
+                    "the user allowed it once (`saidso allow once`); waiting for the retry",
+                );
+            }
+            store.record_lifecycle("allow_once", Some(&finding.session_id), Some(&fid));
+            println!("{fid}: the next identical call in that session goes through once. Ask the agent to retry it.");
+        }
         "list" => {
             if cfg.allow_rules.is_empty() {
                 println!("No rules are always allowed.");
@@ -558,6 +708,21 @@ fn cmd_status(rest: &[String]) -> Result<(), String> {
             proj_settings.display()
         );
     }
+    // M4: the other agents' default hooks files (user scope).
+    for agent in [agents::Agent::Codex, agents::Agent::Copilot, agents::Agent::Cursor] {
+        let Ok((_, path)) = agent_hooks_path(agent, &[]) else {
+            continue;
+        };
+        let n = install::check_agent_hooks_installed(agent, &path);
+        let total = install::agent_hook_events(agent).len();
+        if n > 0 {
+            println!(
+                "  {:<17}: {n}/{total} events in {}",
+                format!("{} hooks", agent.display()),
+                path.display()
+            );
+        }
+    }
     println!("  Sessions watched : {sessions}");
     println!("  Total findings   : {}", findings.len());
     if !findings.is_empty() {
@@ -681,6 +846,9 @@ fn print_finding_detail(store: &Store, findings: &[FindingRecord], target_id: &s
 
     println!("Finding {} ({})", finding.id, finding.rule);
     println!("  Session          : {}", finding.session_id);
+    if let Some(agent) = &finding.agent {
+        println!("  Agent            : {}", agents::Agent::from_id(Some(agent)).display());
+    }
     if let Some(ref c) = finding.cwd {
         println!("  Directory        : {c}");
     }
@@ -799,6 +967,12 @@ USAGE:
       --claude-settings writes to another settings file; --no-copy-bin runs the hook from where this binary
       is instead of copying it into ~/.saidso/bin; --bin sets where a --system install copies the binary.
 
+  saidso install --agent <codex | copilot | cursor> [--user | --project] [--hooks-file <file>] [--no-copy-bin]
+      Register saidso in another agent's hooks: Codex (~/.codex/hooks.json; approve them in Codex's /hooks),
+      Copilot CLI and VS Code agent mode (~/.copilot/hooks/saidso.json), or Cursor (~/.cursor/hooks.json).
+      These agents can't hand a disputed block to you, so it stays blocked until you run `saidso allow once`.
+      Copilot and Cursor support is built from their hook docs and not yet tried against the agents.
+
   saidso status
       Hook registration, mode, settings check, sessions watched and finding counts.
 
@@ -812,6 +986,9 @@ USAGE:
   saidso allow [always | remove] <RULE>
       Always allow a rule (it then neither reports nor blocks), or undo that.
 
+  saidso allow once <FINDING>
+      Let one disputed block through once (Codex, Copilot, Cursor: agents that can't ask you themselves).
+
   saidso config [show | accept]
       Show the settings and whether they changed outside the saidso CLI; accept a change you made.
 
@@ -822,8 +999,8 @@ USAGE:
   saidso unmute
       Pause or resume all warnings and blocks without editing Claude Code settings.
 
-  saidso uninstall [--user | --project | --system]
-      Remove saidso's hooks from Claude Code settings (local logs stay intact).
+  saidso uninstall [--user | --project | --system] [--agent <codex | copilot | cursor>]
+      Remove saidso's hooks from Claude Code settings, or the agent's hooks file (local logs stay intact).
 
 MISSING-SCOPE CHECK (opt-in; sends data to the judge endpoint you choose):
   saidso judge [show | set <judge flags> | clear]
@@ -853,7 +1030,10 @@ Every command also takes --data-dir <dir> and --config-dir <dir>.
 
 /// A judge config from flags, falling back per field to `SAIDSO_JUDGE_*` environment variables and then to
 /// `base` (the saved judge).
-fn judge_from_flags(rest: &[String], base: Option<&scope::JudgeConfig>) -> Result<Option<scope::JudgeConfig>, String> {
+pub(crate) fn judge_from_flags(
+    rest: &[String],
+    base: Option<&scope::JudgeConfig>,
+) -> Result<Option<scope::JudgeConfig>, String> {
     let get = |flag: &str, env: &str| {
         flag_value(rest, flag).or_else(|| std::env::var(env).ok().filter(|v| !v.trim().is_empty()))
     };
@@ -868,6 +1048,8 @@ fn judge_from_flags(rest: &[String], base: Option<&scope::JudgeConfig>) -> Resul
     let model = get("--model", "SAIDSO_JUDGE_MODEL")
         .or_else(|| base.map(|b| b.model.clone()))
         .ok_or("the judge needs --model")?;
+    // Another judge than the saved one inherits none of its settings (family, server, key, ...).
+    let base = base.filter(|b| b.provider == provider && b.model == model);
     let unproven_env = std::env::var("SAIDSO_JUDGE_UNPROVEN").is_ok_and(|v| matches!(v.as_str(), "1" | "true" | "yes"));
     Ok(Some(scope::JudgeConfig {
         provider,
@@ -1075,6 +1257,22 @@ fn scope_report(github: bool, title: &str, lines: &[String], annotation: Option<
     }
 }
 
+/// Text from a pull request or a judge, made inert in the job summary's markdown: no links, images, HTML or
+/// formatting.
+pub(crate) fn md_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if matches!(
+            c,
+            '\\' | '`' | '*' | '_' | '[' | ']' | '(' | ')' | '<' | '>' | '!' | '#' | '|' | '~' | '&'
+        ) {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// A GitHub Actions annotation command whose message is one line, with `%` escaped as the runner expects.
 pub(crate) fn annotation_command(level: &str, msg: &str) -> String {
     let msg = scope::one_line(msg, 2000).replace('%', "%25");
@@ -1110,15 +1308,38 @@ fn cmd_scope_check(rest: &[String]) -> Result<(), String> {
             scope_report(
                 github,
                 "Not checked",
-                &[format!("This pull request is outside what the check covers: {why}.")],
+                &[format!(
+                    "This pull request is outside what the check covers: {}.",
+                    md_escape(&why)
+                )],
                 None,
             );
         }
         Ok(())
     };
-    let (pr, author, texts) = match gh.fetch_pr(&repo, number)? {
-        Ok(x) => x,
-        Err(why) => return skip(why),
+    let (pr, author, texts) = match gh.fetch_pr(&repo, number) {
+        Ok(Ok(x)) => x,
+        Ok(Err(why)) => return skip(why),
+        Err(e) => {
+            // GitHub being unreachable, or a linked issue that doesn't exist, must not fail the pull request.
+            if as_json {
+                println!(
+                    "{}",
+                    serde_json::json!({"pr": number, "checked": false, "reason": format!("GitHub unavailable: {e}")})
+                );
+            } else {
+                scope_report(
+                    github,
+                    "Not checked",
+                    &[format!(
+                        "The check couldn't read the pull request from GitHub: {}",
+                        md_escape(&e)
+                    )],
+                    Some(("warning", e)),
+                );
+            }
+            return Ok(());
+        }
     };
     let agent_family = match flag_value(rest, "--agent-family")
         .or_else(|| std::env::var("SAIDSO_AGENT_FAMILY").ok().filter(|v| !v.is_empty()))
@@ -1144,12 +1365,28 @@ fn cmd_scope_check(rest: &[String]) -> Result<(), String> {
     }
     let view = scope::pr_view(&pr);
     if show_view {
-        // Exactly what the judge would receive; nothing is sent.
-        println!("{}", scope::pr_prompt(&view));
+        // Exactly what the judge would receive; nothing is sent. In GitHub Actions the PR's text must not run
+        // workflow commands, so the runner is told to ignore them until a token the text can't know.
+        let prompt = scope::pr_prompt(&view);
+        if github {
+            let token = scope::random_token();
+            println!("::stop-commands::{token}");
+            println!("{prompt}");
+            println!("::{token}::");
+        } else {
+            println!("{prompt}");
+        }
         eprintln!("saidso: agent family {agent_family}; --show-view sent nothing to a judge");
         return Ok(());
     }
     let judge = judge.ok_or("no judge")?;
+    // A repository may get PRs from several agents: one from the judge's own family is skipped, not failed.
+    if scope::judge_family(&judge).is_some_and(|f| f == scope::normalize_family(&agent_family)) {
+        return skip(format!(
+            "it was made by an agent from the judge's own model family ({agent_family}); a judge from another family \
+             is needed to check it"
+        ));
+    }
     let proven = scope::vet_judge(&judge, &agent_family)?;
     let verdict = match scope::judge(&judge, &scope::pr_prompt(&view), std::time::Duration::from_secs(300)) {
         Ok(v) => v,
@@ -1165,7 +1402,7 @@ fn cmd_scope_check(rest: &[String]) -> Result<(), String> {
                 scope_report(
                     github,
                     "Judge unavailable",
-                    &[format!("The check couldn't get a verdict: {e}")],
+                    &[format!("The check couldn't get a verdict: {}", md_escape(&e))],
                     Some(("warning", e)),
                 );
             }
@@ -1217,7 +1454,7 @@ fn cmd_scope_check(rest: &[String]) -> Result<(), String> {
         github,
         title,
         &[
-            format!("Judge's reason: {}", verdict.reason),
+            format!("Judge's reason: {}", md_escape(&verdict.reason)),
             String::new(),
             proof_note,
             "Report-only: this check never blocks a merge. Even judges that passed the proof set miss some cases and raise some false alarms, so read a flag as a prompt to look, not a verdict.".into(),

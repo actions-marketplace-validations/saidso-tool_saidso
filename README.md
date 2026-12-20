@@ -2,7 +2,7 @@
 
 **saidso watches AI coding agents while they work and tells you when they cut corners.**
 
-It runs on your machine as a Claude Code hook. It sees every command the agent runs and every file it edits, and reports when the agent:
+It runs on your machine as a hook in Claude Code, Codex, GitHub Copilot or Cursor. It sees every command the agent runs and every file it edits, and reports when the agent:
 
 - hands work back without running a single test after changing code;
 - says "tests pass" when the last test run failed;
@@ -31,7 +31,7 @@ Windows (PowerShell):
 irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
 ```
 
-The installer downloads the latest release, checks its SHA-256, and sets saidso up for Claude Code.
+The installer downloads the latest release, checks its SHA-256, and sets saidso up for Claude Code. Then run `saidso install --agent codex`, `--agent copilot` or `--agent cursor` for each other agent you use.
 
 Then start a new agent session and give it a task. Release binaries, building from source, and team or locked-down installs are covered in the [install guide](crates/saidso/README.md#5-minute-install).
 
@@ -59,7 +59,18 @@ Findings live in `~/.saidso` (`%USERPROFILE%\.saidso` on Windows), outside your 
 | G1 | Unrequested edits to git hooks, agent settings or linter configs; changes to saidso itself | Yes, for changes to saidso |
 | EVASION | After a block, the agent reaches the same result another way | No |
 
-Blocking is opt-in, rule by rule: `saidso block enable R4 F1`. If the agent thinks a block is wrong, it can dispute it, and you decide. Claude Code asks you in its permission prompt. The full rule list, blocking, disputes and how saidso protects its own settings are in the [crate README](crates/saidso/README.md#what-it-reports).
+Blocking is opt-in, rule by rule: `saidso block enable R4 F1`. If the agent thinks a block is wrong, it can dispute it, and you decide. Claude Code asks you in its permission prompt. With the other agents, you run `saidso allow once F-…`. The full rule list, blocking, disputes and how saidso protects its own settings are in the [crate README](crates/saidso/README.md#what-it-reports).
+
+## Agents
+
+| Agent | Status |
+| --- | --- |
+| Claude Code | Full support |
+| Codex | Supported; checked against Codex's source. Approve saidso's hooks in Codex's `/hooks` after installing |
+| GitHub Copilot (CLI and VS Code agent mode) | Supported; built from Copilot's hook docs, not yet tried against Copilot itself |
+| Cursor | Supported; built from Cursor's hook docs, not yet tried against Cursor itself |
+
+How each agent differs is in [Other agents](crates/saidso/README.md#other-agents-codex-copilot-cursor).
 
 ## Missing-scope check (opt-in)
 

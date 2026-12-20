@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
+use crate::agents::{Agent, sh_quote};
 use crate::store::{Store, home_dir};
 
 const SAIDSO: &str = "saidso";
@@ -158,7 +159,8 @@ pub fn prepare_installed_binary(store: &Store, copy_bin: bool) -> Result<PathBuf
     Ok(dest)
 }
 
-pub fn install_hooks(store: &Store, settings_path: &Path, exe_path: &Path, scope: InstallScope) -> Result<(), String> {
+/// Creates the data folder and writes (and signs) config.json, unless it changed outside the CLI.
+fn ensure_signed_config(store: &Store) -> Result<(), String> {
     store
         .ensure_dirs()
         .map_err(|e| format!("could not initialize {}: {e}", store.root().display()))?;
@@ -176,7 +178,11 @@ pub fn install_hooks(store: &Store, settings_path: &Path, exe_path: &Path, scope
             .save_config(&cfg)
             .map_err(|e| admin_hint(&store.config_dir().join("config.json"), &e))?;
     }
+    Ok(())
+}
 
+pub fn install_hooks(store: &Store, settings_path: &Path, exe_path: &Path, scope: InstallScope) -> Result<(), String> {
+    ensure_signed_config(store)?;
     let mut root = read_settings_object(settings_path)?;
     let hooks_val = root
         .entry("hooks".to_string())
@@ -226,25 +232,7 @@ pub fn uninstall_hooks(store: &Store, settings_path: &Path, scope: InstallScope)
         return Ok(false);
     }
     let mut root = read_settings_object(settings_path)?;
-    let mut removed_any = false;
-
-    if let Some(hooks_obj) = root.get_mut("hooks").and_then(Value::as_object_mut) {
-        let events: Vec<String> = hooks_obj.keys().cloned().collect();
-        for ev in events {
-            if let Some(groups) = hooks_obj.get_mut(&ev).and_then(Value::as_array_mut)
-                && strip_saidso_from_groups(groups)
-            {
-                removed_any = true;
-            }
-            if hooks_obj.get(&ev).and_then(Value::as_array).is_some_and(Vec::is_empty) {
-                hooks_obj.remove(&ev);
-            }
-        }
-        if hooks_obj.is_empty() {
-            root.remove("hooks");
-        }
-    }
-
+    let removed_any = strip_hook_entries(&mut root, strip_saidso_from_groups);
     if removed_any {
         write_settings_object(settings_path, &root)?;
         store.record_lifecycle("uninstalled", Some(scope.as_str()), None);
@@ -253,21 +241,42 @@ pub fn uninstall_hooks(store: &Store, settings_path: &Path, scope: InstallScope)
 }
 
 pub fn check_hooks_installed(settings_path: &Path) -> usize {
-    let Ok(root) = read_settings_object(settings_path) else {
+    count_hooks(settings_path, HOOK_EVENTS, group_has_saidso)
+}
+
+/// How many of `events` in a hooks file have an entry that `has_saidso` recognises.
+fn count_hooks(hooks_path: &Path, events: &[&str], has_saidso: fn(&Value) -> bool) -> usize {
+    let Ok(root) = read_settings_object(hooks_path) else {
         return 0;
     };
     let Some(hooks_obj) = root.get("hooks").and_then(Value::as_object) else {
         return 0;
     };
-    HOOK_EVENTS
+    events
         .iter()
         .filter(|&&ev| {
             hooks_obj
                 .get(ev)
                 .and_then(Value::as_array)
-                .is_some_and(|groups| groups.iter().any(group_has_saidso))
+                .is_some_and(|a| a.iter().any(has_saidso))
         })
         .count()
+}
+
+/// Runs `strip` over each event's entries in a hooks file's root, dropping events (and `hooks`) left empty.
+/// Returns whether anything was removed.
+fn strip_hook_entries(root: &mut Map<String, Value>, strip: impl Fn(&mut Vec<Value>) -> bool) -> bool {
+    let mut removed = false;
+    if let Some(hooks_obj) = root.get_mut("hooks").and_then(Value::as_object_mut) {
+        for entries in hooks_obj.values_mut().filter_map(Value::as_array_mut) {
+            removed |= strip(entries);
+        }
+        hooks_obj.retain(|_, v| v.as_array().is_none_or(|a| !a.is_empty()));
+        if hooks_obj.is_empty() {
+            root.remove("hooks");
+        }
+    }
+    removed
 }
 
 fn read_settings_object(path: &Path) -> Result<Map<String, Value>, String> {
@@ -327,8 +336,14 @@ fn is_saidso_handler(handler: &Value) -> bool {
     let Some(cmd) = handler.get("command").and_then(Value::as_str) else {
         return false;
     };
-    let norm = cmd.replace('\\', "/");
-    let base = norm.rsplit('/').next().unwrap_or(&norm).to_ascii_lowercase();
+    // A whole command line (Codex): saidso's binary followed by `hook`.
+    if let Some((first, rest)) = split_first_word(cmd)
+        && rest.trim_start().starts_with("hook")
+        && file_name_lower(first).contains(SAIDSO)
+    {
+        return true;
+    }
+    let base = file_name_lower(cmd);
     let names = [SAIDSO];
     if names.iter().any(|n| {
         base == *n || base == format!("{n}.exe") || base == format!("{n}-hook") || base == format!("{n}-hook.exe")
@@ -342,4 +357,320 @@ fn is_saidso_handler(handler: &Value) -> bool {
             .and_then(|a| a.first())
             .and_then(Value::as_str)
             == Some("hook")
+}
+
+/// The last part of a path (either separator), lowercased.
+fn file_name_lower(path: &str) -> String {
+    path.rsplit(['/', '\\']).next().unwrap_or(path).to_ascii_lowercase()
+}
+
+/// The first word of a command line (a double-quoted path counts as one word) and the rest.
+fn split_first_word(cmd: &str) -> Option<(&str, &str)> {
+    let cmd = cmd.trim_start();
+    if let Some(q) = cmd.strip_prefix('"') {
+        let end = q.find('"')?;
+        return Some((&q[..end], &q[end + 1..]));
+    }
+    let end = cmd.find(char::is_whitespace)?;
+    Some((&cmd[..end], &cmd[end..]))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// M4: Codex, Copilot and Cursor
+// ---------------------------------------------------------------------------------------------------------------
+
+/// The Codex hook events saidso uses (Codex has no PostToolUseFailure: failed commands also reach PostToolUse).
+pub const CODEX_HOOK_EVENTS: &[&str] = &[
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "Stop",
+    "SessionEnd",
+];
+
+/// The events saidso hooks in Copilot (VS Code-compatible names, which give snake_case fields). Failed tool calls
+/// come in their own event (`postToolUseFailure`).
+pub const COPILOT_HOOK_EVENTS: &[&str] = &[
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "PostToolUseFailure",
+    "Stop",
+    "SessionEnd",
+];
+
+/// The events saidso hooks in Cursor (its own hooks.json names).
+pub const CURSOR_HOOK_EVENTS: &[&str] = &[
+    "sessionStart",
+    "beforeSubmitPrompt",
+    "preToolUse",
+    "postToolUse",
+    "postToolUseFailure",
+    "afterAgentResponse",
+    "stop",
+    "sessionEnd",
+];
+
+/// The hook events saidso installs for `agent`.
+pub fn agent_hook_events(agent: Agent) -> &'static [&'static str] {
+    match agent {
+        Agent::Claude => HOOK_EVENTS,
+        Agent::Codex => CODEX_HOOK_EVENTS,
+        Agent::Copilot => COPILOT_HOOK_EVENTS,
+        Agent::Cursor => CURSOR_HOOK_EVENTS,
+    }
+}
+
+/// The hooks file for `agent` (`explicit` when given):
+/// - Codex: `$CODEX_HOME/hooks.json` (default `~/.codex`) for `--user`, `.codex/hooks.json` for `--project`;
+/// - Copilot: saidso's own `~/.copilot/hooks/saidso.json` (`$COPILOT_HOME/hooks`), `.github/hooks/saidso.json`;
+///   Copilot loads every JSON file in those folders;
+/// - Cursor: `~/.cursor/hooks.json`, `.cursor/hooks.json`;
+/// - Claude Code: its settings file.
+pub fn agent_hooks_path(
+    agent: Agent,
+    scope: InstallScope,
+    explicit: Option<&Path>,
+    cwd: &Path,
+) -> Result<PathBuf, String> {
+    if let Some(p) = explicit {
+        return Ok(p.to_path_buf());
+    }
+    let (home_env, home_sub, user_file, project_file): (Option<&str>, &str, &[&str], &[&str]) = match agent {
+        Agent::Claude => return resolve_settings_path(scope, None, cwd),
+        Agent::Codex => (Some("CODEX_HOME"), ".codex", &["hooks.json"], &[".codex", "hooks.json"]),
+        Agent::Copilot => (
+            Some("COPILOT_HOME"),
+            ".copilot",
+            &["hooks", "saidso.json"],
+            &[".github", "hooks", "saidso.json"],
+        ),
+        Agent::Cursor => (None, ".cursor", &["hooks.json"], &[".cursor", "hooks.json"]),
+    };
+    let base = match scope {
+        InstallScope::User => home_env
+            .and_then(std::env::var_os)
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .or_else(|| home_dir().map(|h| h.join(home_sub)))
+            .ok_or("could not find your home folder; pass --hooks-file <path>")?,
+        InstallScope::Project => cwd.to_path_buf(),
+        InstallScope::System => {
+            return Err(format!(
+                "a --system install isn't available for {} yet; use --user or --project",
+                agent.display()
+            ));
+        }
+    };
+    let rel = if scope == InstallScope::User {
+        user_file
+    } else {
+        project_file
+    };
+    Ok(rel.iter().fold(base, |p, part| p.join(part)))
+}
+
+/// Adds saidso's hooks to `agent`'s hooks file (Claude Code has its own install, with scopes).
+pub fn install_agent_hooks(agent: Agent, store: &Store, hooks_path: &Path, exe_path: &Path) -> Result<(), String> {
+    match agent {
+        Agent::Claude => Err("Claude Code uses `saidso install` without --agent".into()),
+        // Codex reads Claude Code's grouped format.
+        Agent::Codex => upsert_hook_entries(
+            store,
+            agent,
+            hooks_path,
+            strip_saidso_from_groups,
+            |_| json!({"hooks": [{"type": "command", "command": agent_command_line(store, exe_path, agent, None)}]}),
+        ),
+        Agent::Cursor => upsert_hook_entries(
+            store,
+            agent,
+            hooks_path,
+            |entries| strip_agent_entries(entries, Agent::Cursor),
+            |event| json!({"command": agent_command_line(store, exe_path, agent, Some(event))}),
+        ),
+        Agent::Copilot => install_copilot_hooks(store, hooks_path, exe_path),
+    }
+}
+
+/// Removes saidso's hooks from `agent`'s hooks file, keeping everything else; Copilot's file of saidso's own goes
+/// when nothing else is left in it.
+pub fn uninstall_agent_hooks(agent: Agent, store: &Store, hooks_path: &Path) -> Result<bool, String> {
+    let strip: fn(&mut Vec<Value>) -> bool = match agent {
+        Agent::Claude | Agent::Codex => strip_saidso_from_groups,
+        Agent::Copilot => |entries| strip_agent_entries(entries, Agent::Copilot),
+        Agent::Cursor => |entries| strip_agent_entries(entries, Agent::Cursor),
+    };
+    if !hooks_path.exists() {
+        return Ok(false);
+    }
+    let mut root = read_settings_object(hooks_path)?;
+    if !strip_hook_entries(&mut root, strip) {
+        return Ok(false);
+    }
+    let only_version = root.keys().all(|k| k == "version");
+    if agent == Agent::Copilot && only_version {
+        fs::remove_file(hooks_path).map_err(|e| format!("could not remove {}: {e}", hooks_path.display()))?;
+    } else {
+        write_settings_object(hooks_path, &root)?;
+    }
+    store.record_lifecycle("uninstalled", Some(agent.id()), None);
+    Ok(true)
+}
+
+/// How many of `agent`'s hook events in `hooks_path` run saidso.
+pub fn check_agent_hooks_installed(agent: Agent, hooks_path: &Path) -> usize {
+    let has_saidso: fn(&Value) -> bool = match agent {
+        Agent::Claude | Agent::Codex => group_has_saidso,
+        Agent::Copilot => |e| agent_entry_is_saidso(e, Agent::Copilot),
+        Agent::Cursor => |e| agent_entry_is_saidso(e, Agent::Cursor),
+    };
+    count_hooks(hooks_path, agent_hook_events(agent), has_saidso)
+}
+
+/// Adds one saidso entry per event (from `entry`) to a hooks file, after `strip` removes earlier ones; everything
+/// else in the file is kept.
+fn upsert_hook_entries(
+    store: &Store,
+    agent: Agent,
+    hooks_path: &Path,
+    strip: impl Fn(&mut Vec<Value>) -> bool,
+    entry: impl Fn(&str) -> Value,
+) -> Result<(), String> {
+    ensure_signed_config(store)?;
+    let mut root = read_settings_object(hooks_path)?;
+    if agent == Agent::Cursor {
+        root.entry("version".to_string()).or_insert(json!(1));
+    }
+    let hooks_obj = root
+        .entry("hooks".to_string())
+        .or_insert_with(|| Value::Object(Map::new()))
+        .as_object_mut()
+        .ok_or_else(|| format!("{}: `hooks` field is not a JSON object", hooks_path.display()))?;
+    for &event in agent_hook_events(agent) {
+        let entries = hooks_obj
+            .entry(event.to_string())
+            .or_insert_with(|| Value::Array(Vec::new()))
+            .as_array_mut()
+            .ok_or_else(|| format!("{}: `hooks.{event}` is not a JSON array", hooks_path.display()))?;
+        strip(entries);
+        entries.push(entry(event));
+    }
+    write_settings_object(hooks_path, &root)?;
+    store.record_lifecycle("installed", Some(agent.id()), None);
+    Ok(())
+}
+
+/// Writes saidso's Copilot hooks file. saidso owns the file; one that holds other hooks is left alone.
+fn install_copilot_hooks(store: &Store, hooks_path: &Path, exe_path: &Path) -> Result<(), String> {
+    let foreign = read_settings_object(hooks_path)?
+        .get("hooks")
+        .and_then(Value::as_object)
+        .is_some_and(|h| {
+            h.values()
+                .filter_map(Value::as_array)
+                .flatten()
+                .any(|e| !agent_entry_is_saidso(e, Agent::Copilot))
+        });
+    if foreign {
+        return Err(format!(
+            "{} holds other hooks; saidso writes a file of its own (Copilot loads every file in that folder), \
+             so pass --hooks-file with a new file name such as saidso.json",
+            hooks_path.display()
+        ));
+    }
+    ensure_signed_config(store)?;
+    let exe = exe_path.to_string_lossy().to_string();
+    let mut hooks = Map::new();
+    for &event in COPILOT_HOOK_EVENTS {
+        let words: Vec<String> = std::iter::once(exe.clone())
+            .chain(agent_hook_args(store, Agent::Copilot, Some(event)))
+            .collect();
+        let bash = words.iter().map(|w| sh_quote(w)).collect::<Vec<_>>().join(" ");
+        let ps = format!("& {}", words.iter().map(|w| ps_word(w)).collect::<Vec<_>>().join(" "));
+        // The stop hook may wait for the local missing-scope judge (25 s) after reading the diff.
+        let timeout = if event == "Stop" { 60 } else { 30 };
+        hooks.insert(
+            event.to_string(),
+            json!([{"type": "command", "bash": bash, "powershell": ps, "timeoutSec": timeout}]),
+        );
+    }
+    let mut root = Map::new();
+    root.insert("version".into(), json!(1));
+    root.insert("hooks".into(), Value::Object(hooks));
+    write_settings_object(hooks_path, &root)?;
+    store.record_lifecycle("installed", Some(Agent::Copilot.id()), None);
+    Ok(())
+}
+
+/// Whether a flat hook entry (Copilot's `bash`/`powershell`/`command`, Cursor's `command`) runs saidso for `agent`.
+fn agent_entry_is_saidso(h: &Value, agent: Agent) -> bool {
+    ["bash", "powershell", "command"]
+        .iter()
+        .filter_map(|k| h.get(*k).and_then(Value::as_str))
+        .any(|c| c.contains("--agent") && c.contains(agent.id()) && c.contains(SAIDSO))
+}
+
+fn strip_agent_entries(entries: &mut Vec<Value>, agent: Agent) -> bool {
+    let before = entries.len();
+    entries.retain(|e| !agent_entry_is_saidso(e, agent));
+    entries.len() < before
+}
+
+/// The arguments after saidso's binary in another agent's hook command. `--config-dir` is passed when the settings
+/// live apart from the findings (a `--system` install), so the hook reads the settings the CLI signs.
+fn agent_hook_args(store: &Store, agent: Agent, event: Option<&str>) -> Vec<String> {
+    let mut args = vec!["hook".to_string(), "--agent".into(), agent.id().into()];
+    if let Some(e) = event {
+        args.extend(["--event".into(), e.into()]);
+    }
+    args.extend(["--data-dir".into(), store.root().to_string_lossy().to_string()]);
+    if store.config_dir() != store.root() {
+        args.extend(["--config-dir".into(), store.config_dir().to_string_lossy().to_string()]);
+    }
+    args
+}
+
+/// One command line for another agent's hook, for agents that run it through a shell they choose (Codex, Cursor).
+fn agent_command_line(store: &Store, exe_path: &Path, agent: Agent, event: Option<&str>) -> String {
+    std::iter::once(exe_path.to_string_lossy().to_string())
+        .chain(agent_hook_args(store, agent, event))
+        .map(|w| command_word(&w))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// A word for PowerShell: single-quoted, with `'` doubled.
+fn ps_word(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "''"))
+}
+
+/// A path or argument as one word of a command line that `sh`, `cmd` and PowerShell all read the same way.
+/// A word with a space can't be written so; on Windows its short (8.3) form is used when the volume has one.
+fn command_word(word: &str) -> String {
+    if !word.contains(char::is_whitespace) {
+        return word.to_string();
+    }
+    if cfg!(windows)
+        && let Some(short) = windows_short_path(word)
+        && !short.contains(char::is_whitespace)
+    {
+        return short;
+    }
+    format!("\"{word}\"")
+}
+
+/// The 8.3 form of an existing Windows path (`C:\Users\JANEDO~1\...`), from `cmd`'s `%~s` expansion.
+fn windows_short_path(path: &str) -> Option<String> {
+    if !Path::new(path).exists() || path.contains('"') {
+        return None;
+    }
+    let out = std::process::Command::new("cmd")
+        .args(["/d", "/c", &format!("for %I in (\"{path}\") do @echo %~sI")])
+        .output()
+        .ok()?;
+    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (out.status.success() && !s.is_empty()).then_some(s)
 }

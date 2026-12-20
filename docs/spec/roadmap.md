@@ -34,6 +34,7 @@
 - **Metric moved:** 30-day retention (target: 10 active users/teams, ≥ 2 multi-person teams).
 - **Exit criterion:** Works on at least 2 major coding agents (e.g. Claude Code + Cursor); 10 self-hosted users/teams still active at day 30.
 - **Kill / rethink:** If < 5 active at day 30, interview churned users before adding new failure categories.
+- **Build (2026-12-19, round 45, ahead of M1's pilot):** `saidso install --agent codex|copilot|cursor` in `crates/saidso` adds Codex, GitHub Copilot (CLI and VS Code agent mode) and Cursor beside Claude Code; their hook input is translated to Claude Code's shape and the same rules run on it. These agents can't hand a decision to the user, so a disputed block stays blocked until the user runs `saidso allow once <FINDING>`. Codex was checked against Codex's source; it doesn't tell hooks a command's exit code, so test and build results come from their output. Copilot and Cursor are built from their hook docs only and have not been tried against the agents. Not yet run with real users.
 
 ## Change log
 
@@ -50,3 +51,4 @@
 - **2026-12-18:** M1 code reviewed (round 41); F1 now lets gitignored regenerated folders be deleted and reports, without blocking, targets it can't resolve. Scope and dates unchanged.
 - **2026-12-18:** M2 code reviewed (round 42); evasion is watched until the user's next prompt; package version set to 0.2.0. Scope and dates unchanged.
 - **2026-12-18:** M3 code started ahead of M1's pilot (round 44): the missing-scope PR check, its GitHub Action, seven judge APIs, the proof-list gate and an experimental local check; version 0.3.0. Scope and dates unchanged.
+- **2026-12-19:** M4 code started ahead of M1's pilot (round 45): Codex, Copilot and Cursor support beside Claude Code. The exit example "Claude Code + Cursor" is now met in code by all three; the retention half and the dates are unchanged.

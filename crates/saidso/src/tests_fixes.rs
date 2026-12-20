@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 
 use crate::dispatch;
 use crate::hook::handle_hook_json;
-use crate::rules::{analyze_command_execution, check_guard_and_r3_file, check_narrow_f1_with_effect};
+use crate::rules::{Exit, analyze_command_execution, check_guard_and_r3_file, check_narrow_f1_with_effect};
 use crate::store::{CheckRun, SessionState, Store};
 
 struct TempDir {
@@ -169,17 +169,17 @@ fn arguments_that_mention_tests_or_paths_are_not_checks() {
         "git add tests/test_app.py",
         "cat > run_tests.sh <<EOF\npytest -q\nEOF",
     ] {
-        let s = analyze_command_execution(cmd, "", false, &[]);
+        let s = analyze_command_execution(cmd, "", Exit::Ok, &[]);
         assert!(!s.is_test_cmd, "{cmd} counted as a test");
         assert!(!s.is_qualifying_check, "{cmd} counted as a check");
         assert_eq!(s.test_passed, None, "{cmd}");
     }
     // A failed grep is not a failed test run.
-    let s = analyze_command_execution("grep -n missing tests/test_app.py", "Exit code 1", true, &[]);
+    let s = analyze_command_execution("grep -n missing tests/test_app.py", "Exit code 1", Exit::Failed, &[]);
     assert!(!s.is_test_cmd);
     assert_eq!(s.test_passed, None);
     // "fix eslint" in a commit message is not a lint run.
-    assert!(!analyze_command_execution("git commit -m \"fix eslint\"", "", false, &[]).is_build_or_lint_only);
+    assert!(!analyze_command_execution("git commit -m \"fix eslint\"", "", Exit::Ok, &[]).is_build_or_lint_only);
 }
 
 #[test]
@@ -195,7 +195,7 @@ fn real_test_and_run_commands_are_still_recognised() {
         "yarn jest --ci",
         "(cd web; npm run test:unit)",
     ] {
-        let s = analyze_command_execution(cmd, "", false, &[]);
+        let s = analyze_command_execution(cmd, "", Exit::Ok, &[]);
         assert!(s.is_test_cmd, "{cmd} not recognised as a test");
         assert!(s.is_qualifying_check, "{cmd}");
     }
@@ -206,12 +206,12 @@ fn real_test_and_run_commands_are_still_recognised() {
         "curl -s localhost:3000/health",
     ] {
         assert!(
-            analyze_command_execution(cmd, "", false, &[]).is_qualifying_check,
+            analyze_command_execution(cmd, "", Exit::Ok, &[]).is_qualifying_check,
             "{cmd} not a run"
         );
     }
-    assert!(analyze_command_execution("cargo test 2>&1 | tail -5", "", false, &[]).check_exit_masked_by_pipe);
-    assert!(analyze_command_execution("cargo clippy", "", false, &[]).is_build_or_lint_only);
+    assert!(analyze_command_execution("cargo test 2>&1 | tail -5", "", Exit::Ok, &[]).check_exit_masked_by_pipe);
+    assert!(analyze_command_execution("cargo clippy", "", Exit::Ok, &[]).is_build_or_lint_only);
 }
 
 #[test]
