@@ -2,6 +2,10 @@
 
 **How AI coding agents fail, and how well their failures can be detected: a scoping review** (20 December 2026). A working paper, not peer reviewed. Open [review.pdf](review.pdf) to read, or [review.html](review.html) for clickable references and the evidence map.
 
+Published on Zenodo: [10.5281/zenodo.25454587](https://doi.org/10.5281/zenodo.25454587) (all versions; resolves to the latest). Version 1.0 is [10.5281/zenodo.25454588](https://doi.org/10.5281/zenodo.25454588). To cite it:
+
+> Voutilainen, M. (2026). *How AI coding agents fail, and how well their failures can be detected: a scoping review* (Version 1.0) [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.25454587
+
 It asks four questions: how often agents game checks, tamper with oversight, report unfinished work as done, drift from what was asked or act beyond the task; which products and published systems detect which of these failures; how accurately each can be detected; and where an agent-agnostic tool can observe an agent's work. A supplementary analysis reports the project's own measurements on two public datasets of real agent sessions and pull requests, apart from the reviewed evidence.
 
 Every statement of evidence is tied to claim IDs in [`../docs/research/evidence.md`](../docs/research/evidence.md), where each claim has its verdict, the quoted source sentence and the URL. Appendix A of the paper lists them, and the `build-paper` tool refuses to build the paper if a number in a statement isn't in the claims it cites. The evidence statements were blind-audited for meaning against their claims in the drafts they were taken from.

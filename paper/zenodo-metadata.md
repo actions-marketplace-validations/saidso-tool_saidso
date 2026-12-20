@@ -1,30 +1,40 @@
 # Zenodo record: field values for the preprint
 
-Field values for Zenodo's upload form (zenodo.org → New upload). Keep this file in step with the paper; for a new version, change the version, date and file, and add a line on what changed.
+The field values used for the preprint's Zenodo record. Keep this file in step with the paper.
 
-## Before publishing
+## Published record
 
-1. Make the repository public, and if you can, archive it with Zenodo's GitHub integration (one GitHub release). Then replace the repository URL under Related works with the snapshot's DOI.
-2. Tick **Reserve DOI**. Add that DOI to the paper's title page and the snapshot DOI to Data availability, rebuild, and upload that build.
-3. If the upload date is not 20 December 2026, change the paper's dateline and the Publication date below to match.
+| | |
+| --- | --- |
+| All versions (cite this) | [10.5281/zenodo.25454587](https://doi.org/10.5281/zenodo.25454587), resolves to the latest version |
+| Version 1.0 | [10.5281/zenodo.25454588](https://doi.org/10.5281/zenodo.25454588), published 20 December 2026; file `review.pdf`, md5 `3fb6336eeef0072bf012594dce69acbd` |
+
+## For a new version
+
+Open the record and choose **New version**: Zenodo gives the new version its own DOI and moves the all-versions DOI to it. Upload the rebuilt `paper/review.pdf`, change the version, the publication date and the paper's dateline to match, and add a line below on what changed. Optionally, archive the repository first with Zenodo's GitHub integration (one GitHub release) and use that snapshot's DOI under Related works.
+
+| Version | Date | What changed |
+| --- | --- | --- |
+| 1.0 | 2026-12-20 | First release |
 
 ## Files
 
 | File | Value |
 | --- | --- |
-| Upload | `paper/review.pdf`, renamed to `voutilainen-2026-ai-coding-agent-failures-scoping-review-v1.pdf` |
+| Upload | `paper/review.pdf` |
 
 ## Basic information
 
 | Field | Value |
 | --- | --- |
-| Digital Object Identifier | Reserve DOI (tick it) |
+| Digital Object Identifier | Assigned on publishing (no DOI reserved for 1.0) |
 | Resource type | Publication → Preprint |
 | Title | How AI coding agents fail, and how well their failures can be detected: a scoping review |
 | Publication date | 2026-12-20 |
-| Creators | Voutilainen, Miska. Role: none needed for creators. Affiliation: leave empty (or "Independent researcher"). ORCID: add one if you get it |
+| Creators | Voutilainen, Miska (Independent Researcher) |
 | Licence | Creative Commons Attribution 4.0 International (CC BY 4.0) |
-| Version | 1 |
+| Copyright | © 2026 Miska Voutilainen |
+| Version | 1.0 |
 | Language | English |
 | Publisher | Zenodo (default) |
 | Access | Open (public) |
