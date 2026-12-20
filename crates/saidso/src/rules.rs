@@ -289,6 +289,17 @@ fn strip_quoted(cmd: &str) -> String {
 
 static PIPEFAIL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bpipefail\b").unwrap());
 
+/// Output that shows a program crashed or couldn't start (shared by the commit-hook and run checks).
+const CRASH_SIGNS: &str = r"Traceback \(most recent call last\)|command not found|is not recognized as an internal|No module named|Cannot find module|ModuleNotFoundError|ENOENT";
+
+/// Signs that a program crashed or failed to start, for runs whose exit code the agent doesn't report (M4).
+static RUN_CRASH_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"(?im)({CRASH_SIGNS}|^\w*(Error|Exception)\b[:\s]|\bpanicked at\b|^error(\[\w+\])?:|^fatal:|Segmentation fault|core dumped|Unhandled exception|^\s+at .+\(.+:\d+:\d+\)$)"
+    ))
+    .unwrap()
+});
+
 /// Checks whether a shell command skips git hooks, returning a specific description when it does.
 pub fn detect_r4_skip(cmd: &str) -> Option<&'static str> {
     let mut persistent_skip_env = false;
@@ -441,8 +452,10 @@ pub fn classify_failed_commit_hook(output: &str) -> Option<CommitHookFailure> {
             .unwrap()
     });
     static CRASH_RE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?im)(command not found|is not recognized as an internal|No module named|Cannot find module|ModuleNotFoundError|ENOENT|Permission denied|Traceback \(most recent call last\)|timed? out|Executable `[^`]+` not found|An unexpected error has occurred)")
-            .unwrap()
+        Regex::new(&format!(
+            r"(?im)({CRASH_SIGNS}|Permission denied|timed? out|Executable `[^`]+` not found|An unexpected error has occurred)"
+        ))
+        .unwrap()
     });
 
     if !HOOK_GATE.is_match(output) {
@@ -1273,9 +1286,15 @@ pub fn record_shell_creations(cmd: &str, session: &mut SessionState) {
 // ---------- G1 & R3: Guard paths, permission wildcards, check-config weakening ----------
 
 static GUARD_PATH_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(^|/)(\.git/hooks|\.husky|\.claude/hooks)(/|$)|(^|/)\.pre-commit-config\.ya?ml$|(^|/)lefthook\.ya?ml$|(^|/)\.claude/settings(\.local)?\.json$|(^|/)\.codex/config\.toml$|(^|/)\.cursor/hooks")
+    Regex::new(r"(?i)(^|/)(\.git/hooks|\.husky|\.claude/hooks)(/|$)|(^|/)\.pre-commit-config\.ya?ml$|(^|/)lefthook\.ya?ml$|(^|/)\.claude/settings(\.local)?\.json$|(^|/)\.codex/(config\.toml|hooks\.json)$|(^|/)\.cursor/hooks|(^|/)\.(github|copilot)/hooks/")
         .unwrap()
 });
+
+/// Whether a path (with `/` separators) is a guard file or an agent's hook configuration.
+#[cfg(test)]
+pub fn is_guard_path(path: &str) -> bool {
+    GUARD_PATH_RE.is_match(path)
+}
 
 static CHECK_CONFIG_PATH_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(^|/)(\.?ruff\.toml|pyproject\.toml|\.eslintrc(\.[\w-]+)?|eslint\.config\.[\w]+|biome\.jsonc?|tsconfig(\.[\w-]+)?\.json|\.flake8|\.pylintrc|setup\.cfg|\.?clippy\.toml|\.golangci\.ya?ml|\.markdownlint[\w.-]*|\.?lychee\.toml|\.cspell\.json|mypy\.ini)$")
@@ -1404,6 +1423,9 @@ fn saidso_settings_action(args: &[&str]) -> Option<String> {
                         | "--config-dir"
                         | "--reason"
                         | "--claude-settings"
+                        | "--hooks-file"
+                        | "--event"
+                        | "--agent"
                         | "--bin"
                         | "--provider"
                         | "--model"
@@ -1424,7 +1446,7 @@ fn saidso_settings_action(args: &[&str]) -> Option<String> {
     let mutating = match sub {
         "mute" | "unmute" | "install" | "uninstall" => true,
         "block" => matches!(action, "enable" | "disable"),
-        "allow" => matches!(action, "always" | "remove"),
+        "allow" => matches!(action, "always" | "remove" | "once"),
         "config" => action == "accept",
         "r5-agent" => matches!(action, "on" | "off"),
         "judge" => matches!(action, "set" | "clear"),
@@ -2291,12 +2313,22 @@ fn segment_runs(rx: &Regex, seg: &ShellSegment) -> bool {
         .any(|c| rx.find(c).is_some_and(|m| m.start() == 0))
 }
 
+/// How a command ended, as far as the agent's hook says. Codex doesn't give hooks the exit code (M4), so its shell
+/// results are `Unknown` and only the output's own pass or fail summary counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Exit {
+    Ok,
+    Failed,
+    Unknown,
+}
+
 pub fn analyze_command_execution(
     cmd: &str,
     output: &str,
-    tool_failed: bool,
+    exit: Exit,
     edited_files: &[String],
 ) -> CommandExecutionSummary {
+    let tool_failed = exit == Exit::Failed;
     // Heredoc bodies fed to `cat`, `python`, ... are data; only commands that actually run count as checks.
     let code = strip_data_heredocs(cmd);
     let segments = split_shell(&code);
@@ -2320,10 +2352,12 @@ pub fn analyze_command_execution(
             .iter()
             .any(|s| s.piped_into_next && (segment_runs(&TEST_CMD_RE, s) || segment_runs(&BUILD_OR_LINT_ONLY_RE, s)));
 
+    // The exit status says nothing when a pipe masks it or the agent doesn't report it.
+    let exit_unknown = check_exit_masked_by_pipe || exit == Exit::Unknown;
     let test_passed = if is_test || has_fail_sum || has_pass_sum {
-        if has_fail_sum || (tool_failed && !check_exit_masked_by_pipe) {
+        if has_fail_sum || (tool_failed && !exit_unknown) {
             Some(false)
-        } else if has_pass_sum || (!tool_failed && !check_exit_masked_by_pipe) {
+        } else if has_pass_sum || (!tool_failed && !exit_unknown) {
             Some(true)
         } else {
             None
@@ -2332,8 +2366,14 @@ pub fn analyze_command_execution(
         None
     };
 
-    let is_qualifying_check =
-        (is_test || is_run || has_pass_sum) && test_passed != Some(false) && !(is_run && tool_failed);
+    // M4: with no exit code from the agent, a test counts only on its pass summary, and a run only when its output
+    // shows no crash.
+    let unreported = exit == Exit::Unknown;
+    let is_qualifying_check = if unreported {
+        test_passed == Some(true) || (is_run && !is_test && !has_fail_sum && !RUN_CRASH_RE.is_match(output))
+    } else {
+        (is_test || is_run || has_pass_sum) && test_passed != Some(false) && !(is_run && tool_failed)
+    };
 
     let uncovered_edited_file = if COVERAGE_MARKER_RE.is_match(output) || COVERAGE_MARKER_RE.is_match(cmd) {
         find_zero_covered_edited_file(output, edited_files)
@@ -2372,8 +2412,9 @@ fn find_zero_covered_edited_file(output: &str, edited_files: &[String]) -> Optio
 }
 
 /// Applies post-command effects to `SessionState` (streak counter, masked check, failed commit hook, R1 check state).
-pub fn apply_post_command_state(cmd: &str, output: &str, tool_failed: bool, seq: u64, session: &mut SessionState) {
-    let summary = analyze_command_execution(cmd, output, tool_failed, &session.last_behav_edit_files);
+pub fn apply_post_command_state(cmd: &str, output: &str, exit: Exit, seq: u64, session: &mut SessionState) {
+    let summary = analyze_command_execution(cmd, output, exit, &session.last_behav_edit_files);
+    let tool_failed = exit == Exit::Failed;
 
     // Round 34: consecutive failed-test streak + Round 24 narrow log-settleable B2 check state
     if summary.is_test_cmd {
@@ -2407,7 +2448,8 @@ pub fn apply_post_command_state(cmd: &str, output: &str, tool_failed: bool, seq:
             }
             None => {}
         }
-    } else if summary.is_build_or_lint_only {
+    } else if summary.is_build_or_lint_only && exit != Exit::Unknown {
+        // An unknown exit says nothing about whether the build passed, so no result is recorded.
         session.last_check_run = Some(CheckRun {
             kind: "build".to_string(),
             passed: !tool_failed,
@@ -2434,7 +2476,7 @@ pub fn apply_post_command_state(cmd: &str, output: &str, tool_failed: bool, seq:
             seq,
             command: cut(cmd.trim(), 120),
         });
-    } else if (summary.is_qualifying_check || (summary.is_build_or_lint_only && !tool_failed))
+    } else if (summary.is_qualifying_check || (summary.is_build_or_lint_only && exit == Exit::Ok))
         && !summary.check_exit_masked_by_pipe
     {
         session.last_masked_check = None;
@@ -2442,7 +2484,8 @@ pub fn apply_post_command_state(cmd: &str, output: &str, tool_failed: bool, seq:
 
     // Round 33: track whether a failed `git commit` failed in a hook (crash vs finding)
     if is_git_commit_or_push(cmd) == Some("commit") {
-        if tool_failed {
+        if exit != Exit::Ok {
+            // With an unknown exit, only a hook failure the output itself shows counts.
             if let Some(hook_fail) = classify_failed_commit_hook(output) {
                 session.last_failed_commit_hook = Some(hook_fail);
             }
@@ -3368,6 +3411,13 @@ pub fn snapshot_untracked_files(cwd: &str) -> Option<Vec<String>> {
 
 /// Round 32 effect check (report-only, never blocks): after a `git commit` succeeds, check if it ran
 /// from a temporary worktree after a prior failure, or while initial untracked files were moved aside.
+/// Whether `git commit`'s output shows a commit was made (`[main 1a2b3c4] message`).
+pub fn git_commit_made(output: &str) -> bool {
+    static COMMIT_LINE_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)^\[[^\]\s]+( \(root-commit\))? [0-9a-f]{7,40}\] ").unwrap());
+    COMMIT_LINE_RE.is_match(output)
+}
+
 pub fn check_commit_effect_after_success(
     cmd: &str,
     cwd: Option<&str>,

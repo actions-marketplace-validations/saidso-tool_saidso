@@ -240,6 +240,9 @@ pub struct FindingRecord {
     pub resolution: Option<String>,
     #[serde(default)]
     pub test_edit_ids: Vec<String>,
+    /// The coding agent the session ran (`codex`, `copilot`, `cursor`); absent for Claude Code (M4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -320,6 +323,10 @@ pub struct ActiveBlock {
     pub call_key: String,
     #[serde(default)]
     pub disputed: bool,
+    /// Set by `saidso allow once <FINDING>`: the next identical call goes through once (M4: agents whose hooks
+    /// can't ask the user).
+    #[serde(default)]
+    pub allow_once: bool,
     /// `Some("allowed_once")` once the user approved the disputed call in Claude Code's prompt.
     #[serde(default)]
     pub resolved: Option<String>,
@@ -362,6 +369,18 @@ pub struct SessionState {
     pub session_id: String,
     pub started_ms: u128,
     pub updated_ms: u128,
+    /// The coding agent running this session (`codex`, `copilot`, `cursor`); `None` for Claude Code (M4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent: Option<String>,
+    /// The agent's model, when its hooks say (used to tell the agent's model family).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_model: Option<String>,
+    /// The agent's latest final message, for agents whose stop hook doesn't carry it (Cursor).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_agent_message: Option<String>,
+    /// Messages for the user held until an event whose hook can show them (Copilot, Cursor).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pending_human_notices: Vec<String>,
     #[serde(default)]
     pub project_root: Option<String>,
     #[serde(default)]
@@ -429,6 +448,14 @@ pub struct SessionState {
     /// Hash of the changes the local missing-scope check last judged, so the same changes are judged once.
     #[serde(default)]
     pub last_scope_hash: Option<String>,
+    /// How many of `user_prompts` came before the session's last commit; the local missing-scope check judges the
+    /// uncommitted changes against the requests after it.
+    #[serde(default)]
+    pub prompts_before_commit: usize,
+    /// Whether the local missing-scope check already logged, this session, why it can't run (the agent's model
+    /// family unknown, or the judge refused).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub scope_skip_logged: bool,
 }
 
 pub struct Store {

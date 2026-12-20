@@ -459,6 +459,7 @@ pub fn build_request(cfg: &JudgeConfig, prompt: &str, now: SystemTime) -> Result
                 .as_deref()
                 .map(trim_base)
                 .unwrap_or_else(|| format!("https://{host}"));
+            let url = format!("{base}{path}");
             let mut headers = vec![json_ct];
             if let Ok(tok) = key_for(cfg) {
                 headers.push(("authorization".to_string(), format!("Bearer {tok}")));
@@ -473,13 +474,21 @@ pub fn build_request(cfg: &JudgeConfig, prompt: &str, now: SystemTime) -> Result
                     secret_key: secret,
                     session_token: env_nonempty("AWS_SESSION_TOKEN"),
                 };
-                headers.extend(sigv4_headers(&creds, &region, "bedrock", &host, &path, &body, now));
+                // Sign the host and path the request goes to (a VPC endpoint in --base-url has its own).
+                let after_scheme = url.split_once("://").map_or(url.as_str(), |(_, r)| r);
+                let (signed_host, signed_path) =
+                    after_scheme.split_at(after_scheme.find('/').unwrap_or(after_scheme.len()));
+                headers.extend(sigv4_headers(
+                    &creds,
+                    &region,
+                    "bedrock",
+                    signed_host,
+                    signed_path,
+                    &body,
+                    now,
+                ));
             }
-            Ok(HttpRequest {
-                url: format!("{base}{path}"),
-                headers,
-                body,
-            })
+            Ok(HttpRequest { url, headers, body })
         }
     }
 }
@@ -582,6 +591,17 @@ pub fn judge(cfg: &JudgeConfig, prompt: &str, budget: Duration) -> Result<Verdic
     judge_with_backoff(cfg, prompt, budget, Duration::from_secs(10))
 }
 
+/// A token nobody can guess in advance (for GitHub's `::stop-commands::`).
+pub fn random_token() -> String {
+    let seed = format!(
+        "{:?}{}{:?}",
+        SystemTime::now(),
+        std::process::id(),
+        std::thread::current().id()
+    );
+    hex(&Sha256::digest(seed.as_bytes())[..16])
+}
+
 /// `judge` with the base wait between transient retries as a parameter (tests use a short one).
 pub fn judge_with_backoff(
     cfg: &JudgeConfig,
@@ -605,38 +625,51 @@ pub fn judge_with_backoff(
         for (k, v) in &req.headers {
             call = call.header(k.as_str(), v.as_str());
         }
-        let mut resp = match call.send(req.body.as_str()) {
-            Ok(r) => r,
-            Err(e) => return Err(format!("judge call failed: {e}")),
+        // A failed attempt, if it may be retried: a dropped connection or DNS hiccup (not running out of time), or
+        // a transient HTTP status, with its Retry-After.
+        let (err, retry_after) = match call.send(req.body.as_str()) {
+            Err(e) => {
+                let err = format!("judge call failed: {e}");
+                if matches!(e, ureq::Error::Timeout(_)) {
+                    return Err(err);
+                }
+                (err, None)
+            }
+            Ok(mut resp) => {
+                let status = resp.status().as_u16();
+                let retry_after = resp
+                    .headers()
+                    .get("retry-after")
+                    .and_then(|v| v.to_str().ok())
+                    .map(str::to_string);
+                let text = resp.body_mut().read_to_string().unwrap_or_default();
+                if (200..300).contains(&status) {
+                    attempts += 1;
+                    let parsed: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+                    match response_text(cfg.provider, &parsed).as_deref().and_then(parse_verdict) {
+                        Some(v) => return Ok(v),
+                        None => last = text.chars().take(200).collect(),
+                    }
+                    continue;
+                }
+                let short: String = text.chars().take(300).collect();
+                let err = format!("judge returned HTTP {status}: {short}");
+                if !is_transient_status(status) {
+                    return Err(err);
+                }
+                (err, retry_after)
+            }
         };
-        let status = resp.status().as_u16();
-        let retry_after = resp
-            .headers()
-            .get("retry-after")
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_string);
-        let text = resp.body_mut().read_to_string().unwrap_or_default();
-        if !(200..300).contains(&status) {
-            let short: String = text.chars().take(300).collect();
-            let err = format!("judge returned HTTP {status}: {short}");
-            if !is_transient_status(status) || transient >= MAX_TRANSIENT_RETRIES {
-                return Err(err);
-            }
-            transient += 1;
-            let wait = retry_wait(transient, retry_after.as_deref(), backoff);
-            // Don't sleep through the rest of the budget only to give up.
-            if wait >= deadline.saturating_duration_since(std::time::Instant::now()) {
-                return Err(format!("{err} (no time left to retry within {} s)", budget.as_secs()));
-            }
-            std::thread::sleep(wait);
-            continue;
+        if transient >= MAX_TRANSIENT_RETRIES {
+            return Err(err);
         }
-        attempts += 1;
-        let parsed: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
-        match response_text(cfg.provider, &parsed).as_deref().and_then(parse_verdict) {
-            Some(v) => return Ok(v),
-            None => last = text.chars().take(200).collect(),
+        transient += 1;
+        let wait = retry_wait(transient, retry_after.as_deref(), backoff);
+        // Don't sleep through the rest of the budget only to give up.
+        if wait >= deadline.saturating_duration_since(std::time::Instant::now()) {
+            return Err(format!("{err} (no time left to retry within {} s)", budget.as_secs()));
         }
+        std::thread::sleep(wait);
     }
     Err(format!(
         "the judge gave no valid verdict in 3 attempts (last answer: {last})"
@@ -1032,11 +1065,16 @@ impl GitHub {
             ));
         }
         static MERGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^merge\b").unwrap());
+        // A merge commit has two or more parents; its message is only a fallback when GitHub doesn't list them.
+        let is_merge = |c: &Value, msg: &str| match c.get("parents").and_then(Value::as_array) {
+            Some(parents) => parents.len() > 1,
+            None => MERGE.is_match(msg),
+        };
         let (mut messages, mut texts, mut files) = (Vec::new(), Vec::new(), Vec::new());
         for c in &commits {
             let msg = s(c, "/commit/message");
             texts.push(msg.clone());
-            if MERGE.is_match(&msg) {
+            if is_merge(c, &msg) {
                 continue;
             }
             messages.push(msg.lines().next().unwrap_or("").to_string());
@@ -1115,6 +1153,9 @@ pub fn local_view(requests: &[String], final_message: &str, changes: &str) -> St
     )
 }
 
+/// The proof set's limit on the changes shown to the judge, in characters.
+const LOCAL_CHANGES_LIMIT: usize = 100_000;
+
 /// `git diff HEAD` plus untracked files as new-file diffs, run in `cwd`. `None` if not a git repository, nothing
 /// changed, or the changes are larger than the proof set's 100,000 characters.
 pub fn uncommitted_changes(cwd: &std::path::Path) -> Option<String> {
@@ -1128,10 +1169,20 @@ pub fn uncommitted_changes(cwd: &std::path::Path) -> Option<String> {
             .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
     };
     let mut out = git(&["diff", "HEAD", "--no-color", "--no-ext-diff"])?;
-    for path in git(&["ls-files", "--others", "--exclude-standard"])?.lines() {
+    let mut chars = out.chars().count();
+    // NUL-separated, so names with spaces or non-ASCII letters come back unquoted.
+    let untracked = git(&["ls-files", "-z", "--others", "--exclude-standard"])?;
+    for path in untracked.split('\0').filter(|p| !p.is_empty()) {
+        // A UTF-8 character is at most 4 bytes: a file that alone must pass the limit isn't read at all.
+        if chars > LOCAL_CHANGES_LIMIT
+            || std::fs::metadata(cwd.join(path)).is_ok_and(|m| m.len() as usize > 4 * LOCAL_CHANGES_LIMIT)
+        {
+            return None;
+        }
         let Ok(text) = std::fs::read_to_string(cwd.join(path)) else {
             continue;
         };
+        let start = out.len();
         out.push_str(&format!(
             "diff --git a/{path} b/{path}\nnew file\n--- /dev/null\n+++ b/{path}\n"
         ));
@@ -1140,11 +1191,9 @@ pub fn uncommitted_changes(cwd: &std::path::Path) -> Option<String> {
             out.push_str(l);
             out.push('\n');
         }
-        if out.chars().count() > 100_000 {
-            return None;
-        }
+        chars += out[start..].chars().count();
     }
-    (!out.trim().is_empty() && out.chars().count() <= 100_000).then_some(out)
+    (!out.trim().is_empty() && chars <= LOCAL_CHANGES_LIMIT).then_some(out)
 }
 
 /// A short stable hash of a text, to judge the same changes only once.

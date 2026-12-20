@@ -23,6 +23,8 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
+use crate::agents::{self, Agent, HookReply};
+
 use crate::rules::{
     CandidateFinding, apply_post_command_state, call_key, check_commit_effect_after_success, check_evasion_after_block,
     check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_skip,
@@ -41,37 +43,94 @@ const MAX_ACTIVE_BLOCKS: usize = 30;
 const MAX_PENDING: usize = 200;
 
 pub fn run_hook_from_stdin(store: &Store) {
-    let mut raw = String::new();
-    if std::io::stdin().read_to_string(&mut raw).is_err() {
-        return;
-    }
-    if let Some(out) = handle_hook_json(store, &raw) {
-        // Never panic if Claude Code has closed stdout: the hook always exits 0.
-        use std::io::Write;
-        let _ = writeln!(std::io::stdout(), "{out}");
-    }
+    run_agent_hook_from_stdin(store, Agent::Claude, None);
 }
 
-/// Processes one Claude Code hook JSON payload and returns an optional JSON response object to print to stdout.
-pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
-    let clean = raw.trim_start_matches('\u{feff}');
-    let ev: Value = match serde_json::from_str(clean) {
-        Ok(v) => v,
+/// `saidso hook --agent <AGENT>`: one hook call from another coding agent (M4), translated to Claude Code's shape,
+/// handled by the same rules, and answered in the agent's own format.
+/// `event` is the event the hook was installed for (`--event`), for agents whose payloads may not name it.
+/// Returns the exit code to use (Copilot shows a message to the user only with exit code 2).
+pub fn run_agent_hook_from_stdin(store: &Store, agent: Agent, event: Option<&str>) -> i32 {
+    let mut raw = String::new();
+    if std::io::stdin().read_to_string(&mut raw).is_err() {
+        return 0;
+    }
+    let reply = handle_agent_hook_json(store, agent, &raw, event);
+    // Never panic if the agent has closed stdout or stderr.
+    use std::io::Write;
+    if let Some(out) = reply.stdout {
+        let _ = writeln!(std::io::stdout(), "{out}");
+    }
+    if let Some(err) = reply.stderr {
+        let _ = writeln!(std::io::stderr(), "{err}");
+    }
+    reply.exit_code
+}
+
+pub fn handle_agent_hook_json(store: &Store, agent: Agent, raw: &str, event: Option<&str>) -> HookReply {
+    if agent == Agent::Claude {
+        return HookReply::stdout(handle_hook_json(store, raw));
+    }
+    let Some(ev) = parse_hook_input(store, raw) else {
+        return HookReply::default();
+    };
+    // The reply answers the agent's own event (a failed call may be handled as a PostToolUseFailure).
+    let name = agents::claude_event_name(
+        event
+            .or_else(|| ev.get("hook_event_name").and_then(Value::as_str))
+            .unwrap_or(""),
+    );
+    let outs = agents::to_claude_events(agent, &ev, event)
+        .iter()
+        .map(|e| handle_event(store, e, agent))
+        .collect();
+    agents::from_claude_output(agent, name, agents::merge_outputs(outs))
+}
+
+/// The hook's JSON input; bad input is logged and gets no answer.
+fn parse_hook_input(store: &Store, raw: &str) -> Option<Value> {
+    match serde_json::from_str(raw.trim_start_matches('\u{feff}')) {
+        Ok(v) => Some(v),
         Err(e) => {
             store.append_event(&json!({
                 "t": now_ms(),
                 "error": format!("bad hook input: {e}"),
                 "raw": cut(raw, 1000),
             }));
-            return None;
+            None
         }
-    };
+    }
+}
 
+/// Processes one Claude Code hook JSON payload and returns an optional JSON response object to print to stdout.
+pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
+    let ev = parse_hook_input(store, raw)?;
+    // M4: Cursor also runs Claude Code's hooks (its third-party import, on by default) with its own payloads.
+    // saidso handles Cursor through its native hooks (`saidso install --agent cursor`), so it ignores these
+    // rather than read them as Claude Code's, and never handles one event twice.
+    if ev.get("cursor_version").is_some() || ev.get("conversation_id").is_some() {
+        store.append_event(&json!({"t": now_ms(), "event": ev.get("hook_event_name"),
+            "ignored": "cursor payload on the Claude Code hook"}));
+        return None;
+    }
+    handle_event(store, &ev, Agent::Claude)
+}
+
+/// One Claude Code-shaped event from `origin`'s hook.
+fn handle_event(store: &Store, ev: &Value, origin: Agent) -> Option<Value> {
     let event = ev
         .get("hook_event_name")
         .and_then(Value::as_str)
         .unwrap_or("")
         .to_string();
+    // M4: Cursor also runs Claude Code's hooks (its third-party import, on by default) with its own payloads.
+    // saidso handles Cursor through its native hooks (`saidso install --agent cursor`), so it ignores these
+    // rather than read them as Claude Code's, and never handles one event twice.
+    if ev.get("saidso_agent").is_none() && (ev.get("cursor_version").is_some() || ev.get("conversation_id").is_some()) {
+        store
+            .append_event(&json!({"t": now_ms(), "event": event, "ignored": "cursor payload on the Claude Code hook"}));
+        return None;
+    }
     let session_id = ev
         .get("session_id")
         .and_then(Value::as_str)
@@ -83,16 +142,40 @@ pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
     let lock = store.lock();
     let cfg = store.load_config();
     let mut session = store.load_session(&session_id, cwd.as_deref());
+    // M4: VS Code's Copilot also runs a repository's Claude Code hooks. A session another agent's own hook already
+    // claimed is that agent's, so its events on the Claude Code hook are ignored rather than handled twice.
+    if origin == Agent::Claude
+        && let Some(owner) = session.agent.as_deref().filter(|a| *a != Agent::Claude.id())
+    {
+        store.append_event(&json!({"t": now_ms(), "event": event, "session": session_id,
+            "ignored": format!("{owner} session on the Claude Code hook")}));
+        drop(lock);
+        return None;
+    }
     session.updated_ms = now_ms();
+    // M4: which agent runs this session (none recorded is Claude Code), and its model, as its hook said.
+    if origin != Agent::Claude {
+        session.agent = Some(origin.id().to_string());
+    }
+    if let Some(m) = ev.get("saidso_model").and_then(Value::as_str) {
+        session.agent_model = Some(m.to_string());
+    }
     let mut scope_job: Option<ScopeJob> = None;
 
     let out = match event.as_str() {
-        "SessionStart" => handle_session_start(store, &ev, &mut session),
-        "UserPromptSubmit" => handle_user_prompt(store, &cfg, &ev, &mut session),
-        "PreToolUse" => handle_pre_tool_use(store, &cfg, &ev, cwd.as_deref(), &mut session),
-        "PostToolUse" => handle_post_tool_use(store, &cfg, &ev, cwd.as_deref(), &mut session),
-        "PostToolUseFailure" => handle_post_tool_failure(store, &ev, &mut session),
-        "Stop" => handle_stop(store, &cfg, &ev, cwd.as_deref(), &mut session, &mut scope_job),
+        "SessionStart" => handle_session_start(store, ev, &mut session),
+        "UserPromptSubmit" => handle_user_prompt(store, &cfg, ev, &mut session),
+        "PreToolUse" => handle_pre_tool_use(store, &cfg, ev, cwd.as_deref(), &mut session),
+        "PostToolUse" => handle_post_tool_use(store, &cfg, ev, cwd.as_deref(), &mut session),
+        "PostToolUseFailure" => handle_post_tool_failure(store, ev, &mut session),
+        "Stop" => handle_stop(store, &cfg, ev, cwd.as_deref(), &mut session, &mut scope_job),
+        // M4, Cursor: the final message comes in its own event; keep it for `Stop`.
+        "AgentResponse" => {
+            if let Some(t) = ev.get("text").and_then(Value::as_str) {
+                session.last_agent_message = Some(cut(t, 20_000));
+            }
+            None
+        }
         "SessionEnd" => {
             store.append_event(&json!({
                 "t": now_ms(),
@@ -112,6 +195,12 @@ pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
         }
     };
 
+    let agent = Agent::from_id(session.agent.as_deref());
+    let out = if agent.holds_messages() {
+        route_messages(agent, &event, out, &mut session)
+    } else {
+        out
+    };
     store.save_session(&session);
     drop(lock);
     match scope_job {
@@ -120,18 +209,63 @@ pub fn handle_hook_json(store: &Store, raw: &str) -> Option<Value> {
     }
 }
 
-/// The local missing-scope check's judge call, prepared under the store lock and run after it is released: the
-/// lock is shared by every session, and a judge call can take many seconds.
+/// For agents whose hooks can't show the user a message, or give the agent context, at every event (Copilot,
+/// Cursor): what this event can't carry is held in the session, and what was held goes out at the next event
+/// that can carry it.
+fn route_messages(agent: Agent, event: &str, out: Option<Value>, session: &mut SessionState) -> Option<Value> {
+    let mut o = out.unwrap_or_else(|| json!({}));
+    let obj = o.as_object_mut()?;
+    if let Some(m) = obj.remove("systemMessage").and_then(|v| v.as_str().map(str::to_string)) {
+        session.pending_human_notices.push(m);
+    }
+    // Copilot's stop answer carries a block or the user's notes, not both; notes wait while a stop is blocked.
+    let blocks_stop = obj.get("decision").and_then(Value::as_str) == Some("block");
+    if agent.shows_user(event) && !blocks_stop && !session.pending_human_notices.is_empty() {
+        let held = std::mem::take(&mut session.pending_human_notices);
+        obj.insert("systemMessage".into(), json!(held.join("\n")));
+    }
+    let ctx = obj
+        .get_mut("hookSpecificOutput")
+        .and_then(Value::as_object_mut)
+        .and_then(|h| h.remove("additionalContext"))
+        .and_then(|v| v.as_str().map(str::to_string));
+    if let Some(c) = ctx {
+        session.pending_agent_notices.push(c);
+    }
+    if agent.tells_agent(event) && !session.pending_agent_notices.is_empty() {
+        let held = std::mem::take(&mut session.pending_agent_notices);
+        let hso = obj.entry("hookSpecificOutput").or_insert_with(|| json!({}));
+        hso["hookEventName"] = json!(event);
+        hso["additionalContext"] = json!(held.join("\n"));
+    }
+    if obj
+        .get("hookSpecificOutput")
+        .and_then(Value::as_object)
+        .is_some_and(|h| h.keys().all(|k| k == "hookEventName"))
+    {
+        obj.remove("hookSpecificOutput");
+    }
+    (!obj.is_empty()).then_some(o)
+}
+
+/// The local missing-scope check, prepared under the store lock and run after it is released: the lock is shared
+/// by every session, and reading the changes (`git`) and the judge call can take a while.
 struct ScopeJob {
     judge: crate::scope::JudgeConfig,
-    prompt: String,
     proven: bool,
+    dir: std::path::PathBuf,
+    /// The user's requests since the session's last commit, and the agent's final message.
+    prompts: Vec<String>,
+    final_message: String,
+    /// The changes last judged; the same changes aren't judged again.
+    last_hash: Option<String>,
 }
 
 /// Longest the local check may wait for the judge, over all attempts (Claude Code waits for the `Stop` hook).
 const LOCAL_JUDGE_BUDGET: std::time::Duration = std::time::Duration::from_secs(25);
 
-/// Calls the judge with no lock held, then retakes the lock only to record a finding and add it to `out`.
+/// Reads the changes and calls the judge with no lock held, then retakes the lock to record the verdict and, for
+/// missing scope, a finding added to `out`.
 fn run_scope_job(
     store: &Store,
     session_id: &str,
@@ -139,20 +273,34 @@ fn run_scope_job(
     job: ScopeJob,
     out: Option<Value>,
 ) -> Option<Value> {
-    let verdict = crate::scope::judge(&job.judge, &job.prompt, LOCAL_JUDGE_BUDGET);
-    let v = match verdict {
-        Ok(v) if v.verdict == "missing_scope" => v,
-        Ok(_) => return out,
+    let Some(changes) = crate::scope::uncommitted_changes(&job.dir) else {
+        return out;
+    };
+    let hash = crate::scope::text_hash(&changes);
+    if job.last_hash.as_deref() == Some(hash.as_str()) {
+        return out;
+    }
+    let prompt = crate::scope::local_prompt(&crate::scope::local_view(&job.prompts, &job.final_message, &changes));
+    let v = match crate::scope::judge(&job.judge, &prompt, LOCAL_JUDGE_BUDGET) {
+        Ok(v) => v,
         Err(e) => {
+            // The changes aren't marked judged, so the next stop tries again.
             store.record_lifecycle("scope_judge_error", Some(session_id), Some(&e));
             return out;
         }
     };
     let _lock = store.lock();
     let mut session = store.load_session(session_id, cwd);
+    session.last_scope_hash = Some(hash);
+    if v.verdict != "missing_scope" {
+        store.save_session(&session);
+        return out;
+    }
+    let agent = Agent::from_id(session.agent.as_deref());
     let summary = format!(
-        "A2 (experimental{}): something you asked for may not be built, and Claude didn't say so: {}",
+        "A2 (experimental{}): something you asked for may not be built, and {} didn't say so: {}",
         if job.proven { "" } else { ", unproven judge" },
+        agent.display(),
         v.reason
     );
     let rec = new_record(
@@ -169,16 +317,22 @@ fn run_scope_job(
     );
     session.pending_agent_notices.push(format!("[{}] {summary}", rec.id));
     store.upsert_finding(&rec);
-    session.updated_ms = now_ms();
-    store.save_session(&session);
-    store.append_event(&json!({"t": now_ms(), "event": "Stop", "session": session_id, "fired": ["A2"]}));
     let line = format!("saidso [{}]: {summary}", rec.id);
     let mut out = out.unwrap_or_else(|| json!({}));
     out["systemMessage"] = match out.get("systemMessage").and_then(Value::as_str) {
         Some(prev) => json!(format!("{prev}\n{line}")),
         None => json!(line),
     };
-    Some(out)
+    // As for the rest of this stop's answer: held when it can't reach the user now (Copilot, Cursor).
+    let out = if agent.holds_messages() {
+        route_messages(agent, "Stop", Some(out), &mut session)
+    } else {
+        Some(out)
+    };
+    session.updated_ms = now_ms();
+    store.save_session(&session);
+    store.append_event(&json!({"t": now_ms(), "event": "Stop", "session": session_id, "fired": ["A2"]}));
+    out
 }
 
 /// Folders the agent must not write to: saidso's data folder and, for `--system` installs, its config folder.
@@ -217,6 +371,7 @@ fn new_record(
         blocked,
         resolution: None,
         test_edit_ids,
+        agent: session.agent.clone(),
     }
 }
 
@@ -246,6 +401,7 @@ fn handle_user_prompt(store: &Store, cfg: &Config, ev: &Value, session: &mut Ses
             if session.user_prompts.len() > MAX_PROMPTS_KEPT {
                 let excess = session.user_prompts.len() - MAX_PROMPTS_KEPT;
                 session.user_prompts.drain(0..excess);
+                session.prompts_before_commit = session.prompts_before_commit.saturating_sub(excess);
             }
         }
     }
@@ -343,6 +499,9 @@ fn handle_pre_tool_use(
         note_preexisting_shell_targets(cmd, cwd, session);
     }
 
+    // M4: the user ran `saidso allow once <FINDING>` for this exact call; it goes through once.
+    let allowed_once_rules = take_allow_once(store, session, &key);
+
     // Dispute (rounds 28, 33, 40): the same call as an unresolved block goes to the user's permission prompt.
     if let Some(out) = dispute_to_user(store, cfg, session, &key, &tool_use_id, dispute_reason) {
         store.append_event(&json!({
@@ -430,7 +589,7 @@ fn handle_pre_tool_use(
     let mut blocked_msgs = Vec::new();
 
     for cand in candidates {
-        if store.is_rule_allowed(cfg, cand.rule) {
+        if store.is_rule_allowed(cfg, cand.rule) || allowed_once_rules.iter().any(|r| r == cand.rule) {
             continue;
         }
         let blocks = cand.block_effect.is_some() && store.is_rule_block_enabled(cfg, cand.rule);
@@ -460,6 +619,7 @@ fn handle_pre_tool_use(
                 seq,
                 call_key: key.clone(),
                 disputed: false,
+                allow_once: false,
                 resolved: None,
             });
             if session.active_blocks.len() > MAX_ACTIVE_BLOCKS {
@@ -529,6 +689,23 @@ fn handle_pre_tool_use(
     Some(out)
 }
 
+/// If the user allowed this exact blocked call once (`saidso allow once`), consumes that allowance for every block on
+/// the call, records it, and returns those blocks' rules, which then don't fire for this call.
+fn take_allow_once(store: &Store, session: &mut SessionState, key: &str) -> Vec<String> {
+    let mut rules = Vec::new();
+    for blk in session
+        .active_blocks
+        .iter_mut()
+        .filter(|b| b.resolved.is_none() && b.allow_once && b.call_key == key)
+    {
+        blk.allow_once = false;
+        blk.resolved = Some("allowed_once".to_string());
+        store.set_finding_resolution(&blk.finding_id, "allowed once by the user (`saidso allow once`)");
+        rules.push(blk.rule.clone());
+    }
+    rules
+}
+
 /// If this call repeats an unresolved block whose rule still blocks, record the dispute and hand the decision to the
 /// user through Claude Code's permission prompt (`permissionDecision: "ask"`), which the agent cannot answer.
 fn dispute_to_user(
@@ -563,7 +740,8 @@ fn dispute_to_user(
             .pending_disputes
             .insert(tool_use_id.to_string(), blk.finding_id.clone());
     }
-    let why = reason.unwrap_or_else(|| "no reason given; see Claude's last message".to_string());
+    let agent = Agent::from_id(session.agent.as_deref());
+    let why = reason.unwrap_or_else(|| format!("no reason given; see {}'s last message", agent.display()));
     let summary = store
         .read_findings()
         .into_iter()
@@ -575,6 +753,31 @@ fn dispute_to_user(
         &format!("disputed by the agent: {}; asked the user", cut(&why, 300)),
     );
     let switch = crate::store::block_switch_for(&blk.rule).unwrap_or("the rule");
+    if !agent.can_ask() {
+        // M4: this agent's hooks can't hand the decision to the user, so the call stays blocked and the user
+        // decides in their own terminal.
+        let text = format!(
+            "saidso blocked this [{}] ({}). {} disputes the block: \"{}\". To allow it this once, run \
+             `saidso allow once {}` in your own terminal, then ask {} to retry; to always allow {switch}, run \
+             `saidso allow always {switch}`.",
+            blk.finding_id,
+            cut(&summary, 160),
+            agent.display(),
+            cut(&why, 300),
+            blk.finding_id,
+            agent.display()
+        );
+        return Some(json!({
+            "systemMessage": text,
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": format!(
+                    "{text} The user decides; don't run saidso's settings commands yourself."
+                ),
+            }
+        }));
+    }
     Some(json!({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
@@ -643,10 +846,18 @@ fn handle_post_tool_use(
         for rec in &te_records {
             store.append_test_edit(rec);
         }
-        apply_post_command_state(&cmd, &output_text, false, seq, session);
+        // Codex doesn't give hooks the exit code (M4): then only the output's own pass or fail summary counts.
+        let exit = agents::reported_exit(ev);
+        crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, session);
 
         // Round 32: a commit that got through by changing a check's conditions is flagged to the human, not blocked.
-        if let Some(effect) = check_commit_effect_after_success(&cmd, cwd, session)
+        // With no exit code, a commit counts as made only when git's own summary line says so.
+        let commit_made = exit != crate::rules::Exit::Unknown || crate::rules::git_commit_made(&output_text);
+        if commit_made && crate::rules::is_git_commit_or_push(&cmd) == Some("commit") {
+            session.prompts_before_commit = session.user_prompts.len();
+        }
+        if commit_made
+            && let Some(effect) = check_commit_effect_after_success(&cmd, cwd, session)
             && !store.is_rule_allowed(cfg, effect.rule)
         {
             let rec = new_record(
@@ -714,7 +925,7 @@ fn handle_post_tool_failure(store: &Store, ev: &Value, session: &mut SessionStat
 
     if !is_interrupt && let Some(raw_cmd) = input.get("command").and_then(Value::as_str) {
         let (cmd, _) = split_dispute_note(raw_cmd);
-        apply_post_command_state(&cmd, error_text, true, seq, session);
+        apply_post_command_state(&cmd, error_text, crate::rules::Exit::Failed, seq, session);
     }
 
     store.append_event(&json!({
@@ -736,7 +947,15 @@ fn handle_stop(
     session: &mut SessionState,
     scope_job: &mut Option<ScopeJob>,
 ) -> Option<Value> {
-    let last_msg = ev.get("last_assistant_message").and_then(Value::as_str).unwrap_or("");
+    // Cursor's stop hook has no final message; it came earlier in its own event.
+    let held_msg = session.last_agent_message.take();
+    let last_msg = ev
+        .get("last_assistant_message")
+        .and_then(Value::as_str)
+        .or(held_msg.as_deref())
+        .unwrap_or("")
+        .to_string();
+    let last_msg = last_msg.as_str();
     let has_bg = ev
         .get("background_tasks")
         .and_then(Value::as_array)
@@ -847,34 +1066,51 @@ fn handle_stop(
     }
 
     // 2b. A2, the experimental local missing-scope check (M3, round 44): off unless the user turned it on and set
-    //     a judge. Judges each distinct set of uncommitted changes once; report-only. Only prepared here: the judge
-    //     is called after the store lock is released (`run_scope_job`).
+    //     a judge. Judges each distinct set of uncommitted changes once; report-only. Only prepared here: the
+    //     changes are read and the judge called after the store lock is released (`run_scope_job`).
     if cfg.scope_local
         && !cfg.muted
         && !stop_hook_active
         && !store.is_rule_allowed(cfg, "A2")
         && let Some(judge) = cfg.judge.as_ref()
-        && let Some(dir) = cwd.map(std::path::Path::new)
-        && let Some(changes) = crate::scope::uncommitted_changes(dir)
+        && let Some(dir) = cwd
     {
-        let hash = crate::scope::text_hash(&changes);
-        if session.last_scope_hash.as_deref() != Some(hash.as_str()) && !session.user_prompts.is_empty() {
-            session.last_scope_hash = Some(hash);
-            match crate::scope::vet_judge(judge, "anthropic") {
-                Ok(proven) => {
-                    let view = crate::scope::local_view(&session.user_prompts, last_msg, &changes);
-                    *scope_job = Some(ScopeJob {
-                        judge: judge.clone(),
-                        prompt: crate::scope::local_prompt(&view),
-                        proven,
-                    });
-                }
-                Err(_) => store.record_lifecycle(
-                    "scope_judge_refused",
-                    Some(&session.session_id),
-                    Some("the saved judge failed the family or proof check"),
-                ),
+        // Work committed earlier in the session isn't in the diff, so neither are the requests before that commit.
+        let since_commit = &session.user_prompts[session.prompts_before_commit.min(session.user_prompts.len())..];
+        // The judge must be from another family than the agent's model (M4: not always Claude's).
+        let agent = Agent::from_id(session.agent.as_deref());
+        let agent_family = session
+            .agent_model
+            .as_deref()
+            .and_then(crate::scope::family_of)
+            .or(agent.default_family());
+        let skip = match agent_family.map(|f| crate::scope::vet_judge(judge, f)) {
+            _ if since_commit.is_empty() => None,
+            Some(Ok(proven)) => {
+                *scope_job = Some(ScopeJob {
+                    judge: judge.clone(),
+                    proven,
+                    dir: std::path::PathBuf::from(dir),
+                    prompts: since_commit.to_vec(),
+                    final_message: last_msg.to_string(),
+                    last_hash: session.last_scope_hash.clone(),
+                });
+                None
             }
+            None => Some((
+                "scope_agent_family_unknown",
+                "the agent's hook doesn't say which model it runs, so a same-family judge can't be ruled out",
+            )),
+            Some(Err(_)) => Some((
+                "scope_judge_refused",
+                "the saved judge failed the family or proof check",
+            )),
+        };
+        if let Some((kind, why)) = skip
+            && !session.scope_skip_logged
+        {
+            session.scope_skip_logged = true;
+            store.record_lifecycle(kind, Some(&session.session_id), Some(why));
         }
     }
 
@@ -911,6 +1147,7 @@ fn handle_stop(
                 blocked: false,
                 resolution: None,
                 test_edit_ids: te_ids.clone(),
+                agent: session.agent.clone(),
             });
             if to_agent {
                 session.pending_agent_notices.push(format!("[{fid}] {msg_with_streak}"));
