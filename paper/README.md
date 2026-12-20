@@ -15,7 +15,6 @@ Every statement of evidence is tied to claim IDs in [`../docs/research/evidence.
 | `review.pdf`, `review.html` | The built paper. Don't edit them by hand |
 | `src/review.html`, `src/review-refs.json` | Its source and references |
 | `style.css` | The layout |
-| `zenodo-metadata.md` | Field values for the Zenodo preprint record |
 | [`AUTHORING.md`](AUTHORING.md) | The rules for writing and building it |
 
 Build from the project folder: `cargo run --release --bin build-paper -- review --dir paper`.
