@@ -1,6 +1,6 @@
 name: CI
 
-# Formatting, clippy and tests on every pull request and on main.
+# Formatting, clippy and tests on every pull request and on main. Releases are built separately by release.yml on v* tags.
 on:
   pull_request:
   push:
@@ -59,16 +59,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The whole workspace on Linux; the shared test-file library on the other platforms.
+          # The whole workspace on Linux; saidso and its shared test-file library on the other release platforms,
+          # since saidso has platform-specific code (Windows paths, installers).
           - name: linux
             os: ubuntu-latest
             packages: --workspace
           - name: macos
             os: macos-latest
-            packages: -p testfiles
+            packages: -p saidso -p testfiles
           - name: windows
             os: windows-latest
-            packages: -p testfiles
+            packages: -p saidso -p testfiles
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 

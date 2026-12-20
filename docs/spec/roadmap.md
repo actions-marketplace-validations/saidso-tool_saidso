@@ -17,7 +17,7 @@
 
 ### M2 `[guess]` — Public release (first tag v0.2.0): deterministic process rules + distribution (by 2027-03-31)
 - **Metric moved:** Total installs (target: 50).
-- **Blocking (round 38):** the narrow rule-based blocks the owner decided (rounds 6 and 25: git hook skips, a "done" claim the log contradicts, risky actions on things the agent didn't create) are switched on here, each only once its live precision from M1 is known. M1 itself is report-only.
+- **Blocking (round 38):** the narrow rule-based blocks the owner decided (rounds 6 and 25: git hook skips, a "done" claim the log contradicts, risky actions on things the agent didn't create) are switched on here, each only once its live precision from M1 is known. M1 itself is report-only. *2026-12-18 (round 40):* built in `crates/saidso` behind a per-rule opt-in (`saidso block enable`), off by default until M1's numbers; disputes go to the user through Claude Code's permission prompt; settings are signed and only the CLI writes them, with an optional admin-only `--system` install; installer scripts check the release checksum.
 - **Exit criterion:** Public Rust binary + installer published with tamper-protected config outside agent write scope; 50 installs reached via developer communities and direct outreach.
 - **Kill / rethink:** If < 20 installs by 2027-03-31, pause feature work and rethink positioning/distribution.
 
@@ -44,4 +44,7 @@
 - **2026-12-18:** Owner's decisions (round 38): R5 shows one summary line per session in M1; the 60% exit is read overall and per rule.
 - **2026-12-18:** Owner's decisions (round 38): R5's summary line is for the human only in M1; M3's judge is any separate-family model that passes the 120-PR proof set.
 - **2026-12-18:** M1 step 1 notes the owner's confident-only labelling and the cross-family model labels; scope and dates unchanged.
-- **2026-12-18:** M1 step 1 updated with the owner's human-label result (C-6471).
+- **2026-12-18:** M1 step 1 updated with the owner's human-label result (C-6471); M1 build started in `crates/saidso` (round 39).
+- **2026-12-18:** M2 code started ahead of M1's pilot (round 40): opt-in blocks, disputes, settings protection and installers; scope and dates unchanged.
+- **2026-12-18:** M1 code reviewed (round 41); F1 now lets gitignored regenerated folders be deleted and reports, without blocking, targets it can't resolve. Scope and dates unchanged.
+- **2026-12-18:** M2 code reviewed (round 42); evasion is watched until the user's next prompt; package version set to 0.2.0. Scope and dates unchanged.

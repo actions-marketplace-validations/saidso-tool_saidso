@@ -1,6 +1,6 @@
 # saidso docs
 
-The research and design behind saidso.
+The research and design behind saidso. For installing and using the tool, start with the [README](../README.md) and the [crate README](../crates/saidso/README.md).
 
 | | |
 | --- | --- |

@@ -1,0 +1,17 @@
+[package]
+name = "saidso"
+version = "0.2.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Self-hosted supervisor for AI coding agents (Claude Code hook: report-only by default, opt-in narrow blocks)"
+
+[[bin]]
+name = "saidso"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1.13.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+testfiles = { path = "../../tools/testfiles" }

@@ -1,6 +1,6 @@
 # saidso: research and design
 
-The research phase behind saidso: the checked evidence its design rests on, the design decisions, and the tools used to produce and verify them. For the tool itself, see [README.md](../../README.md).
+The research phase behind saidso: the checked evidence its design rests on, the design decisions, and the tools used to produce and verify them. For the tool itself, see [README.md](../../README.md) and [crates/saidso/](../../crates/saidso/README.md).
 
 Terms and IDs are explained in the [glossary](../glossary.md).
 
@@ -11,9 +11,11 @@ Terms and IDs are explained in the [glossary](../glossary.md).
 | Phase | State |
 | --- | --- |
 | Evidence | **Desk research closed (2026-12-16).** Checked runs `r1`–`r23`, all claim by claim (claim IDs C-001 to C-6471 in `evidence.md`), plus own measurements (`SWE-chat`, `AIDev`, `hook`, `owner-logs`) and the owner's 30-case human check against the Claude readers (`checks/human-labels.md`, C-6471), including open-weights judges on the missing-scope and risky-action sets |
-| Design | Decision rounds 1–38 recorded in [concept-notes.md](concept-notes.md). Free, open-source (Apache-2.0 for all code), self-hosted only; the installer provides any separate-family judge endpoint |
+| Design | Decision rounds 1–43 recorded in [concept-notes.md](concept-notes.md). Free, open-source (Apache-2.0 for all code), self-hosted only; the installer provides any separate-family judge endpoint |
 | Review paper | **Built 2026-12-18** (`paper/`): a scoping review of how AI coding agents fail and how well their failures can be detected, written from `evidence.md`. A working paper, not peer reviewed |
 | Spec, goals and roadmap | **Drafted 2026-12-13, checked against the evidence 2026-12-18.** See [spec/goals.md](../spec/goals.md) and [spec/roadmap.md](../spec/roadmap.md) |
+| M1 build | **v0.2.0 (round 39).** Report-only Claude Code hook, installer, findings viewer, and 5-minute install guide in [crates/saidso/](../../crates/saidso/README.md). M1's exit (5 users for a week) is not yet run |
+| M2 code | **v0.2.0 (round 40).** Opt-in blocks (R4, F1, B2, G1-SELF) with disputes through the agent's permission prompt, a checksum of saidso's settings, an optional system install, and checksum-verified installers. M2's exit (public release, 50 installs) is not met |
 
 Still untested (tracked in [spec/goals.md](../spec/goals.md) Premises and tested in M1–M3): outside human-developer validation of the 30-case baseline packet (`label-fixed.html`, kept local because it holds dataset text and shared on request; the owner's first check is recorded in `checks/human-labels.md`, C-6471), live self-hosted setup friction and alert-fatigue tolerance, 30-day team retention, and open-weights judges on an organisation's own server (only hosted times are measured).
 
@@ -28,6 +30,7 @@ Still untested (tracked in [spec/goals.md](../spec/goals.md) Premises and tested
 | [../spec/](../spec/goals.md) | Goals ([goals.md](../spec/goals.md)) and roadmap ([roadmap.md](../spec/roadmap.md)) |
 | [reports/](reports/README.md) | The research reports r1–r23, one folder per run (`r01/` to `r23/`: the readable `report.md`, the saved original `saved.md` for Gemini runs, and the cited URLs `urls.txt`), the prompts that commissioned them ([prompts.md](reports/prompts.md)), and hashes |
 | [checks/](checks/README.md) | How each report was verified: one folder per run (`checks/rN/`), the product-research brief (`checks/p/`), the SWE-chat rule measurements (`checks/swechat/`), the AIDev test-edit measurement (`checks/aidev/`), the hook's sandbox test (`checks/hook/`), the owner's-logs measurement, the design review and a survey cross-tab |
+| [crates/saidso/](../../crates/saidso/README.md) (repository root) | The `saidso` Rust binary: deterministic rules for Claude Code, report-only by default with opt-in blocks, installers, a local findings viewer, and a 5-minute install guide |
 | `tools/` | The research tools: a Rust workspace of seven crates (see below) |
 | `sources/` | Local copies of every cited source, for checking quotes. Not tracked: the copies are copyrighted. Only `sources/index.tsv` (URL to file name) is tracked |
 

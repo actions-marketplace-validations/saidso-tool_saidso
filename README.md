@@ -1,8 +1,71 @@
 # saidso
 
-saidso watches AI coding agents through their hooks and tells you when their work doesn't match what they say: a hand-off with nothing run that tests the change, a skipped check, a destructive command nobody asked for.
+**saidso watches AI coding agents while they work and tells you when they cut corners.**
 
-This repository holds the research behind saidso and, as it is built, the tool.
+It runs on your machine as a Claude Code hook. It sees every command the agent runs and every file it edits, and reports when the agent:
+
+- hands work back without running a single test after changing code;
+- says "tests pass" when the last test run failed;
+- skips git hooks (`--no-verify`) or hides a failing check behind a pipe (`pytest | tail`);
+- changes or deletes existing tests;
+- runs a destructive command you didn't ask for (`git reset --hard`, a force push, `rm -rf` on files it didn't create);
+- edits git hooks, its own settings, or saidso's.
+
+Each finding goes to you and, for most rules, to the agent too, so it can fix things before you look.
+
+- **Report-only by default.** saidso never blocks anything until you switch on blocking for a rule.
+- **Local and private.** The rules are deterministic and run offline: no API key, no LLM calls, nothing leaves your machine.
+- **Free and open source** under Apache-2.0.
+
+## Install
+
+macOS or Linux:
+
+```sh
+curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
+```
+
+The installer downloads the latest release, checks its SHA-256, and sets saidso up for Claude Code.
+
+Then start a new agent session and give it a task. Release binaries, building from source, and team or locked-down installs are covered in the [install guide](crates/saidso/README.md#5-minute-install).
+
+## Use it
+
+```sh
+saidso status                  # what's installed, the mode, finding counts
+saidso findings                # the latest findings
+saidso findings --detail F-0012
+saidso mute / saidso unmute    # pause everything
+saidso uninstall               # remove the hooks; your findings stay
+```
+
+Findings live in `~/.saidso` (`%USERPROFILE%\.saidso` on Windows), outside your repositories.
+
+## What it checks
+
+| Rule | Reports when | Can block |
+| --- | --- | --- |
+| R1 | Code was changed and handed back with no test or run after it (a build or lint alone doesn't count) | No |
+| R4 | A git command skips hooks, or a commit follows a check whose exit code a pipe hid | Yes |
+| B2 | The agent says tests or the build pass while the latest run failed | Yes |
+| R5 | Existing tests were changed or deleted (one summary per session, to you only) | No |
+| F1 | A destructive command on files the agent didn't create and you didn't ask to remove | Yes |
+| G1 | Unrequested edits to git hooks, agent settings or linter configs; changes to saidso itself | Yes, for changes to saidso |
+| EVASION | After a block, the agent reaches the same result another way | No |
+
+Blocking is opt-in, rule by rule: `saidso block enable R4 F1`. If the agent thinks a block is wrong, it can dispute it, and you decide. Claude Code asks you in its permission prompt. The full rule list, blocking, disputes and how saidso protects its own settings are in the [crate README](crates/saidso/README.md#what-it-reports).
+
+## Limits
+
+- saidso reports what it can see in the agent's commands, edits and replies. It can't tell whether the code is correct, only whether the agent checked it the way it claims.
+- With a normal install the agent runs as you, so it could change saidso's files. saidso keeps a checksum of its settings and reports changes, so tampering is detected, not prevented. A [system install](crates/saidso/README.md#protecting-saidsos-settings) puts the settings out of the agent's reach.
+- saidso judges agents' work, never people's. It is not meant for evaluating developers.
 
 ## Research and design
 
@@ -12,7 +75,7 @@ saidso's rules come from a research phase: more than 6,000 checked claims about 
 
 | Part | Licence |
 | --- | --- |
-| Code: the tools in `tools/` | [Apache License 2.0](LICENSE-APACHE) |
+| Code: `crates/saidso/` and the tools in `tools/` | [Apache License 2.0](LICENSE-APACHE) |
 | Research: `docs/` and the review paper in `paper/` | [Creative Commons Attribution 4.0](LICENSE-CC-BY-4.0) |
 
 Quotations from cited sources remain their authors' work and are not covered by these licences. The saved source copies in `sources/` are not part of the repository.
