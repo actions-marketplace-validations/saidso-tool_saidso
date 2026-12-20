@@ -580,9 +580,9 @@ Asked in this session only. r21 part PB (U03486, arXiv 2611.25760v1) found that 
 
 Results of the reader half (lead session, 2026-12-18, not the owner's words; `checks/swechat/faithful-reports.md`, C-6470): on 60 fresh SWE-chat work reports, both blind model readers call 9 unfaithful (15%, 8–26%), either reader 13 (22%), and material ones are 2–3 of 60. That is below the study's 37%, partly perhaps because the readers saw cut views. The readers ran on 2026-11-22 without a method file, so it is not preregistered. The frontier-judge half runs after M1 (round 38).
 
-## Design answers, round 37 (owner, 2026-12-17, after the counsel-brief check)
+## Design answers, round 37 (owner, 2026-12-17, after the licence check)
 
-The EU AI Act counsel brief assumed an open-source licence for all of saidso, while the Licences row still put the service under the Functional Source License, which is source-available, not open source (counsel brief check, point 4; kept local). Recital 103 of the AI Act also withholds the free and open-source exceptions from components monetised through paid services.
+The EU AI Act's open-source exceptions assume an open-source licence for all of saidso, while the Licences row still put the service under the Functional Source License, which is source-available, not open source. Recital 103 of the AI Act also withholds the free and open-source exceptions from components monetised through paid services.
 
 | Topic | Owner's answer | Replaces |
 | --- | --- | --- |
@@ -590,14 +590,14 @@ The EU AI Act counsel brief assumed an open-source licence for all of saidso, wh
 
 ## Design answers, round 38 (owner, 2026-12-17/18, via question cards, after the open-weights judge runs and the spec checks)
 
-Asked in this session only. The evidence is in `checks/aidev/a2-scope.md` (C-6468), `checks/swechat/group-f.md` (C-6469) and the counsel brief check (kept local).
+Asked in this session only. The evidence is in `checks/aidev/a2-scope.md` (C-6468), `checks/swechat/group-f.md` (C-6469) and round 37's licence check.
 
 | Topic | Owner's answer | Replaces |
 | --- | --- | --- |
 | How to run r23's open-weights judges | **A hosted provider**, all four models, two runs each, with the owner's own account; not a local download (three of the four don't fit this laptop) | Settles round 22's hosted arm |
 | The judge in the M1 pilot | **Ask only, no configuration:** the M1 build has no judge (roadmap M3); judge preferences come from what participants have already done with LLM keys and internal endpoints | The pilot kit's judge-configuration step |
 | Counting findings in the M1 pilot | **Read the local log together on the follow-up call;** only counts per rule and short quotes are noted, nothing leaves the participant's machine | Nothing (the kit had no method) |
-| The pilot kit's question on agents going beyond the task (added by Claude) | **Keep it** | Nothing |
+| The pilot's question on agents going beyond the task (added by Claude) | **Keep it** | Nothing |
 | A goals premise on a self-hostable judge's accuracy (added by Claude) | **Keep it** | Nothing |
 | The roadmap after the missing-scope result | **M3 unchanged:** the result is recorded as evidence only | Nothing |
 | A judge for unasked risky actions | **Not now:** risky actions stay deterministic-only in M1; revisit after M1's usefulness numbers | Nothing |
