@@ -1,0 +1,3 @@
+# `cargo fmt --all` formats the workspace; CI checks it with `cargo fmt --all --check`.
+edition = "2024"
+max_width = 120

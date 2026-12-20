@@ -1,0 +1,11 @@
+[workspace]
+resolver = "3"
+members = ["tools/aidev", "tools/evidence", "tools/hook", "tools/pyrand", "tools/research", "tools/swechat", "tools/testfiles"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[profile.release]
+opt-level = 3
