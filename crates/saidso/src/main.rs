@@ -1021,22 +1021,32 @@ fn cmd_report(rest: &[String]) -> Result<(), String> {
     println!();
     println!(
         "The form is filled in with the finding's summary and detail, which can include commands and file names \
-         from your session; edit them before you submit. The folder path and session ID are left out."
+         from your session; read and edit them before you submit. The folder path and session ID are left out, the \
+         project folder is shown as <project> and home folders as ~."
     );
     Ok(())
 }
 
-/// The false-alarm issue form for `f`, filled in. Leaves out the folder path and session ID.
+/// The false-alarm issue form for `f`, filled in. Leaves out the folder path and session ID, and replaces paths
+/// in the summary and detail: the project folder with `<project>`, home folders with `~`.
 pub(crate) fn false_alarm_url(f: &FindingRecord, os: &str) -> String {
+    let home = store::home_dir().map(|h| h.to_string_lossy().into_owned());
+    false_alarm_url_with_home(f, os, home.as_deref())
+}
+
+pub(crate) fn false_alarm_url_with_home(f: &FindingRecord, os: &str, home: Option<&str>) -> String {
     let agent = agents::Agent::from_id(f.agent.as_deref()).display();
+    let redact = |s: &str| redact_paths(s, f.cwd.as_deref(), home);
+    let summary_r = redact(&f.summary);
     let mut finding = format!(
         "{} ({}, {})\n\n{}",
         f.rule,
         f.event,
         if f.blocked { "blocked" } else { "reported" },
-        f.summary
+        summary_r
     );
-    if let Some(d) = &f.detail {
+    if let Some(d) = f.detail.as_deref().map(redact) {
+        let d = &d;
         finding.push_str("\n\n");
         if d.chars().count() > REPORT_DETAIL_MAX {
             finding.extend(d.chars().take(REPORT_DETAIL_MAX));
@@ -1045,7 +1055,7 @@ pub(crate) fn false_alarm_url(f: &FindingRecord, os: &str) -> String {
             finding.push_str(d);
         }
     }
-    let summary: String = f.summary.chars().take(70).collect();
+    let summary: String = summary_r.chars().take(70).collect();
     issue_url(&[
         ("template", "false-alarm.yml"),
         ("title", &format!("False alarm: {} — {summary}", f.rule)),
@@ -1054,6 +1064,77 @@ pub(crate) fn false_alarm_url(f: &FindingRecord, os: &str) -> String {
         ("version", &format!("saidso {} on {os}", env!("CARGO_PKG_VERSION"))),
         ("finding", &finding),
     ])
+}
+
+/// The spellings of path `p` that can show up in a command: native, forward slashes, and for a drive path the Git
+/// Bash (`/c/...`), WSL (`/mnt/c/...`) and Cygwin (`/cygdrive/c/...`) forms. Empty for paths too short to replace
+/// safely (`/`, `C:\`).
+fn path_spellings(p: &str) -> Vec<String> {
+    let fwd = p.replace('\\', "/");
+    let fwd = fwd.trim_end_matches('/');
+    let b = fwd.as_bytes();
+    let mut drive_rest: Option<(char, &str)> = None;
+    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+        drive_rest = Some((b[0] as char, &fwd[2..]));
+    } else {
+        for pre in ["/mnt/", "/cygdrive/", "/"] {
+            if let Some(r) = fwd.strip_prefix(pre) {
+                let rb = r.as_bytes();
+                if rb.len() >= 2 && rb[0].is_ascii_alphabetic() && rb[1] == b'/' {
+                    drive_rest = Some((rb[0] as char, &r[1..]));
+                    break;
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    match drive_rest {
+        Some((d, rest)) if rest.trim_matches('/').len() >= 2 => {
+            let (lo, up) = (d.to_ascii_lowercase(), d.to_ascii_uppercase());
+            out.push(format!("{up}:{rest}"));
+            out.push(format!("{up}:{}", rest.replace('/', "\\")));
+            out.push(format!("/{lo}{rest}"));
+            out.push(format!("/mnt/{lo}{rest}"));
+            out.push(format!("/cygdrive/{lo}{rest}"));
+        }
+        Some(_) => {}
+        None if fwd.trim_matches('/').len() >= 2 => {
+            out.push(fwd.to_string());
+            out.push(fwd.replace('/', "\\"));
+        }
+        None => {}
+    }
+    out
+}
+
+/// Replaces paths in text bound for a public issue: the project folder `cwd` with `<project>`, the home folder with
+/// `~`, then any other `/Users/<name>`, `/home/<name>` or `C:\Users\<name>` folder with `~`. Matching ignores case.
+pub(crate) fn redact_paths(text: &str, cwd: Option<&str>, home: Option<&str>) -> String {
+    let mut s = text.to_string();
+    for (p, with) in [(cwd, "<project>"), (home, "~")] {
+        let Some(p) = p else { continue };
+        let mut forms = path_spellings(p);
+        if forms.is_empty() {
+            continue;
+        }
+        forms.sort_by_key(|f| std::cmp::Reverse(f.len()));
+        let alt: Vec<String> = forms.iter().map(|f| regex::escape(f)).collect();
+        // The path must end at a separator or a non-name character, so `/home/ann` does not eat `/home/anna`.
+        let re = regex::Regex::new(&format!(r"(?i)(?:{})([^A-Za-z0-9._-]|$)", alt.join("|"))).expect("escaped");
+        s = re
+            .replace_all(&s, |c: &regex::Captures| format!("{with}{}", &c[1]))
+            .into_owned();
+    }
+    static OTHER_HOME: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let re = OTHER_HOME.get_or_init(|| {
+        regex::Regex::new(
+            // Only at the start of a path (start of text, after a space, quote, `=` and similar), so URLs such as
+            // `example.com/users/42` are kept.
+            r#"(?i)(^|[\s"'`=(,;:])(?:[a-z]:[\\/]+|/mnt/[a-z]/|/cygdrive/[a-z]/|/[a-z]/|/)(?:users|home)[\\/]+[^\\/\s"'`;|&<>()]+"#,
+        )
+        .expect("valid")
+    });
+    re.replace_all(&s, "${1}~").into_owned()
 }
 
 /// The missed-check issue form, filled in with the version and OS.
