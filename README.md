@@ -31,7 +31,15 @@ Windows (PowerShell):
 irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
 ```
 
-The installer downloads the latest release, checks its SHA-256, and sets saidso up for Claude Code. Then run `saidso install --agent codex`, `--agent copilot` or `--agent cursor` for each other agent you use.
+The installer downloads the latest release, checks its SHA-256, sets saidso up for Claude Code, and runs `saidso doctor` to confirm the hook works. To also set it up for Codex, Copilot and Cursor when they're installed, add `--agent all`:
+
+```sh
+curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sh -s -- --agent all
+```
+
+```powershell
+$env:SAIDSO_INSTALL_ARGS = "--agent all"; irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
+```
 
 Then start a new agent session and give it a task. Release binaries, building from source, and team or locked-down installs are covered in the [install guide](crates/saidso/README.md#5-minute-install).
 
@@ -41,8 +49,9 @@ Then start a new agent session and give it a task. Release binaries, building fr
 saidso status                  # what's installed, the mode, finding counts
 saidso findings                # the latest findings
 saidso findings --detail F-0012
+saidso doctor                  # check that the hooks are installed, up to date and answering
 saidso mute / saidso unmute    # pause everything
-saidso uninstall               # remove the hooks; your findings stay
+saidso uninstall --agent all   # remove the hooks; your findings stay
 ```
 
 Findings live in `~/.saidso` (`%USERPROFILE%\.saidso` on Windows), outside your repositories.
@@ -65,7 +74,7 @@ Blocking is opt-in, rule by rule: `saidso block enable R4 F1`. If the agent thin
 
 | Agent | Status |
 | --- | --- |
-| Claude Code | Full support |
+| Claude Code | Full support; saidso watched its own development |
 | Codex | Supported; checked against Codex's source. Approve saidso's hooks in Codex's `/hooks` after installing |
 | GitHub Copilot (CLI and VS Code agent mode) | Supported; built from Copilot's hook docs, not yet tried against Copilot itself |
 | Cursor | Supported; built from Cursor's hook docs, not yet tried against Cursor itself |

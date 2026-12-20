@@ -52,7 +52,7 @@ impl Agent {
     /// The agent's name in messages to the user.
     pub fn display(self) -> &'static str {
         match self {
-            Self::Claude => "Claude",
+            Self::Claude => "Claude Code",
             Self::Codex => "Codex",
             Self::Copilot => "Copilot",
             Self::Cursor => "Cursor",

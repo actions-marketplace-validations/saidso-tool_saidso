@@ -6,6 +6,8 @@
 #   irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
 #   # system install, from an administrator PowerShell:
 #   $env:SAIDSO_INSTALL_ARGS = "--system"; irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
+#   # Claude Code plus every other agent found (Codex, Copilot, Cursor):
+#   $env:SAIDSO_INSTALL_ARGS = "--agent all"; irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
 #
 # Environment:
 #   SAIDSO_REPO          GitHub "owner/name" to download from (default: saidso-tool/saidso; release copies name their own)
@@ -78,6 +80,10 @@ try {
     if (-not (Test-Path -LiteralPath $bin)) { Stop-Install 'the archive has no saidso.exe' }
     & $bin install @installArgs
     if ($LASTEXITCODE -ne 0) { Stop-Install "saidso install exited with code $LASTEXITCODE" }
+    Write-Host ''
+    # Check the result; a problem here is reported but doesn't undo the install.
+    & $bin doctor @installArgs
+    if ($LASTEXITCODE -ne 0) { Write-Warning 'saidso installer: `saidso doctor` found a problem; see above' }
 } finally {
     Remove-Item -Recurse -Force -LiteralPath $tmp -ErrorAction SilentlyContinue
 }

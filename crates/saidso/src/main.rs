@@ -11,11 +11,14 @@
 //! - `saidso allow [always|remove <RULE>]`
 //! - `saidso config [show|accept]`
 //! - `saidso r5-agent [on|off]`
+//! - `saidso install --agent all` / `saidso uninstall --agent all` (Claude Code and every agent found on this machine)
 //! - `saidso status [--claude-settings <path>]`
+//! - `saidso doctor` (hooks installed, hook binary version, test event)
 //! - `saidso findings [--limit <N>] [--rule <ID>] [--session <ID>] [--detail <F-ID>] [--summary] [--json]`
 //! - `saidso hook [--agent <AGENT> --event <EVENT>]` (invoked automatically by the agent)
 
 pub mod agents;
+mod doctor;
 pub mod hook;
 pub mod install;
 pub mod rules;
@@ -96,6 +99,7 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         "scope-local" => cmd_scope_local(rest),
         "scope-check" => cmd_scope_check(rest),
         "status" => cmd_status(rest),
+        "doctor" => doctor::run(&cli_store(rest)),
         "findings" => cmd_findings(rest),
         "--version" | "-V" | "version" => {
             println!("saidso {}", env!("CARGO_PKG_VERSION"));
@@ -237,7 +241,60 @@ fn cmd_install_agent(agent: agents::Agent, rest: &[String]) -> Result<(), String
     Ok(())
 }
 
+/// `rest` without `--agent all`, for running the install or uninstall of each agent in turn.
+fn without_agent_all(rest: &[String]) -> Result<Vec<String>, String> {
+    if flag_value(rest, "--hooks-file").is_some() || flag_value(rest, "--claude-settings").is_some() {
+        return Err(
+            "--agent all uses each agent's default file; it can't be combined with --hooks-file or \
+                    --claude-settings"
+                .into(),
+        );
+    }
+    let mut out = Vec::new();
+    let mut it = rest.iter();
+    while let Some(a) = it.next() {
+        if a == "--agent" {
+            it.next();
+        } else if a != "--agent=all" {
+            out.push(a.clone());
+        }
+    }
+    Ok(out)
+}
+
+/// Whether `agent` looks set up on this machine: its folder for the hooks file exists (`~/.codex`, `~/.copilot`,
+/// `~/.cursor`, or `.codex`, `.github`, `.cursor` in the project with --project).
+fn agent_found(agent: agents::Agent, rest: &[String]) -> Option<PathBuf> {
+    let (_, hooks) = agent_hooks_path(agent, rest).ok()?;
+    let levels = if agent == agents::Agent::Copilot { 2 } else { 1 };
+    let home = (0..levels).try_fold(hooks.as_path(), |p, _| p.parent())?;
+    home.is_dir().then(|| home.to_path_buf())
+}
+
+const OTHER_AGENTS: [agents::Agent; 3] = [agents::Agent::Codex, agents::Agent::Copilot, agents::Agent::Cursor];
+
+/// `saidso install --agent all`: Claude Code, then each other agent found on this machine.
+fn cmd_install_all(rest: &[String]) -> Result<(), String> {
+    let base = without_agent_all(rest)?;
+    if scope_flag(&base) == InstallScope::System {
+        return Err("--agent all doesn't take --system; other agents have no system install yet".into());
+    }
+    cmd_install(&base)?;
+    for agent in OTHER_AGENTS {
+        println!();
+        if agent_found(agent, &base).is_some() {
+            cmd_install_agent(agent, &base)?;
+        } else {
+            println!("{}: not found on this machine, skipped.", agent.display());
+        }
+    }
+    Ok(())
+}
+
 fn cmd_install(rest: &[String]) -> Result<(), String> {
+    if flag_value(rest, "--agent").as_deref() == Some("all") {
+        return cmd_install_all(rest);
+    }
     let agent = agent_flag(rest)?;
     if agent != agents::Agent::Claude {
         return cmd_install_agent(agent, rest);
@@ -296,6 +353,19 @@ fn cmd_install(rest: &[String]) -> Result<(), String> {
 }
 
 fn cmd_uninstall(rest: &[String]) -> Result<(), String> {
+    if flag_value(rest, "--agent").as_deref() == Some("all") {
+        // Every agent, found or not: a hooks file may outlive the agent's folder check.
+        let base = without_agent_all(rest)?;
+        cmd_uninstall(&base)?;
+        for agent in OTHER_AGENTS {
+            let (_, hooks) = agent_hooks_path(agent, &base)?;
+            if hooks.exists() {
+                let store = cli_store(&base);
+                print_uninstall_result(install::uninstall_agent_hooks(agent, &store, &hooks)?, &hooks, &store);
+            }
+        }
+        return Ok(());
+    }
     let agent = agent_flag(rest)?;
     if agent != agents::Agent::Claude {
         let (_, hooks) = agent_hooks_path(agent, rest)?;
@@ -980,8 +1050,15 @@ USAGE:
       These agents can't hand a disputed block to you, so it stays blocked until you run `saidso allow once`.
       Copilot and Cursor support is built from their hook docs and not yet tried against the agents.
 
+  saidso install --agent all [--user | --project] [--no-copy-bin]
+      Claude Code, plus each of Codex, Copilot and Cursor whose folder (~/.codex, ~/.copilot, ~/.cursor) exists.
+
   saidso status
       Hook registration, mode, settings check, sessions watched and finding counts.
+
+  saidso doctor
+      Check that saidso works: hooks installed for every event, each hook runs a binary of this CLI's version,
+      and that binary answers a test event (run with a throwaway findings folder). Exits 1 on a problem.
 
   saidso findings [--limit 20] [--rule <ID>] [--session <ID>] [--detail <F-ID>] [--summary] [--json]
       Review recorded findings locally (nothing leaves your machine).
@@ -1006,7 +1083,7 @@ USAGE:
   saidso unmute
       Pause or resume all warnings and blocks without editing Claude Code settings.
 
-  saidso uninstall [--user | --project | --system] [--agent <codex | copilot | cursor>]
+  saidso uninstall [--user | --project | --system] [--agent <codex | copilot | cursor | all>]
       Remove saidso's hooks from Claude Code settings, or the agent's hooks file (local logs stay intact).
 
 MISSING-SCOPE CHECK (opt-in; sends data to the judge endpoint you choose):

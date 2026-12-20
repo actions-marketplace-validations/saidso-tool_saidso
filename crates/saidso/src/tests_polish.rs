@@ -123,3 +123,56 @@ fn running_saidso_cli_from_its_folder_is_not_a_data_read() {
     );
     assert_eq!(rules("~/.saidso/bin/saidso mute"), vec!["G1-SELF"]);
 }
+
+#[test]
+fn hook_binaries_are_read_from_every_agents_hooks_format() {
+    use crate::agents::Agent;
+    use crate::install::{InstallScope, hook_binaries, install_agent_hooks, install_hooks};
+    use crate::store::Store;
+
+    let tmp = std::env::temp_dir().join(format!("saidso-polish-bins-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(&tmp).unwrap();
+    let store = Store::with_config_dir(tmp.join("data"), None);
+    // A path with a space, as on Windows under a user name with a space.
+    let exe = tmp
+        .join("my bin")
+        .join(if cfg!(windows) { "saidso.exe" } else { "saidso" });
+    fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    fs::write(&exe, b"").unwrap();
+    let want = exe.to_string_lossy().to_string();
+
+    let claude = tmp.join("settings.json");
+    install_hooks(&store, &claude, &exe, InstallScope::User).unwrap();
+    assert_eq!(hook_binaries(Agent::Claude, &claude), vec![want.clone()]);
+
+    for agent in [Agent::Codex, Agent::Copilot, Agent::Cursor] {
+        let file = tmp.join(format!("{}.json", agent.id()));
+        install_agent_hooks(agent, &store, &file, &exe).unwrap();
+        let bins = hook_binaries(agent, &file);
+        assert_eq!(bins.len(), 1, "{agent:?}: {bins:?}");
+        // On Windows the command line may use the 8.3 short form of a path with a space.
+        assert!(
+            bins[0] == want || std::path::Path::new(&bins[0]).canonicalize().ok() == exe.canonicalize().ok(),
+            "{agent:?}: {bins:?}"
+        );
+    }
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn doctor_reads_a_binarys_version() {
+    // A non-saidso program fails the version check instead of passing it.
+    let not_saidso = if cfg!(windows) { "cmd" } else { "true" };
+    assert!(crate::doctor::binary_version(std::path::Path::new(not_saidso)).is_err());
+}
+
+#[test]
+fn agent_all_is_removed_and_refuses_explicit_files() {
+    let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(
+        crate::without_agent_all(&args(&["--agent", "all", "--project"])).unwrap(),
+        args(&["--project"])
+    );
+    assert!(crate::without_agent_all(&args(&["--agent", "all", "--hooks-file", "x.json"])).is_err());
+}

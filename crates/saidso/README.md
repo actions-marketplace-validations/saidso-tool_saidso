@@ -20,6 +20,8 @@ curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/instal
 irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
 ```
 
+This sets saidso up for Claude Code. To also set it up for Codex, Copilot and Cursor when they're on this machine, add `--agent all` (`| sh -s -- --agent all`, or `$env:SAIDSO_INSTALL_ARGS = "--agent all"` before the PowerShell line). Both scripts finish with `saidso doctor`.
+
 The copies attached to each release already point at the right repository. To install from an archive you already have (a pilot package, an offline machine), set `SAIDSO_ARCHIVE` to its path and `SAIDSO_SHA256` to its checksum before running the script.
 
 ### Option B — From a release binary
@@ -43,12 +45,12 @@ By default, `saidso install` copies the binary into `~/.saidso/bin/` and adds it
 
 ## Verify your setup (1 minute)
 
-1. Check registration:
+1. Check that it works:
    ```sh
-   ~/.saidso/bin/saidso status
+   ~/.saidso/bin/saidso doctor
    ```
-   *(Windows PowerShell: `& "$HOME\.saidso\bin\saidso.exe" status`)*
-   You should see `State: ACTIVE (report-only, never blocks)` and `User hooks: 7/7 events`.
+   *(Windows PowerShell: `& "$HOME\.saidso\bin\saidso.exe" doctor`)*
+   It checks that every hook event is registered, that the hooks run a saidso of the same version, and that the hook answers a test event (with a throwaway findings folder), and ends with `No problems found.` `saidso status` shows the mode and finding counts.
 2. Start a **new** Claude Code session in any repository (`claude`) — or type `/hooks` inside Claude Code to see `saidso` listed — and give Claude a small real task.
 3. Run `saidso status` again afterwards to confirm `Sessions watched` increased.
 
@@ -96,9 +98,10 @@ saidso also watches [Codex](https://developers.openai.com/codex), GitHub Copilot
 saidso install --agent codex      # ~/.codex/hooks.json; then approve the hooks in Codex's /hooks
 saidso install --agent copilot    # ~/.copilot/hooks/saidso.json
 saidso install --agent cursor     # ~/.cursor/hooks.json
+saidso install --agent all        # Claude Code plus each of these whose folder exists
 ```
 
-`--project` installs into the repository instead (`.codex/hooks.json`, `.github/hooks/saidso.json`, `.cursor/hooks.json`); those files then hold your machine's paths, so don't commit them. `saidso uninstall --agent <agent>` removes them. How they differ from Claude Code:
+`--project` installs into the repository instead (`.codex/hooks.json`, `.github/hooks/saidso.json`, `.cursor/hooks.json`); those files then hold your machine's paths, so don't commit them. `saidso uninstall --agent <agent>` (or `--agent all`) removes them. How they differ from Claude Code:
 
 - **Disputes:** none of them can hand a decision to you, so a disputed block stays blocked. saidso tells you the finding ID; run `saidso allow once F-…` in your own terminal and ask the agent to retry.
 - **Codex** doesn't tell hooks a command's exit code, so a test or build counts as failed or passed only when its output says so (for example `test result: FAILED`).
@@ -224,6 +227,7 @@ saidso uninstall                      # remove the hooks (keeps local logs); --p
 
 ## Troubleshooting
 
+- **Start with `saidso doctor`:** it names the problem and the command that fixes it, such as hooks still running an older saidso after an update.
 - **Hooks didn't run in an already-open terminal:** start a fresh `claude` session (or check `/hooks` in Claude Code).
 - **Enterprise-managed Claude Code (`allowManagedHooksOnly`):** run `/status` in Claude Code; if `Enterprise managed settings` restricts user/project hooks, an administrator must allow user hooks or use `saidso install --system`.
 - **Non-interactive runs (`claude -p`):** nobody can answer a dispute prompt there, so a disputed call stays denied.
