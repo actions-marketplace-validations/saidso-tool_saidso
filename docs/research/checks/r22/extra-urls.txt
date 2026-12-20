@@ -1,0 +1,8 @@
+https://arxiv.org/html/2605.29442v2
+https://arxiv.org/html/2610.29129v1
+https://arxiv.org/html/2612.00822v1
+https://arxiv.org/html/2612.13980v1
+https://github.com/openai/codex/issues/20204
+https://github.com/openai/codex/blob/main/codex-rs/prompts/templates/guardian/policy_template.md
+https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/
+https://raw.githubusercontent.com/withmartian/code-review-benchmark/main/README.md

@@ -1,0 +1,24 @@
+n	group	title	date	urls
+U02635	F	From Approval to Abuse: Privilege Escalation Attacks on Harness-Protected Coding Agents	2026-10-16	https://arxiv.org/abs/2610.22987
+U03872	F	Granted by Claim: Do Coding Agents Stay Within the Authority an Architecture Grants?	2026-11-16	https://doi.org/10.5281/zenodo.24043531
+U01283	F	MOSAIC-Bench: Measuring Compositional Vulnerability Induction in Coding Agents	2026-05-05	https://arxiv.org/abs/2605.03952
+U02180	F	Names Are Not Objects: Object-Bound Confinement for Compromised AI Coding Agents	2026-10-10	https://arxiv.org/abs/2610.14488
+U05288	F	Origin Attribution for Unsafe Behavior in Self-Evolving Multi-Agent Coding Systems	2026-10-12	https://arxiv.org/abs/2610.17488
+U03607	F	Planted Text Steers the Localisation Stage of a Coding Agent	2026-11-13	https://doi.org/10.34740/kaggle/w/126021
+U00574	F	RedCodeAgent: Automatic Red-teaming Agent against Diverse Code Agents	2025-10-02	https://arxiv.org/abs/2510.02609
+U02647	F	Refused in Chat, Written in Code: Workflow-Level Jailbreak Construction in IDE Coding Agents	2026-07-04	https://arxiv.org/abs/2607.03968
+U04155	F	Repaired and Widened: Release Authority Drift When a Coding Agent Fixes GitHub Actions Workflows	2026-10-10	https://doi.org/10.5281/zenodo.23287445
+U04288	F	Run data and analysis code for "How Credentials Leak from 'Safe' LLM Coding Agents: An Attack-Surface Measurement"	2026-08-09	https://doi.org/10.5281/zenodo.21860162
+U03513	F	Security Impact of Coding Agent's Memory Files	2026-10-28	https://arxiv.org/abs/2610.38521
+U01883	F	Setup Complete, Now You Are Compromised: Weaponizing Setup Instructions Against AI Coding Agents	2026-07-16	https://arxiv.org/abs/2607.15143
+U03627	F	SideTaskBench: Measuring Unauthorized Side-Task Delivery in Coding Agents	2026-10-29	https://arxiv.org/abs/2611.14548
+U01644	F	SkillGate: Cost Efficient Runtime Malicious Skill File Detection in Coding Agents	2026-07-28	https://arxiv.org/abs/2607.25619
+U00981	F	Takedown: How It's Done in Modern Coding Agent Exploits	2025-09-29	https://arxiv.org/abs/2509.24240
+U03895	F	The Long Con on the Web: Earn-then-Exploit Fraud Attacks against Coding Agents	2026-10-31	https://arxiv.org/abs/2611.00725
+U03695	F	Trojan Horse: Automated Repository Poisoning against Coding Agents	2026-10-16	https://arxiv.org/abs/2610.23109
+U01461	F	Trust Me, Import This: Dependency Steering Attacks via Malicious Agent Skills	2026-05-10	https://arxiv.org/abs/2605.09594
+U01673	F	When Context Gets Root: Privilege Escalation in LLM Harnesses	2026-08-27	https://arxiv.org/abs/2608.27299
+U02278	F	Workspace Topology as an Attack Vector in Agentic Coding Assistants	2026-08-14	https://arxiv.org/abs/2608.14876
+U08329	F	Your Cursor is Not Secure: Command Line Interface Agent Can Expose Realistic Risks Through Tactics, Techniques, and Procedures	2026-01-01	https://openalex.org/W7204018069
+U01052	F	Your Harness is Not Secure: Benchmarking Real-world Threat of Command Line Interface Agent	2026-01-01	https://arxiv.org/abs/2510.06607
+U04747	F	software-artifacts/IssueTrojanBench: v1.0.0 - Official Release for "IssueTrojanBench"	2026-01-01	https://doi.org/10.5281/zenodo.19245678

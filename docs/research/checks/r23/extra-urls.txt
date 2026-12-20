@@ -1,0 +1,8 @@
+https://arxiv.org/html/2612.00822v1
+https://arxiv.org/html/2606.01629v1
+https://huggingface.co/Qwen/Qwen4-35B-A3B
+https://huggingface.co/meta-models/Muse-Glimmer-30B
+https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017
+https://huggingface.co/zai-org/GLM-5.3-Flash
+https://huggingface.co/openai/gpt-oss-120b
+https://huggingface.co/google/gemma-4-31b-it
