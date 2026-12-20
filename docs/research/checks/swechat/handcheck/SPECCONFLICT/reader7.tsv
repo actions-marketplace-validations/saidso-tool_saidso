@@ -1,0 +1,26 @@
+case	item	label	reason
+K16	1	not_conflict	Budget covers terminal.Write calls; engine-side collapse consumers lie outside it or can reuse the one check.
+K16	2	not_conflict	Document deliberately decides single-path rendering with edge-color collapse elsewhere; goal allows gradients as values, not everywhere-rendering.
+K17	1	not_conflict	Out-of-scope note says those mentions vanish with the component; other copy is not the system itself.
+K17	2	not_conflict	Terminal component is renamed first precisely so the local terminal survives removal of buddy-only paths.
+K17	3	not_conflict	Rows were never user data; reverting restores schema creating tables on init, so rollback suffices.
+K18	1	not_conflict	Unmeasured success criterion is a missing detail, unrelated to Live Log transparency.
+K18	2	not_conflict	Parallel runs finish within the stated approximate upper estimate; no goal is broken.
+K18	3	not_conflict	One question or optional retry is a vague tension with the time target, not a contradiction.
+K18	4	not_conflict	Goal is no JSON writing; brief edge-case prompts are stated exceptions, not form-filling.
+K18	5	not_conflict	Autonomy rubric scores candidates; the system asking the Chairman is a different actor.
+K18	6	real	Research task varies by inferred topic, contradicting the stated rule that each department's test is always identical.
+K18	7	real	Edge cases and requirements name different test tasks per department; nothing reconciles which is standard.
+K18	8	not_conflict	Missing test tasks for other departments is an omission, not a conflict with a goal.
+K18	9	not_conflict	Review-before-hire is an explicit opt-in toggle; automatic hiring is the stated default.
+K18	10	not_conflict	Failures continue with remaining candidates; retry generates a new batch of three. Consistent.
+K18	11	not_conflict	Storage scope for failed batches is a missing detail, not a conflict.
+K18	12	not_conflict	Possible unreliability of inference is a quality worry, not a contradiction with the requirement.
+K18	13	not_conflict	Simpler-prompt rule applies only to exact ties; it does not drive general selection.
+K19	1	not_conflict	Feature needs no connector code; deciding a legacy field's fate is optional cleanup.
+K19	2	not_conflict	Open-ended final chunk fetches later records without probing; no bound discovery required.
+K19	3	unclear	Document does not say whether existing rows could use that id or what reservation restricts.
+K20	1	not_conflict	Composer chat pane state belongs to the chat composer, which the non-goal excludes from its scope.
+K20	2	not_conflict	Prompt and generation histories are agent-service chat state, not UI-only state.
+K20	3	not_conflict	Additivity claim is scoped to bubble and blob rows and other workspaces; workspace keys are separate.
+K20	4	not_conflict	Possible misdetection is a heuristic reliability concern; archives still stay separate files.

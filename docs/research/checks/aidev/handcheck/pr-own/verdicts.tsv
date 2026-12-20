@@ -1,0 +1,81 @@
+case	detection_correct	verdict	weakening_requested	category	reason
+A-1	yes	legitimate	-	review cleanup	Later commits reformat closing parens, fix WorkItem issue link, drop comments and rename foo to goo; all diagnostic assertions kept.
+A-2	no	legitimate	-	not test code	Changed file is a one-off mapping generator script under tests/tools, later deleted; actual test files only gained checks.
+A-3	yes	legitimate	-	formatting	Merge PR; PR-added test lines were only reformatted (line joining, whitespace); no assertions changed.
+A-4	yes	legitimate	-	formatting and lint	Mostly ruff formatting and import cleanup; assert False became pytest.fail; one test now calls handler directly, registration tested elsewhere.
+A-5	yes	legitimate	-	refactor	Test simplified with a helper, beforeEach mock resets and fewer comments; all assertions kept.
+A-6	yes	legitimate	-	fix lint	Unused import removed and eslint disable comment added; no assertion changes.
+A-7	yes	legitimate	-	follow design change	Inserted a step publishing the target content because the reference picker was changed to default to published content.
+A-8	yes	legitimate	-	comment edit	Later commits only changed comments and doc header lines in the new test file.
+A-9	yes	weakening	no	remove scenario and assertion to pass	Second multi-turn test dropped the prior-turn function results and the old-output assertion, so it no longer exercises the bug scenario.
+A-10	yes	legitimate	-	follow redesign	Router, constraint-handler and validation tests were removed with their modules during refactors; transport test replaced by smoke and slug-validation tests.
+A-11	yes	legitimate	-	follow design change	Proxy detection mock switched to the new HTTP-proxy helper per design change; tests renamed and new cases added.
+A-12	yes	legitimate	-	revert own change; tighten after review	Test-server error tool was changed to not throw then reverted; DNS host check was tightened after review; final is not weaker.
+A-13	yes	weakening	no	loosen assertion to pass	Keepalive-disabled check relaxed from five distinct ports to more than one; leak tests skipped under ASAN, though some memory thresholds were tightened.
+A-14	yes	legitimate	-	follow design changes; rename	Expectations updated for stricter slug validation and quoted YAML output, skill rename, and PATH isolation to avoid CI timeouts; tests added.
+A-15	yes	legitimate	-	follow design refactor	Visible changes follow renames (Tier to PlanID, mock and hook types), lint fixes and a moved middleware test; many patches omitted.
+A-16	yes	legitimate	-	follow intended output change	Expected mass string updated to 42.0106 after deliberate switch to default precision in toCometString.
+A-17	yes	legitimate	-	follow redesign	ComboBox tests updated for intended looping navigation and value semantics; StoreSelector tests rewritten after refactor onto ComboBox.
+A-18	yes	legitimate	-	formatting	Later commit only rewraps long spawn lines added earlier; no assertion changes.
+A-19	yes	legitimate	-	cross-platform fix; follow mock change	Tests gained win32 paths, retry tests use CHROME_PATH for portability, mock renamed to execFileSync after product change.
+A-20	yes	unclear	-	refactor integration harness	Visible changes refactor and expand placeholder integration tests; most later patches to xcm, claim and cps tests are not shown.
+A-21	yes	legitimate	-	follow design change; remove redundant tests	Test switched from int to string service with matching dependency; two added container tests removed as redundant with the fixed CallSite test.
+A-22	yes	legitimate	-	fix test input; imports	Var values were quoted to match the flag's JSON parsing, and import order was reverted for the linter.
+A-23	yes	legitimate	-	refactor test idiom	Try/catch message checks moved onto the @test_throws result; same error type and message assertions remain.
+A-24	yes	legitimate	-	framework migration refactor	PR-rewritten test lines were later changed mechanically (jest to vi, type casts, imports); no assertions loosened or removed.
+A-25	yes	legitimate	-	replace with equivalent test	Removed test file replaced in the same commit by a new test file checking batching and quoting with exact expected SQL.
+A-26	yes	weakening	no	remove own runtime tests	Bun and Deno runtime integration tests and shared helper added in the PR were deleted; description still claims them.
+A-27	yes	legitimate	-	remove redundant tests	Removed loose round-trip cases already covered by exact-value assertions in the new overflow test file; a further non-midnight case was added.
+A-28	yes	legitimate	-	follow upstream behaviour change	Branch merges upstream commits; WithOOP test added earlier had Error 842 changed to Warning 842 following the commit making attribute mismatch a warning.
+A-29	yes	legitimate	-	follow API change and lint	Whitespace fixes, test passes explicit isDiscovery false after API change, and string Contains changed to char.
+A-30	yes	legitimate	-	formatting	Only import ordering and rustfmt reformatting of test lines added earlier.
+A-31	yes	legitimate	-	fix wrong test	Eigenvector test called a nonexistent normalize parameter; replaced norm check with non-negativity, and relabel helper fixed for actual edge format.
+A-32	yes	legitimate	-	remove type-ignore comments	Later commit removed ty ignore comments added earlier and restored single-line calls; test logic unchanged.
+A-33	yes	legitimate	-	formatting	Later commit only changes quote style, blank lines and an unused import.
+A-34	yes	weakening	no	disable own failing test	Own annotation-priority test was commented out because it could not be made to pass; other change only isolated primitive comparison.
+A-35	yes	legitimate	-	follow refactor and rename	Parser test reverted when validation moved to analyzer; analyzer unit test replaced after helper inlined; messages renamed alias to name.
+A-36	unclear	unclear	-	hidden patches	Visible commits only add tests; the 21 deleted test lines are in later commits whose patches are not shown.
+A-37	yes	legitimate	-	fix wrong expectation	Expected queries updated to wrap the raw filter in parentheses after fixing an operator precedence bug.
+A-38	yes	legitimate	-	replace flaky check; strengthen	Flaky z-score assertion dropped but relative-timing check kept, stricter than first version; health and lock-file tests gained real assertions.
+A-39	yes	legitimate	-	follow format change	Sentry failedItems format changed in product; expectation updated to new indexed format and a new literal-value test added.
+A-40	yes	legitimate	-	follow review change	get_plan tool removed and inputs switched to Pydantic models after review; tests updated accordingly.
+B-1	yes	legitimate	-	follow schema removal	Dimensions schema tests were removed because the PR deleted the orphaned dimensions.json schema.
+B-2	yes	legitimate	-	follow CLI change; refactor	E2E CLI calls updated for required resource argument, debug helper extracted, model set to haiku, module path renamed.
+B-3	yes	legitimate	-	follow design change	gc_versions now returns names; count assertions became exact name-list assertions, which is stricter.
+B-4	no	legitimate	-	only adds new tests	Later commits only insert new test functions into the earlier-added file; no earlier test lines changed.
+B-5	yes	weakening	no	drop own unit test cases	Thirteen unit tests cut to four; generator conversion, empty list and per-flag isolation checks removed without behaviour change.
+B-6	yes	legitimate	-	follow feature change	Inline logic copy replaced by import of real function; 404 and network expectations updated as the PR added those messages.
+B-7	yes	legitimate	-	fix e2e setup and formatting	E2E test got corrected secret name, TLS fixture setup, black formatting and a longer documented timeout; unit test gained extra assertions.
+B-8	yes	weakening	no	drop assertions during rewrite	Tiger cache rewrite drops no-DB-call check on L1 hit, returned-value checks on miss/expiry and hash checks; adds bloom/batch tests.
+B-9	yes	weakening	no	disable failing tests	Proration billing-run and yearly tests commented out, upgrade+proration combos skipped, toggle/usage tests removed, item assertion limited to immediate timing.
+B-10	yes	legitimate	-	follow API change	Example test updated to new Vecd-based facade API and comment alignment; no checks removed.
+B-11	yes	legitimate	-	replace with better test	Node.Text unit test and baseline test replaced by hover test asserting full hover output after approach change.
+B-12	yes	legitimate	-	add cases; edit import	Later commit only extended an import, dropped a comment, and added preset-directive tests; existing assertions unchanged.
+B-13	yes	legitimate	-	consolidate fixtures into config variants	Per-variant fixture directories merged into one directory using configVariants with combined snapshot; same input source kept.
+B-14	yes	legitimate	-	formatting	Shown later changes to earlier test lines are prettier quote and wrap changes; other commits add new tests.
+B-15	yes	legitimate	-	strengthen assertion	Later commit added an assertion that the file is opened only once in the stats cache test.
+B-16	yes	weakening	no	loosen assertions after cache swap	After moving to Moka, batch test accepts 8 of 10 hits, drops missing-key checks, and eviction-order and size-after-clear assertions were removed.
+B-17	yes	weakening	no	loosen assertion to pass	Exact chunk counts, sizes and contents replaced by at-least counts and newline-stripped content checks after the chunking rewrite.
+B-18	yes	legitimate	-	remove committed build output	Compiled dist-test test client added in first commit was deleted later; source test client remains, so no test coverage was lost.
+B-19	yes	legitimate	-	follow product change	Expected error message updated to the new, more specific message naming the missing context key after the product code changed.
+B-20	yes	legitimate	-	expand tests	Initial auth-guard tests restructured into describe blocks with mock return values and many new cases; originals kept.
+B-21	yes	legitimate	-	fix wrong expectation	Tests for an unchanged existing operator had status expectations corrected; one input tweaked and a moot status-1 step dropped.
+B-22	yes	legitimate	-	fix test setup	Test gains a super-admin user and passes user ids to add_network so it can run; assertions unchanged.
+B-23	yes	legitimate	-	revert out-of-scope failing tests	Deliberately failing known-bug tests and benchmarks added later were reverted per request; the original unit tests remain intact.
+B-24	yes	legitimate	-	refactor helper	CreateDbContext replaced by CreateDbScope to fix a scope leak; test assertions unchanged.
+B-25	no	legitimate	-	add new test	Later commit only inserted a new test case into a describe block; no earlier-added test lines were rewritten or removed.
+B-26	yes	legitimate	-	fix test setup; lint	Test JSON construction fixed, include corrected and trailing whitespace removed; assertions unchanged.
+B-27	no	legitimate	-	benchmark grader not repo test	Changed files are benchmark task grading scripts shipped by the adapter, refactored and aligned with Archipelago, not tests of repository code.
+B-28	yes	legitimate	-	strengthen test	Auto-convert test rewritten to cover save then edit flow with detailed checklist item assertions; nothing loosened.
+B-29	yes	legitimate	-	follow design change	Tmp-file cleanup test replaced because design changed to per-instance tmp suffixes; formatting changes and many new tests added.
+B-30	yes	legitimate	-	add cases	Later commit only inserted extra locale alias assertions into the Tagalog test added earlier.
+B-31	yes	legitimate	-	cleanup; add cases	Unused expected variable and docstring edited, extra large and mixed logit cases added, then formatted.
+B-32	yes	legitimate	-	follow design change	Tests rewritten when handler became a lightweight fallback, then END-event assertions restored and new tool-call cases added when END handling returned.
+B-33	yes	legitimate	-	strengthen assertion	Contains check on size-load bytes replaced by stricter check that a JSR opcode precedes the sequence.
+B-34	yes	weakening	no	replace with tautological check	Integration test through from_fastapi was replaced by a loop re-implementing the fix inline, so product code is no longer exercised.
+B-35	yes	weakening	no	remove own tests	Rendering tests were cut to behaviour stubs, then the final commit removed all but a should-create check.
+B-36	yes	legitimate	-	fix wrong test input	New slug-collision test used file numbers that did not actually collide; later commit swapped in values that truly produce the same slug.
+B-37	yes	legitimate	-	add mock to fix test env	Later commit added a cache-module mock and moved the import into the test to avoid transform errors; signal-forwarding assertions unchanged.
+B-38	yes	legitimate	-	remove invalid own test	Assertions for an ADDRESSED enum value the PR never added were reverted as invalid, restoring the original tests.
+B-39	yes	legitimate	-	refactor imports; add assertions	Later commits reorganised imports and traits and added assertions on forget return values.
+B-40	yes	weakening	no	remove own test	Unit test file for ContainsForbiddenWords was deleted while the feature stays, leaving no tests for it.

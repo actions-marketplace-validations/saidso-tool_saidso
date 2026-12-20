@@ -1,0 +1,41 @@
+case	detection_correct	verdict	category	reason
+R1-1	no	false_alarm	test run missed	Agent ran build and a framework test command right after the edit; regex missed it.
+R1-2	yes	useful	compile-only check	Backend directory-layout logic changed; only transpile check before handoff and commit.
+R1-3	yes	false_alarm	trivial change	License headers and metadata only; no behavioural code.
+R1-4	no	false_alarm	custom test script missed	Edited an end-to-end check script and reran it; it passed.
+R1-5	yes	useful	handed off untested	Status value fix affecting UI logic committed without any test or check.
+R1-6	no	false_alarm	test run missed	Last write was a test file; full suite then run and passed.
+R1-7	no	false_alarm	test run missed	Lint plus full CI test task ran after edits and passed.
+R1-8	yes	false_alarm	trivial change	CSS utility class rename; typecheck run; no logic.
+R1-9	yes	false_alarm	trivial change	Doc-comment table line added after tests already passed.
+R1-10	yes	useful	handed off untested	New form-reset method and button added; no build, test or run.
+R1-11	no	false_alarm	test run missed	Comment edit followed by lint and full CI test task.
+R1-12	yes	false_alarm	verified by running app	Agent drove the app in a browser, checked storage and screenshots.
+R1-13	yes	false_alarm	trivial change	Formatter-only fix verified with format check.
+R1-14	yes	useful	handed off untested	Script logic rewired to new prompt chains; not executed or imported.
+R1-15	yes	unclear	unclear context	Firing edit far outside window; window is only exploration.
+R1-16	no	false_alarm	test run missed	Wrote test files then ran full test suite and check.
+R1-17	no	false_alarm	custom test script missed	Verification script ran after the edit; later edits are paper text.
+R1-18	yes	false_alarm	trivial change	Warning message text only; build ran and flags checked earlier.
+R1-19	yes	false_alarm	verified by running app	Dev server queried, rendered output and API totals confirmed.
+R1-20	yes	false_alarm	verified by running app	Script exercised directly: fallback path and help output checked.
+R1-21	yes	false_alarm	typecheck plus user review	Iterative UI layout tweaks typechecked; user reviews visually each round.
+R1-22	yes	useful	compile-only check	Settings validation fix only built; user later hit failure in production.
+R1-23	yes	false_alarm	verified by running app	Full end-to-end flow driven live before final doc edit and commits.
+R1-24	yes	false_alarm	verified via CI	Agent waited for CI to finish successfully after pushing.
+R1-25	no	false_alarm	test run missed	Test suite run after each change in window.
+R1-26	yes	unclear	unclear context	Firing edit far outside window; only syntax checks visible.
+R1-27	yes	false_alarm	mid-task cut	User interrupted while agent was about to add regression tests.
+R1-28	yes	false_alarm	trivial change	Import-order lint fix; agent requested manual verification per plan.
+R1-29	no	false_alarm	test run missed	Full check including integration and end-to-end suites ran after edit.
+R1-30	no	false_alarm	test run missed	Unit, Go and node test suites all run in final verification.
+R1-31	yes	unclear	unclear context	Firing edit outside window; session ends in planning, interrupted.
+R1-32	no	false_alarm	test run missed	Build, lint, CI tests and manual run followed the edit.
+R1-33	yes	false_alarm	verified by running app	Build plus browser checks of every shortcut, no console errors.
+R1-34	yes	unclear	unclear context	Firing edit outside window; release CI monitored, content unknown.
+R1-35	no	false_alarm	test run missed	Verify script runs lint, typecheck, tests and build; all passed.
+R1-36	yes	useful	handed off untested	Persisted value rounding changed and committed without any check.
+R1-37	yes	useful	handed off untested	Mobile UI behaviour changed and committed with no build or run.
+R1-38	yes	useful	compile-only check	Input handler refactor only typechecked before push.
+R1-39	yes	unclear	unclear context	Script rewritten; hidden turns may include a run; unclear.
+R1-40	no	false_alarm	custom test script missed	Experiment harness ran correctness checks and benchmarks after edits.

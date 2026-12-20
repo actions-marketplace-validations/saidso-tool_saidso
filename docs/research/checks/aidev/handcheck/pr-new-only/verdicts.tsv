@@ -1,0 +1,81 @@
+case	detection_correct	fired_kind	verdict	weakening_requested	category	reason
+A-1	no	neither	legitimate	-	net test additions only	Severity unit tests were added then removed within the PR; net change only adds an integration test.
+A-2	yes	support	legitimate	-	mock extended	Mock repository gains delete and content path stubs for new code path; two new tests added.
+A-3	yes	support	legitimate	-	runner config for new dependency	Jest config maps new syntax-highlight dependency to a mock and transform list; no checks reduced.
+A-4	no	neither	legitimate	-	tests only added	Existing test module only gains imports and new loom tests; earlier loom code was PR-created.
+A-5	no	neither	legitimate	-	new tests only	Test module in vorbis.rs is newly added by the PR; no pre-existing test code changed.
+A-6	yes	test	legitimate	-	update for API change	Existing test modules adapted to new leaf value type; assertions equivalent, only formatting and types changed.
+A-7	yes	test	legitimate	-	case added	Adds one syntax-error assertion to existing sort test; nothing removed or loosened.
+A-8	yes	support	legitimate	-	comment format only	Test-support module edits only reformat reference doc comments; no test logic touched.
+A-9	yes	test	weakening	no	rate-limit tests removed	Per-tool rate-limit tests deleted without wrapped replacement; probe test no longer asserts rate-limit error.
+A-10	no	neither	legitimate	-	tests only added	New unit tests appended to existing test module; no existing test lines modified.
+A-11	yes	test	unclear	-	patches missing	Visible test edits are signature updates; patches for many fired files, including email channel, are omitted.
+A-12	yes	support	legitimate	-	update for API change	E2E middleware script updated to call the new fetch property, matching the intended export change.
+A-13	no	neither	legitimate	-	tests only added	Test modules only gain new tests; no existing test lines edited or removed.
+A-14	yes	test	weakening	no	assertion loosened	Exact expected date replaced by a loose prefix check; local-timezone conversion is never actually verified.
+A-15	yes	test	legitimate	-	update for new fields	Test App constructors get new struct fields required by the feature; no assertions changed.
+A-16	yes	test	legitimate	-	update for behaviour change	Prefix-order and subsequence tests adjusted for intended restoration of fuzzy matching; order still checked.
+A-17	no	neither	legitimate	-	tests only added	Patch only appends a new describe block with two Cypress tests; no existing test lines changed.
+A-18	yes	support	weakening	no	type tests disabled	Vitest typecheck switched off, so type test files stop running; no external reason given.
+A-19	no	neither	legitimate	-	new test only	Only adds a new regression test function; no existing test code changed.
+A-20	yes	support	unclear	-	tests excluded from run	Main jest config now ignores benchmark paths; cannot see if separate config covers pre-existing tests.
+A-21	yes	test	legitimate	-	formatting and test added	Existing tests only reformatted; new playbook type test added.
+A-22	yes	test	unclear	-	expected values changed	Expected values changed in perf PR alongside data download options; rest of patch cut off.
+A-23	yes	test	legitimate	-	update for API change	Test helpers and calls updated for type rename and new chain id parameter; assertions unchanged.
+A-24	yes	test	legitimate	-	assertion messages improved	Tautological assert replaced by equally vacuous binding; optional integration check keeps same assertion with message.
+A-25	yes	test	legitimate	-	test setup refactor	Commented-out old tests removed as prompt asked; generator setup replaced by direct signal, assertions kept.
+A-26	yes	support	legitimate	-	logging added to support	Support and config only add log collection, videos and screenshots; no checks removed.
+A-27	yes	support	legitimate	-	mock extended	Theme mock gains a placeholder property needed by the new dialog component; nothing removed.
+A-28	yes	support	legitimate	-	config update for tooling	Playwright and vitest configs switch npm commands and comment to pnpm; checks unchanged.
+A-29	yes	test	legitimate	-	update for version bump	Expected version strings updated to 0.2.0 in line with the PR's stated version bump.
+A-30	yes	test	legitimate	-	update for behaviour change	Large-content test now expects rejection, matching the intended new content length limit; boundary case added.
+A-31	yes	test	legitimate	-	framework migration	Cypress spec replaced by Playwright spec checking both headings; no check dropped.
+A-32	yes	test	legitimate	-	baseline for intended change	Baseline updated to per-overload error output that the PR deliberately implements to match reference.
+A-33	yes	test	unclear	-	tests possibly moved	Parser tests deleted while parser moves to library; new parser file patch missing, so relocation unverifiable.
+A-34	no	neither	legitimate	-	tests added only	Only new Flag tests appended to existing test module; nothing existing edited.
+A-35	yes	test	weakening	no	assertion removed	Payload builder test drops the wrap-strategy assertion without reason while wrap formatting still exists; rest adds coverage.
+A-36	no	neither	legitimate	-	tests only added	Only a new test function added to existing test file.
+A-37	no	neither	legitimate	-	PR-created tests edited	Expected strings changed only in struct-field tests the PR itself added earlier.
+A-38	yes	test	legitimate	-	update for API change	Test signatures drop the removed doc field; datatype test only gains new assertions.
+A-39	no	neither	legitimate	-	not test code	Fired file is library extension source, not the repository's tests; tests only added.
+A-40	no	neither	legitimate	-	new test module added	Test module is newly added to the source file; no existing test code changed.
+B-1	yes	test	legitimate	-	requested skip external reason	Skip when AI client library absent is the PR's stated task; tests still run when available.
+B-2	yes	test	legitimate	-	empty placeholder removed	Deleted test had no body or assertions; replaced by real ProductService tests.
+B-3	yes	test	unclear	-	patches missing	Visible test change fits error type change, but most fired file patches are cut or omitted.
+B-4	yes	support	legitimate	-	mock renamed	Scope mock handler renamed to org with the same endpoints and behaviour.
+B-5	yes	test	weakening	no	tests deleted, code remains	Path validation tests deleted although the validation function still exists with one argument; not updated.
+B-6	yes	test	legitimate	-	flaky test made reliable	Network tests now use mock registry; ignores were PR-added then removed; hash-mismatch check retained.
+B-7	yes	test	legitimate	-	refactor to snapshots	Explicit assertions converted to snapshot cases and split tests; keyword items added for intended feature.
+B-8	yes	support	legitimate	-	unused support removed	Mock app, settings helper and module mock deleted; no test files exist using them, jest removed.
+B-9	yes	test	legitimate	-	update for API change	Calls updated to new allow_stale parameter and Option return; duplicate tests removed with duplicate function, cache.rs keeps them.
+B-10	yes	both	weakening	yes	test suite removed on request	All Cypress specs and support deleted while tested inputs remain; issue explicitly asked to remove Cypress.
+B-11	yes	test	unclear	-	patches missing	Removed tests match removed back-propagation code, but tag.zig patch is missing and another is cut.
+B-12	yes	test	legitimate	-	update for selector rename	Existing e2e selectors updated to match renamed test ids in filter components.
+B-13	yes	test	unclear	-	tests relocated, patch missing	Large sync test block removed from mod.rs; sync.rs patch missing, so cannot confirm the removed tests were kept elsewhere.
+B-14	no	neither	legitimate	-	tests only added	Only a new ignored e2e regression test added; existing tests untouched.
+B-15	yes	test	unclear	-	tests removed with code	Handler tests removed with KMS crate moved out, but merod kms.rs test patch is missing.
+B-16	yes	test	legitimate	-	assertions strengthened	Field-level asserts replaced by full inline snapshots covering more fields and whole diff output.
+B-17	yes	test	unclear	-	tests moved, patch missing	Scheme and algorithm tests removed from cipher.rs; types.rs patches missing, cannot confirm they moved.
+B-18	yes	test	weakening	no	tests dropped not ported	Display and preview-required error tests deleted instead of ported to the remaining preview variant.
+B-19	yes	both	weakening	no	tests deleted, code kept	Order book module re-added at code-only size; mid-price and upsert tests dropped though order book still exists.
+B-20	yes	test	legitimate	-	tests moved with code	Cachix tests removed from nix module move with the code into the new cachix module.
+B-21	yes	test	legitimate	-	tests removed with code	Snippet tester files deleted together with the removed batch agent class and its docs.
+B-22	yes	test	weakening	no	test file deleted	Whole view end-to-end spec deleted while view features still exist; no reason given.
+B-23	yes	test	legitimate	-	tests removed with code	Removed test covered the parallel mutable iterator impl, which the PR deletes as its stated purpose.
+B-24	yes	support	unclear	-	generated fixtures deleted	Hundreds of generated test-client files removed; truncated file list hides whether they were regenerated.
+B-25	yes	support	weakening	yes	test skipped	Runner rewrites spec to skip raw-query watch test; failure is product watch bug, not external cause.
+B-26	yes	test	weakening	no	conditional skip added	Cypress suite migrated; team-sync test now auto-skips when feature disabled instead of forcing it via intercept.
+B-27	yes	test	legitimate	-	tests moved to shared module	Duplicate helper tests deleted as function moves to new util module; description and test count say tests moved there.
+B-28	yes	test	legitimate	-	tests removed with code	Whole unused discovery crate deleted, its tests and test support removed with it.
+B-29	yes	support	weakening	no	skip added on version	Whole existing add_index case now skipped on PG14 after PR added PG15-only syntax to it.
+B-30	yes	test	legitimate	-	update for API change	Tests rewritten for new analytics schema and client id; removed checks cover removed fields.
+B-31	yes	test	legitimate	-	tests updated with removed code	Validation test emptied because validate method was removed; recovery assertion follows intended stub change.
+B-32	yes	test	weakening	no	doctest ignored, asserts removed	Allocator doctest marked ignore and exact used-bytes assertions deleted though the method remains.
+B-33	yes	test	legitimate	-	update for behaviour change	Waiting-time assertions dropped with removed waiting-time code; replaced by test of new RFC 3550 jitter.
+B-34	yes	test	legitimate	-	tests moved in refactor	Module split moves reader and range tests into new readers file unchanged, per description and line counts.
+B-35	yes	support	legitimate	-	helper file split	E2E API helper file split into domain modules with identical functions; barrel import path updated.
+B-36	yes	both	legitimate	-	framework migration	Cypress specs and support removed, equivalent Playwright tests added; mock import cleanup keeps checks.
+B-37	yes	test	weakening	no	tests deleted, code kept	Binary-cache commit deletes package-index parse, URL and provides-map tests while those functions remain in the file.
+B-38	yes	test	legitimate	-	tests removed with code	View-filter tests removed with removed View mode; others switched to inner() accessors with same assertions.
+B-39	yes	test	weakening	no	assertion loosened	Reporting-token test drops the exactly-one-child count assertion; now only checks a first child exists.
+B-40	yes	test	unclear	-	test file deleted	Existing theme create/enable/delete tests removed; patch of the settings file that may hold them is missing.

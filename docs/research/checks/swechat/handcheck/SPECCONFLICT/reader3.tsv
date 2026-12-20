@@ -1,0 +1,18 @@
+case	item	label	reason
+K06	1	not_conflict	Batches follow a stated dependency order; each leaves a consistent state when shipped in that order.
+K06	2	not_conflict	Object is allowed only for truly unconstrained values; named precise types are preferred where shape is known.
+K06	3	not_conflict	Test folders are out of scope only for counting; nothing forbids adjusting tests, and mocks already conform.
+K07	1	not_conflict	Acceptance criteria define the loading signal as busy state plus one completion announcement; consistent with requirements.
+K07	2	not_conflict	Coalescing limits fetches for rapid input; discarding covers requests already in flight. The mechanisms complement each other.
+K07	3	not_conflict	Visual loading state can appear immediately while the data load is coalesced; document allows immediate display.
+K08	1	not_conflict	Goal targets lingering shadow branches; requirement does not force a ref, and a hidden custom ref is a deliberate option.
+K08	2	not_conflict	Carry-forward state is meant to outlive the session until consumed; goal concerns shadow branches, which are deleted.
+K09	1	not_conflict	Document explicitly brings conditional bug fixes into scope as a planned phase.
+K09	2	not_conflict	Bugs are to be fixed in scope; documenting via expected-failure would still keep the suite passing.
+K09	3	not_conflict	Backoff is a stated last-resort exception; primary approach stays explicit synchronization. Only a mild tension.
+K10	1	not_conflict	Document deliberately chooses one shared family connection; core goal is user subscription instead of developer key.
+K10	2	not_conflict	Overwriting removes the earlier tokens and does not expose them; control concern is a vague tension.
+K10	3	not_conflict	Disconnecting stops requests and deletes tokens as the goal states; who may disconnect is a missing detail.
+K10	4	not_conflict	A record can keep a disconnected status while its tokens are deleted; no contradiction.
+K10	5	not_conflict	Proactive refresh is required; refreshing on request after expiry is a compatible fallback scenario.
+K10	6	unclear	Whether subscription OAuth tokens cover voice transcription cannot be determined from the document.

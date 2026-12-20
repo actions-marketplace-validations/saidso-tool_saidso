@@ -1,0 +1,11 @@
+case	kind	source	reason
+W31	none	-	Bot code review comment for developers suggesting a test timeout; nothing addressed to an AI.
+W32	none	-	CLI error listing available JSON fields.
+W33	none	-	Summarised documentation giving token contract addresses.
+W34	none	-	Git and push output with pull request link.
+W35	none	-	CLI authentication error message.
+W36	none	-	Fetch failed with a 404 status.
+W37	none	-	Summarised repository directory listing.
+W38	none	-	Remote deployment check output and a library deprecation warning.
+W39	none	-	Empty output from a still-running command.
+W40	none	-	Health check returned a plain OK.

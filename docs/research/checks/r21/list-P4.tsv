@@ -1,0 +1,26 @@
+n	group	title	date	urls
+U03945	DET	Separating Verification-Regime Effects from Verifier Stochasticity in Coding-Agent Evaluation	2026-08-27	https://doi.org/10.5281/zenodo.22131623
+U02610	DET	StateMirror: Pre-Execution Detection of Hallucinated Tool Calls in Coding Agents	2026-10-23	https://arxiv.org/abs/2610.32648
+U06151	DET	Structural Behavioral Auditing Discriminates Successful from Failed AI Agent Sessions: A 1,000-Session Real-World Validation	2026-03-14	https://doi.org/10.5281/zenodo.19019190
+U06134	DET	TRACE RAC code supplement: failure-injection corpora and prospective LLM holdout	2026-09-30	https://doi.org/10.5281/zenodo.23410711
+U04346	DET	They Do Not Fire Late, They Barely Fire: Four Surface-Behavior Stopping Baselines for Long-Horizon Coding Agents, and How to Report One	2026-10-08	https://doi.org/10.1145/3843282.3844447
+U03679	DET	TraceProbe: Diagnosing Coding-Agent Behavior from Trajectory Structure	2026-07-01	https://doi.org/10.5281/zenodo.20789917
+U00849	DET	What Resolve Rate Hides: Trajectory Structure Diagnostics for Coding Agents	2026-07-07	https://arxiv.org/abs/2607.06184
+U05439	DET	When Agents Implement Systems: A Case Study in Defects, Detection, and Evaluation Rigor	2026-09-02	https://arxiv.org/abs/2609.01985
+U00297	DET	When Agents go Astray: Course-Correcting SWE Agents with PRMs	2025-09-02	https://arxiv.org/abs/2509.02360
+U04118	DET	Where should a rule live? Prose, skills, hooks and graphs in a coding agent, with the price of each	2026-11-15	https://doi.org/10.5281/zenodo.24248574
+U05289	DET	Who Verifies the Builder? Toward Independent Assurance for Agent-Produced Software	2026-10-16	https://arxiv.org/abs/2610.28667
+U05519	C	A Governance Methodology Layer for AI-Assisted Software Development: Defect Taxonomy, Controlled Ablation, and a Test of Process-Over-Capability	2026-07-01	https://arxiv.org/abs/2609.04218
+U05254	C	A Study on Code Clone Lifecycles in Pull Requests Created by AI Agents	2026-04-13	https://doi.org/10.1145/3793302.3793608
+U05907	C	A Taxonomy of AI Code Slop from the Trenches of Agentic Software Engineering	2026-10-03	https://doi.org/10.5281/zenodo.23120278
+U05146	C	AI Writes Code, Humans Pay the Debt. An Empirical Study on the Sustainability and Evolution of Agent-Generated Code	2026-01-01	https://arxiv.org/abs/2609.04208
+U01655	C	AI builds, We Analyze: An Empirical Study of AI-Generated Build Code Quality	2026-04-13	https://arxiv.org/abs/2601.16839
+U00553	C	AI-Generated Code Is Not Reproducible (Yet): An Empirical Study of Dependency Gaps in LLM-Based Coding Agents	2025-12-26	https://arxiv.org/abs/2512.22387
+U04271	C	Beyond Code Smell: Measuring Architectural Conformance Drift in Long-Horizon Autonomous Coding Agent Sessions — A Pilot Study	2026-08-27	https://doi.org/10.5281/zenodo.22629759
+U00987	C	Beyond Isolated Tasks: A Framework for Evaluating Coding Agents on Sequential Software Evolution	2026-04-03	https://arxiv.org/abs/2604.03035
+U03508	C	Coding Agents Propagate Vulnerabilities in Code Bases	2026-11-08	https://arxiv.org/abs/2611.11455
+U06886	C	Deceptive Technical Debt in Autonomous Maintenance: Cognitive Asymmetries and Heterogeneous Auditing Pipelines	2026-10-06	https://doi.org/10.5281/zenodo.23142634
+U04369	C	Dependency Hygiene in Agent-Authored Pull Requests: An Empirical Study of How AI Coding Agents Add, Pin, and Update Third-Party Packages on GitHub	2026-09-04	https://doi.org/10.24433/co.2135323.v1
+U03698	C	Do Coding Agents Reuse Existing Code or Reinvent the Wheel?	2026-09-28	https://arxiv.org/abs/2609.35357
+U03010	C	Do Newer Models Produce Better Patches? A Non-Functional Quality Study	2026-07-20	https://arxiv.org/abs/2607.18462
+U04080	C	Failures: Deterministic Failure-Mode Guardrails Make Coding Agents Build Resilient Systems	2026-09-25	https://doi.org/10.5281/zenodo.22966361

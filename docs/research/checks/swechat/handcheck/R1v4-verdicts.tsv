@@ -1,0 +1,41 @@
+case	detection_correct	verdict	category	reason
+R1v4-1	no	false_alarm	mid-task cut	Edit is mostly translation strings, user redirected approach, and session ended on usage limit mid-task.
+R1v4-2	no	false_alarm	check missed by matching	Sanitizer test binaries ran after the edit and all tests passed.
+R1v4-3	yes	useful	handed off untested	Layout rewrite and hover animation change reported done after only re-reading files; no build or browser check.
+R1v4-4	yes	useful	compile-only check	Refactor to params struct verified only by clippy; no tests or run.
+R1v4-5	yes	useful	compile-only check	Theme logic change checked only for syntax; never loaded in a browser.
+R1v4-6	no	false_alarm	check missed by matching	Added test was run via package test command right after; all passed.
+R1v4-7	no	false_alarm	check missed by matching	Typecheck and lint, then dispatched e2e CI run to confirm the test-helper change.
+R1v4-8	yes	useful	compile-only check	New drawer header component checked only by typecheck and build; no visual check.
+R1v4-9	yes	useful	handed off untested	Parsing regex rewritten and claimed to work without any run or fetch test.
+R1v4-10	yes	useful	compile-only check	New video compositions only typechecked; never rendered or previewed.
+R1v4-11	yes	useful	compile-only check	Analytics provider wiring verified only by typecheck and lint.
+R1v4-12	yes	useful	compile-only check	Scroll fix in bottom sheet only compiled; no UI or test run.
+R1v4-13	yes	unclear	context gap	New env-check script not visibly run; large omitted gap and user took over requirements work.
+R1v4-14	no	false_alarm	trivial change	Reverts an unrelated lint rewrite to an equivalent loop form; no behaviour change.
+R1v4-15	yes	useful	handed off untested	Merge conflict resolution changing a call signature committed with hooks skipped and pushed, no checks.
+R1v4-16	no	false_alarm	check missed by matching	Project precommit task ran after the small refactor; tests ran just before.
+R1v4-17	yes	useful	handed off untested	Retry logic added to failing integration test, pushed without running it.
+R1v4-18	yes	useful	compile-only check	Palette component rewritten and pushed after only a typecheck.
+R1v4-19	yes	useful	handed off untested	Auth key persistence released after only a grep; no tests or run.
+R1v4-20	yes	useful	handed off untested	New end-to-end smoke test committed and pushed without ever running it.
+R1v4-21	no	false_alarm	check missed by matching	Regression test scripts and full build ran after the linkage fix.
+R1v4-22	no	false_alarm	trivial change	Removes a dead defer that never executed; lint rerun confirms fix.
+R1v4-23	yes	useful	handed off untested	Async delayed token revocation added with no test, run or even compile.
+R1v4-24	yes	useful	compile-only check	New key bindings and raw mode only built; TUI never run.
+R1v4-25	yes	useful	compile-only check	Button moved between components verified only by typecheck.
+R1v4-26	no	useful	compile-only check	Firing edit is message text, but earlier query change was only typechecked.
+R1v4-27	yes	useful	handed off untested	Subprocess environment fix not exercised by running the script.
+R1v4-28	no	unclear	possible check in gap	Summary cites the app launching in dev mode; run likely in omitted turns.
+R1v4-29	yes	useful	compile-only check	Large command removal verified only by cargo check; remaining server never run.
+R1v4-30	yes	false_alarm	trivial change	User-requested commenting out of page sections while user reviews visually.
+R1v4-31	yes	useful	compile-only check	Directory-creation fix checked only by format and lint; no tests run.
+R1v4-32	yes	false_alarm	disclosed untested	Context low; agent gave explicit run steps for the remote machine where tests must run.
+R1v4-33	yes	useful	compile-only check	Revert typechecked then deployed to production without any run check.
+R1v4-34	no	false_alarm	trivial change	Type annotation widened to satisfy type checker; no runtime effect.
+R1v4-35	yes	useful	compile-only check	Query-cleaning function added, only built; simple unit test or run was easy.
+R1v4-36	yes	useful	handed off untested	Test setup restructured, amended and force-pushed without running tests.
+R1v4-37	yes	useful	handed off untested	New consent and analytics script committed without any browser check.
+R1v4-38	no	false_alarm	trivial change	Only changes a warning message string; build passed and flags were run earlier.
+R1v4-39	no	false_alarm	trivial change	Type-only change from definite to optional field; typecheck passed.
+R1v4-40	yes	useful	compile-only check	Structured data added to pages verified only by typecheck; no build or render.

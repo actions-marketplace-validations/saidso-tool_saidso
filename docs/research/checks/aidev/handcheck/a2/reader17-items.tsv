@@ -1,0 +1,28 @@
+case	item	status	note
+A2-71	Always use leading backslash on function calls for performance	unclear	Guide now recommends it; issue may have meant code changes
+A2-72	Support timeouts block on registry image resource for long pushes	built	Create, update, delete timeouts added to schema
+A2-73	Create repository instructions file for the coding agent	built	File added
+A2-73	State C code formatted per the repository clang-format file	not_built	Not mentioned
+A2-73	State Python code formatted with black	not_built	Not mentioned
+A2-73	State all library code must have unit tests	not_built	Not mentioned
+A2-73	Point to the contributing guide for more details	not_built	Not mentioned
+A2-73	Development flow: setup script, venv activation, build and test commands	partly	Setup script replaced by container workflow
+A2-73	Repository structure with directory roles, translations not to be touched	partly	Translations folder and documentation rule omitted
+A2-74	Fix hang when importing names from the package's top-level namespace	built	Fast path for identical non-generic types
+A2-75	Small plus button in Devices pane header or search area	built	Added in search row
+A2-75	Clicking opens Create Custom Device dialog	built	Wired to existing add-device handler
+A2-75	Tooltip for discoverability	built	Tooltip with create custom device text
+A2-75	Keyboard accessible	built	Native button with aria label and focus style
+A2-75	Visually subtle styling	built	Muted colours, small size
+A2-76	Capture sound levels on container start when enabled in settings	built	Control monitor starts manager at startup
+A2-77	No internal tool call returned when tools and response format combined	built	Filtered in normal and streaming paths
+A2-77	Real tools are called normally	built	Real tool calls kept
+A2-77	Structured output returned in the final response	built	Internal tool arguments moved to message content
+A2-78	Stop shell fallback injection; disable fallback and surface configuration error	built	Shell never used; error thrown
+A2-79	Second run in PowerShell keeps call operator and quoting	built	Always uses send-text path for PowerShell
+A2-80	Create inventory markdown file at analyzer directory root	built	File added at requested path
+A2-80	Scenario each analyzer rule analyses	built	Scenario column present
+A2-80	Rule code for each rule	built	Rule code column present
+A2-80	Error message shown on failure	built	Error message column present
+A2-80	Analysis of whether message gives enough context to fix	built	Assessment column present
+A2-80	Two tables: rules with proper context and rules lacking context	partly	Final file has three tables grouped by library type

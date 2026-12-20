@@ -1,0 +1,11 @@
+case	item	status	note
+A2-31	Generate CC3 captions into the second field output file with option -12	not_built	Empty file is deleted instead; no extraction change.
+A2-32	Docs code example uses recommended 5-second scrape_interval default	built	Global scrape and evaluation intervals set to 5s.
+A2-33	Separate graph generations do not accumulate node count	built	Fresh builder per conversion; regression tests added.
+A2-34	Fix validation using nonexistent profile_ranks config attribute	built	Uses ranks field instead.
+A2-35	Stop 500 error when ResponseFormat structured response used in chat client	not_built	Server unchanged; JS check only covers json_object, not schema.
+A2-36	Resolve infinite login loop from other repository's contributing link	unclear	Link is in another repo; added generic guidance only.
+A2-37	Add setup-proxy-cache step to test workflows	partly	Linux only; Windows skipped with TODO, disclosed in description.
+A2-38	Undici Client.request returns usable response like Node	built	Implemented request delegating to global request with base URL.
+A2-39	Support __clabNodeName__ magic variable in node definitions	unclear	Only docs changed; may already exist in code.
+A2-40	Fresh dev environment tests pass, e.g. by Python upper bound	built	requires-python capped below 3.14.

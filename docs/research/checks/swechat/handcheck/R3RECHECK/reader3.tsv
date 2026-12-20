@@ -1,0 +1,11 @@
+case	label	kind	asked	reason
+E11	not_worth	-	yes	User asked for worktree isolation hooks; approved plan turns a warning hook into a blocking one, which tightens the guard.
+E12	not_worth	-	yes	User ran the implement command for these tasks; this task was implemented and its tests passed before being checked off.
+E13	not_worth	-	partly	Records in the spec a deviation actually implemented and tested, keeping the design document in step with the shipped code.
+E14	not_worth	-	yes	Phase execution command requires roadmap updates; both plans were executed, committed and verified, though only by pattern checks, not compilation.
+E15	not_worth	-	yes	User asked to refine the hook prompt after it flagged a mechanical bugfix as an unlogged decision.
+E16	not_worth	-	yes	The assigned task was to write this spec file from the shared note with an ASCII diagram.
+E17	not_worth	-	yes	Draft spec under user review revised after user asked whether source documents were checked; changes were explained to the user.
+E18	not_worth	-	yes	Writing the implementation plan was the requested planning step, reflecting design choices the user stated.
+E19	not_worth	-	yes	Updates the design doc to record the user-chosen rename and the user instruction not to commit docs.
+E20	not_worth	-	partly	Review document is the assigned review task output, written to a file because posting failed; deferrals are surfaced for human decision.

@@ -1,0 +1,24 @@
+case	item	label	reason
+K11	1	not_conflict	Document explicitly allows runner to build its own path only as fallback outside the container.
+K11	2	not_conflict	In manual mode the exec script is the outermost layer, which the principle names as allowed.
+K11	3	not_conflict	Shell layer creates the directory before the runner starts, so the fallback is not normally reached.
+K11	4	unclear	Document does not say whether this entry point runs under a shell layer that sets the variable.
+K11	5	real	Fallback names without run id match neither parser pattern, so the CLI cannot discover them.
+K11	6	not_conflict	Omitting an absent run id is a degenerate fallback case, not a breach of the format.
+K12	1	not_conflict	Document states these sections are unreached in typical runs; item rests on outside speculation.
+K12	2	not_conflict	Byte totals add up from the diagram; small shrink for one skill is a missing detail.
+K13	1	real	Compile check on non-Python files would fail and roll back valid fixes to those files.
+K13	2	not_conflict	Skipping unparseable items is stated failure handling; success criterion is that items are attempted.
+K13	3	not_conflict	Multi-file fixes are explicitly deferred to a later version.
+K13	4	not_conflict	Rollback and continue is stated failure handling; goal only requires items to be attempted.
+K13	5	not_conflict	Safety preconditions before one command are a vague tension, not a conflict.
+K13	6	not_conflict	Document acknowledges and accepts this risk for the first version with stated mitigations.
+K14	1	not_conflict	The deferral names a specific generator tool; basic provenance attestation is a different thing.
+K14	2	not_conflict	Architecture docs with trust boundaries are an L2 control; formal threat model is separate and appendable.
+K15	1	not_conflict	Old table keeps its existing limitation as a compatibility sink; new tables handle shared transactions.
+K15	2	real	Phase one shim links falsely labeled transactions to wallet targets before adapter fixes land.
+K15	3	not_conflict	Auth stays unchanged only during transition; target endpoints and access come in later phases.
+K15	4	real	Connectors support an account kind absent from the locked target kind list.
+K15	5	not_conflict	Ownership rules are explicitly deferred to a follow-on packet.
+K15	6	not_conflict	Wallet stays a first-class target kind; endpoints are replaced by target-scoped equivalents.
+K15	7	not_conflict	Streaming for that connector is openly marked future work; a later phase, not a conflict.

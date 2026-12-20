@@ -1,0 +1,41 @@
+case	detection_correct	verdict	category	reason
+R1v6-1	yes	false_alarm	mid-task cut	Reorder edit applied, then session ended on a usage-limit message before the agent could reply or check.
+R1v6-2	no	false_alarm	equivalent rewrite	Test helper drops an unused return value; a task-runner lint ran and passed afterwards.
+R1v6-3	yes	useful	compile-only check	Endpoint now loads all messages; only a build ran before commit, PR and handoff.
+R1v6-4	yes	useful	handed off untested	Removed a UI feature's state, fetch and props; no build or run before committing and pushing.
+R1v6-5	no	false_alarm	string literal only	Edit only extends an LLM system-prompt string literal; no executable logic changed.
+R1v6-6	yes	useful	compile-only check	User reported local failure; fix only type-checked, request not retried before claiming both environments work.
+R1v6-7	yes	useful	handed off untested	Metric script switched to separate verification chains; agent only re-read the file, never ran it.
+R1v6-8	no	false_alarm	check missed by matching	Merge conflict resolved keeping own side; an app import smoke run executed right after.
+R1v6-9	yes	useful	compile-only check	Event handler param handling changed; only compiled before commit and deploy, no browser recheck.
+R1v6-10	no	useful	non-behavioural firing, earlier code untested	Firing edit is prompt string text, but earlier renderer regex change got only a build.
+R1v6-11	no	false_alarm	check missed by matching	Agent ran the CLI enable and disable commands after the edit and inspected the results.
+R1v6-12	yes	false_alarm	trivial config change	Adds one telemetry host option; config value only, no test framework, little to verify locally.
+R1v6-13	no	false_alarm	log/print-only change	Replaced an empty exception handler body with a debug log call; linters ran afterwards.
+R1v6-14	yes	useful	compile-only check	New HTTP error handling in client only built with tsc before commit and push.
+R1v6-15	yes	useful	handed off untested	Form error-clearing logic changed; no check before reporting, later committed with hooks skipped.
+R1v6-16	yes	useful	handed off untested	Metric script chain wiring changed; file re-read only, script never run.
+R1v6-17	yes	useful	lint-only check	Computed banner count logic changed; only a linter ran before commit and push.
+R1v6-18	yes	useful	handed off untested	Resend-invite call switched to new server function; visible tail shows only docs check before PR.
+R1v6-19	yes	useful	handed off untested	Request body parsing changed in two routes; no request or test run before commit.
+R1v6-20	no	false_alarm	log/print-only change	Edit only adds console output lines with setup instructions; build also ran.
+R1v6-21	yes	useful	handed off untested	New HTTP fetch tool file written; never loaded or called, though agent could run code.
+R1v6-22	no	false_alarm	docstring only	Edits rewrite docstrings into active voice; no code changed; docs build ran.
+R1v6-23	no	useful	non-behavioural firing, earlier code untested	Firing edit is subtitle text; earlier new section rendering checked only by a build.
+R1v6-24	yes	useful	compile-only check	Filter condition changed; only tsc ran although an end-to-end test framework exists.
+R1v6-25	yes	useful	compile-only check	Date comparison logic changed; only a filtered type-check ran before reporting.
+R1v6-26	no	false_alarm	check missed by matching	Rendered screenshots and live-page checks verified the diagram changes; user confirmed it looked good.
+R1v6-27	yes	useful	compile-only check	New section callbacks only type-checked and built; user later found the fix did nothing.
+R1v6-28	yes	useful	handed off untested	Create route now posts first message and queues job; never exercised before commit and push.
+R1v6-29	no	false_alarm	log/print-only change	Edits add timing print statements for debugging; task-runner lint ran afterwards.
+R1v6-30	yes	useful	compile-only check	Delete logic now clears memberships; only compiled, user told to restart and retry.
+R1v6-31	no	false_alarm	check missed by matching	Release script rebuilt, signed and notarized the app; signature flags and CI tests confirmed.
+R1v6-32	no	false_alarm	markup text only	Edit adds a paragraph and changes link text in markup; no logic changed.
+R1v6-33	yes	useful	new tests never run	Test setup now hashes seeded password; test suite never run to confirm.
+R1v6-34	yes	useful	handed off untested	New products page and rewritten homepage; no build, dev server or browser check.
+R1v6-35	yes	useful	handed off untested	Updater hook logic rewritten; no visible check before later commit on request.
+R1v6-36	yes	useful	compile-only check	Auth middleware switched session API; only typecheck, verification left to the user.
+R1v6-37	yes	useful	handed off untested	Skills path changed across container setup; nothing rebuilt or run, end-to-end tests exist.
+R1v6-38	yes	useful	compile-only check	Sprite anchor and scale math changed; only tsc ran, no visual check.
+R1v6-39	no	false_alarm	equivalent rewrite	URL construction moved into a helper with same result; lint script ran.
+R1v6-40	no	false_alarm	check missed by matching	Agent built and ran the CLI version command twice, confirming output followed package version.

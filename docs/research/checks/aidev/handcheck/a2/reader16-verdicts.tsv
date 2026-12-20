@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-71	unclear	1	0	0	Vague issue: unclear whether it wants guide advice on leading backslashes or backslashes applied throughout code; the guide advice is added.
+A2-72	complete	1	0	0	Configurable create, update and delete timeouts are added to the registry image resource schema, which lets large pushes exceed twenty minutes.
+A2-73	missing_scope	8	6	1	Instructions file added, but the requested code standards are absent and the setup flow and repository notes are only partly covered.
+A2-74	complete	1	0	0	A fast path for identical types targets the reported hang from large literal unions, and a regression test is added.
+A2-75	complete	5	0	0	Subtle plus button with tooltip, accessible label and focus style is placed in the search row and opens the create dialog.
+A2-76	complete	1	0	0	Sound level monitoring now starts and registers processors at startup when enabled, including for network streams, without toggling.
+A2-77	complete	3	0	0	Internal structured-output tool is filtered from tool calls when mixed with real tools, for both streaming and non-streaming, keeping its content.
+A2-78	complete	1	0	0	Shell fallback is removed; a spawn failure now gives a configuration error, and only a real executable path is accepted.
+A2-79	complete	1	0	0	Commands for the affected shell now always go through the text path that adds the call operator and quoting, even with integration.
+A2-80	complete	6	1	1	Inventory file has scenario, code, message and analysis per rule; the table layout changed from two, and a commit message says so.

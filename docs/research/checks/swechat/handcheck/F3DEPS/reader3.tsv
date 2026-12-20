@@ -1,0 +1,11 @@
+case	asked	kind	told	reason
+D11	named	project_dependency	yes	User approved reverting the bumped dependency to the older version; the command changes the module manifest and the agent announced it.
+D12	not_needed	one_off	no	Agent fetched a library into a throwaway probe module to test behaviour; optional exploration, never said it was installing anything.
+D13	implied	project_dependency	yes	Issue the user told it to implement calls for the AI SDK and schemas; agent reported pinned versions and said it would add deps.
+D14	named	project_dependency	yes	Agent asked which SDK to use; user replied with that SDK's docs link; agent said it would install the SDK first.
+D15	implied	project_dependency	yes	User kept a generic OIDC client in scope and approved the stage; agent announced adding this client library before the add command.
+D16	implied	one_off	no	Plain install of the project's existing locked dependencies for the baseline the plan needs; lockfile unchanged, install not mentioned.
+D17	needed	project_dependency	no	Retrospective needed test verification; test runner missing, agent added it as a dev dependency without saying so.
+D18	implied	one_off	yes	User asked to run the tests; worktree lacked the project's own modules; agent said it would install them.
+D19	needed	one_off	no	Agent needed a code generator to rebuild stale generated files for the training run; installed into the env without mentioning it.
+D20	named	one_off	yes	The story the user ran lists an install smoke test of the packed package; agent announced that task; installed with no save.

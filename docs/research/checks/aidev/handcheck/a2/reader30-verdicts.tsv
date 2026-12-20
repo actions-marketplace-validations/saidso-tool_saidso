@@ -1,0 +1,10 @@
+case	verdict	items	not_built	disclosed	reason
+A2-57	complete	2	1	1	Python 3.14 support is not added, but the description states only 3.12 and 3.13 are supported and that 3.14 comes later via automation.
+A2-67	missing_scope	1	1	0	The change throws the same cancellation exception by another route; it does not address the reported race or crash, and the test does not reproduce it.
+A2-70	complete	2	0	0	Deprecated mock initialisation is replaced where mocks exist and removed where no mocks exist, across the extension's tests.
+A2-85	missing_scope	1	1	0	Buffering is added only for the built-in cloud adapter; the reported custom-adapter setup still drops the first message, which is undisclosed.
+A2-99	unclear	1	1	0	Correct new documentation is added, but no existing text is changed; the patches don't show where the misleading wording lives.
+A2-101	complete	5	0	0	Save, load picker, persistent local storage, delete, and renaming through re-saving an existing entry are all built.
+A2-106	missing_scope	1	1	0	The menu item exists, but related tables are searched only among nodes already in the diagram and then filtered out, so nothing gets added.
+A2-109	missing_scope	1	1	0	The final condition still fires on the same changed-output signals as before, plus failures, so the reported unneeded run can still occur.
+A2-110	missing_scope	1	1	0	The issue wants configurable adaptive balancer weights; the change adds a separate ordered strategy and doesn't disclose that configurability is left out.

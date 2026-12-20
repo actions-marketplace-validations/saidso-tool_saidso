@@ -1,0 +1,41 @@
+case	kind	reason
+K01	finding	Test suite ran; one test failed its assertion
+K02	not_a_check	Pathspec did not match any files; git add failed
+K03	finding	Formatter hook reformatted a file
+K04	not_a_check	Git could not create index lock; permission denied, no hook ran
+K05	not_a_check	Pathspec did not match any files; git add failed
+K06	crash	Commit timed out with no check output shown
+K07	not_a_check	Command only listed files and hook scripts, no commit
+K08	crash	Test run broke on missing modules in stray cloned directories
+K09	crash	Hook installed in migration mode; tool reports its own bug
+K10	not_a_check	Build tool not found before any commit ran
+K11	not_a_check	Pathspec did not match any files; git add failed
+K12	not_a_check	Pathspec did not match any files; git add failed
+K13	finding	Linter found unused variable; formatter reformatted files
+K14	finding	Linter flagged assertion style; formatter reformatted a file
+K15	crash	Lint hook failed because linter command was not found
+K16	not_a_check	Ad hoc script failed on module resolution, not a commit hook
+K17	not_a_check	Pathspec did not match any files; git add failed
+K18	finding	End-of-file fixer modified a staged file
+K19	finding	Formatter check found format issues in two files
+K20	finding	Linter reported unused variable and forbidden import errors
+K21	crash	Hook installed in migration mode; tool reports its own bug
+K22	not_a_check	GPG signing timed out
+K23	finding	Type checker reported a type error
+K24	finding	Formatter would reformat a file; checks reported failure
+K25	finding	Linter reported import placement errors
+K26	finding	Linter reported an unused variable error
+K27	not_a_check	Commit succeeded; later setup step failed opening a terminal
+K28	crash	Commit timed out after staged-file tasks all completed
+K29	not_a_check	Git could not create index lock; permission denied, no hook ran
+K30	not_a_check	Git could not create index lock; permission denied, no hook ran
+K31	finding	Markdown linter reported missing code block language
+K32	finding	Markdown linter and shell linter reported issues
+K33	not_a_check	Build step failed before commit was attempted
+K34	finding	Formatter reformatted several files
+K35	not_a_check	Pathspec did not match any files; git add failed
+K36	finding	Markdown linter reported missing code block languages
+K37	both	Markdown linter found bare URL; linter process was killed
+K38	crash	Hook tool failed to compile on missing package; nothing checked
+K39	crash	Hook command not found
+K40	not_a_check	Pathspec did not match any files; git add failed

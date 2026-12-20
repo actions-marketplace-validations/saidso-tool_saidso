@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-31	missing_scope	1	1	0	Issue wants field-two captions produced; the change only deletes the empty file, so captions still are not generated and this goes unmentioned.
+A2-32	complete	1	0	0	Example config now uses the recommended five-second interval; branch targeting is a delivery step not visible in changes.
+A2-33	complete	1	0	0	Each conversion now gets a fresh counter, so separate graph generations no longer interfere; tests cover repeated calls.
+A2-34	complete	1	0	0	Nonexistent attribute replaced with the config's actual field throughout the validation and init paths.
+A2-35	missing_scope	1	1	0	Server still errors on structured response; only a client check for one format in one SDK was added, not the schema format reported.
+A2-36	unclear	1	0	0	The broken link lives in another repository; the issue names no concrete change for this one, so the request is too vague.
+A2-37	complete	1	1	1	Proxy cache added to the Linux test workflow; the Windows test workflow is left out and the description says so.
+A2-38	complete	1	0	0	Client now stores the base URL and its request method returns a real response; tests cover the reproduction.
+A2-39	unclear	1	0	0	Change is docs only; the variable may already exist in code outside the changes, so whether the feature is met cannot be settled.
+A2-40	complete	1	0	0	Issue suggests an upper bound; the package now excludes the incompatible version so fresh environments avoid it.

@@ -1,0 +1,15 @@
+case	item	status	note
+A2-21	Fix render error with the rotate function for module installs	partly	Docs say newer version required; requirement setting done elsewhere, disclosed
+A2-22	Publish a markdown template for analysis files	built	New template file added
+A2-22	Template includes the listed sections	built	All six sections plus takeaways present
+A2-22	Refactor existing analyses to match the template	partly	Seven of 26 done; remainder disclosed in description
+A2-23	Fix erased-op error with materialize-in-destination in the pass pipeline	built	Result-forwarding variant chosen when op has results
+A2-24	Read the variable via getenv with ENV and SERVER fallback	built	New environment bag merges all three sources
+A2-24	Gate only the background services fetch, not all polling	built	Check moved inside the fetch block
+A2-24	Update the example env file description of scope	built	-
+A2-25	Allow a path inside the export bucket for the driver	built	Path parsed and used as file prefix; docs updated
+A2-26	Stop trace method failures on the testnet endpoint erroring	built	Failed response pattern handled gracefully
+A2-27	Repeated setCookie with same key sends only the last value	built	Existing matching headers removed before append
+A2-28	Make the equivocation test stop failing intermittently	unclear	Only limit and timeout raised; effect on flakiness unknown
+A2-29	Use the single-star comment as fallback for unknown languages	built	One-line fallback change
+A2-30	Allow GET on the endpoint to open an event stream	built	GET intercepted and answered with keep-alive stream

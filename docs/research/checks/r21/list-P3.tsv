@@ -1,0 +1,26 @@
+n	group	title	date	urls
+U04409	E	Merged While Red: Post-Merge Outcomes of 2,211 Agent-Authored Pull Requests in Open Source	2026-11-10	https://doi.org/10.5281/zenodo.24112055
+U03729	E	Rasoi: Visual Diffs for Evaluating Structural Changes Made by Coding Agents	2026-11-12	https://arxiv.org/abs/2611.16293
+U04736	E	The Self-Merge Illusion in Agentic Software Engineering: Separating Developer Proxy Commits from Maintainer Acceptance across 332,000 Pull Requests	2026-11-08	https://doi.org/10.5281/zenodo.24045993
+U05598	E	What the ratchet did not see: thirty days of an agentic software factory run by a non-programmer. An experience report on Rational Trains	2026-11-12	https://doi.org/10.5281/zenodo.24169185
+U02654	E	Who Approved This? Coding Agents, Human Accounts, and Merge-Gate Evidence at a Fintech Startup	2026-10-19	https://arxiv.org/abs/2610.28683
+U05684	RATE	AI-Assisted Development of a Regulated Brokerage Platform: Governance Failures, Incident-Driven Learning, and a Preliminary Taxonomy of AI Failure Modes	2026-01-01	https://doi.org/10.2139/ssrn.6473079
+U03653	RATE	Agent Sessions: Real Production Transcripts of an LLM Coding Agent	2026-10-27	https://doi.org/10.5281/zenodo.23712139
+U01660	RATE	Behind Agentic Pull Requests: An Empirical Study on Developer Interventions in AI Agent-Authored Pull Requests	2026-04-13	https://doi.org/10.1145/3793302.3793586
+U06449	RATE	Dataset: Why Are AI-Generated Pull Requests Discarded? A Preliminar Analysis Using the AIDev Dataset	2025-12-21	https://doi.org/10.5281/zenodo.18010730
+U03722	RATE	DevCorrect: What Developers Correct in Coding Agents, Mined by Gemma 4	2026-11-13	https://doi.org/10.34740/kaggle/w/126163
+U04683	RATE	Large-Scale Study of GitHub Copilot Trajectories	2026-10-23	https://arxiv.org/abs/2610.32313
+U01098	RATE	When AI Agents Touch CI/CD Configurations: Frequency and Success	2026-04-13	https://arxiv.org/abs/2601.17413
+U00362	RATE	Why AI Agents Still Need You: Findings from Developer-Agent Collaborations in the Wild	2025-11-16	https://arxiv.org/abs/2506.12347
+U02216	RATE	Why and When Agentic Pull Requests are (not) Accepted: An Exploratory Study	2026-04-13	https://doi.org/10.1145/3793302.3793571
+U03633	DET	A Localization Framework for Reasoning Faults in LLM-based Code Agents	2026-01-01	https://doi.org/10.13140/rg.2.2.10795.71204/1
+U04541	DET	AI-to-AI Code Reviews of GitHub Pull Requests	2026-01-01	https://arxiv.org/abs/2608.21311
+U05038	DET	Automated_Failure_Diagnosis_of_Coding_Agents	2026-06-30	https://doi.org/10.5281/zenodo.21052838
+U04332	DET	Checking a Coding Agent's Actions Against Its Authority from Outside the Agent: A Prospectively Frozen Laboratory Study and What It Could Not Conclude	2026-11-16	https://doi.org/10.5281/zenodo.24283085
+U04251	DET	Decision Models as Policy Gates for Coding Agents: Explicit Policy Boundaries Improve Detection and Reduce False Alarms	2026-11-01	https://arxiv.org/abs/2611.02155
+U04591	DET	Different-Model Review and Repair Under Hidden-Test Evaluation	2026-08-31	https://doi.org/10.5281/zenodo.22212375
+U05336	DET	Do a Coding Model's Activations Warn of Test-Gaming Earlier than Its Text? A Pre-registered Test	2026-11-16	https://doi.org/10.5281/zenodo.24200117
+U05512	DET	Independent Verification as a Measurable Property of AI Coding Pipelines: Three Pre-Registered Studies	2026-07-31	https://doi.org/10.5281/zenodo.21721311
+U03770	DET	Learning When and How to Intervene: A Hindsight-Distilled Sentinel for Coding Agents	2026-09-30	https://arxiv.org/abs/2609.39957
+U04890	DET	Mechanical Gates over Model Consensus: Evidence-Governed Harness Engineering for Agentic Software Development	2026-07-16	https://doi.org/10.5281/zenodo.21390752
+U02653	DET	Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents	2026-09-17	https://arxiv.org/abs/2609.19587

@@ -1,0 +1,42 @@
+200	text/html	601468		https://www.anthropic.com/legal/consumer-terms
+200	text/html	992387		https://www.anthropic.com/legal/aup
+200	text/markdown	7142		https://code.claude.com/docs/en/legal-and-compliance.md
+200	text/markdown	36240		https://code.claude.com/docs/en/authentication.md
+200	text/markdown	29804		https://code.claude.com/docs/en/github-actions.md
+200	text/html	240238	https://code.claude.com/docs/en/agent-sdk	https://platform.claude.com/docs/en/agent-sdk/overview.md
+200	text/html	197852	https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan	https://support.claude.com/en/articles/15036540
+200	text/html	239765	https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan	https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan
+200	text/html	398378		https://openai.com/policies/row-terms-of-use/
+200	text/html	419405		https://openai.com/policies/eu-terms-of-use/
+200	text/html	372555		https://openai.com/policies/usage-policies/
+200	text/html	394879		https://openai.com/policies/service-terms/
+200	text/markdown	17334	https://learn.chatgpt.com/docs/auth.md	https://developers.openai.com/codex/auth.md
+200	text/markdown	8871	https://learn.chatgpt.com/docs/auth/ci-cd-auth.md	https://developers.openai.com/codex/auth/ci-cd-auth.md
+200	text/html	132663		https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+200	text/html	585199		https://policies.google.com/terms?hl=en
+200	text/html	516269		https://policies.google.com/terms/generative-ai?hl=en
+200	text/html	516588		https://policies.google.com/terms/generative-ai/use-policy?hl=en
+200	text/plain	6658		https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/resources/tos-privacy.md
+200	text/plain	8089		https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/resources/faq.md
+200	text/plain	9148		https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/resources/quota-and-pricing.md
+200	text/html	1181712		https://github.com/google-gemini/gemini-cli/discussions/20632
+200	text/html	89502	https://aistudio.google.com/docs/terms?auto_signin=false	https://ai.google.dev/gemini-api/terms
+200	text/html	133951		https://antigravity.google/terms
+200	text/html	367373		https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+200	text/html	171811		https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies
+200	text/plain	15927		https://raw.githubusercontent.com/github/copilot-sdk/main/README.md
+200	text/plain	1168		https://raw.githubusercontent.com/github/copilot-sdk/main/docs/auth/README.md
+200	text/html	133575		https://github.blog/changelog/2026-01-16-github-copilot-now-supports-opencode/
+200	text/html	106918		https://github.blog/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/
+200	text/html	230763		https://cursor.com/terms-of-service
+200	text/markdown	9308		https://cursor.com/docs/cli/headless.md
+200	text/markdown	125390		https://cursor.com/docs/sdk/typescript.md
+200	text/html	373632		https://developers.openai.com/siwc
+200	text/markdown	3400		https://developers.openai.com/siwc.md
+200	text/html	350236		https://openai.com/policies/sign-in-with-chatgpt-terms/
+200	text/html	439365		https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt
+200	text/markdown	7361		https://developers.openai.com/siwc/token-sharing-open-source.md
+200	text/markdown	2866		https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations.md
+200	text/markdown	394		https://developers.openai.com/siwc/request-client-id.md
+200	text/html	225213		https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account
+200	text/html	245480	https://support.claude.com/en/articles/18467110-offer-linked-billing-in-your-platform	https://support.claude.com/en/articles/18467110

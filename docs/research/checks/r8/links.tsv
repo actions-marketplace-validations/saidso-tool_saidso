@@ -1,0 +1,127 @@
+200	application/json	58480		https://api.github.com/repos/github/spec-kit/commits?path=templates/commands/converge.md
+200	application/pdf	4979166		https://arxiv.org/pdf/2602.17037v2
+200	application/pdf	6531706		https://arxiv.org/pdf/2607.03316v1
+200	text/html	314043		https://bito.ai/pricing/
+200	text/html	42372		https://codenotary.com/blog/agentmon-start-ai-agent-monitoring-for-developers-and-teams
+200	text/html	39724		https://codereview.withmartian.com/
+200	text/html	129352	https://cognition.com/blog/introducing-devin-2-2	https://cognition.ai/blog/introducing-devin-2-2
+200	text/html	164388	https://cognition.com/blog/testing-development	https://cognition.ai/blog/testing-development
+200	text/html	182581		https://cursor.com/blog/building-bugbot
+200	text/html	136869		https://cursor.com/blog/graphite
+200	text/html	143300		https://cursor.com/blog/may-2026-bugbot-changes
+200	text/html	110175		https://cursor.com/changelog/02-24-26
+200	text/html	891504		https://cursor.com/docs/bugbot
+200	text/markdown	40372		https://cursor.com/docs/bugbot.md
+200	text/markdown	1763		https://cursor.com/docs/bugbot/legacy-pricing.md
+200	text/html	325742		https://cursor.com/pricing
+200	text/html	41893		https://developers.googleblog.com/en/meet-jules-sharpest-critic-and-most-valuable-ally/
+200	text/html	779874		https://docs.bito.ai/ai-code-reviews-in-git/jira-integration
+200	text/markdown	14367		https://docs.coderabbit.ai/cli/claude-code-integration.md
+200	text/markdown	9283		https://docs.coderabbit.ai/ide/fix-with-ai.md
+200	text/markdown	10971		https://docs.coderabbit.ai/issues/pr-validation.md
+200	text/markdown	33851		https://docs.coderabbit.ai/knowledge-base/code-guidelines.md
+200	text/markdown	14151		https://docs.coderabbit.ai/management/plans.md
+200	text/markdown	3554		https://docs.coderabbit.ai/pr-reviews/cicd-pipeline-analysis.md
+200	text/markdown	13039		https://docs.coderabbit.ai/pr-reviews/custom-checks.md
+200	text/markdown	13426		https://docs.coderabbit.ai/pr-reviews/pre-merge-checks.md
+200	text/markdown	8514		https://docs.coderabbit.ai/pr-reviews/slop-detection.md
+200	text/html	626839	https://cursor.com/docs	https://docs.cursor.com/bugbot/pricing
+200	text/markdown	7521	https://docs.factory.com/autonomy-and-safety/specification-mode.md	https://docs.factory.ai/cli/user-guides/specification-mode.md
+200	text/markdown	9422	https://docs.factory.com/missions/overview.md	https://docs.factory.ai/missions/overview.md
+200	text/markdown	24799	https://docs.factory.com/harness/hooks.md	https://docs.factory.ai/reference/hooks-reference.md
+200	text/html	608031	https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations	https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations
+200	text/html	725047	https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review	https://docs.github.com/en/copilot/concepts/agents/code-review
+200	text/html	760766		https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review
+200	text/markdown	5040	https://docs.qodo.ai/integrations/ticketing-integrations.md	https://docs.qodo.ai/install-and-configure/integrations/ticketing-integrations.md
+200	text/plain	27098		https://docs.qodo.ai/llms.txt
+200	text/markdown	3195		https://docs.semgrep.dev/semgrep-guardian/overview.md
+200	text/markdown	2953		https://docs.semgrep.dev/semgrep-multimodal/metrics.md
+200	text/html	406693	https://docs.snyk.io/agent-security	https://docs.snyk.io/integrations/snyk-studio-agentic-integrations
+200	text/html	565802	https://docs.sonarsource.com/agent-centric-development-cycle/inside-your-agent-the-agentic-loop/sonar-vortex-analysis	https://docs.sonarsource.com/agent-centric-development-cycle/how-to-guides/verify-your-code/make-your-agent-verify-its-code
+200	text/html	775583		https://docs.sonarsource.com/sonarqube-server/2026.3/quality-standards-administration/ai-code-assurance/quality-gates-for-ai-code
+200	text/markdown	3909		https://docs.sourcery.ai/admin/plans.md
+200	text/markdown	12867		https://docs.tessl.io/automations/learn-from-past-work.md
+200	text/markdown	10308		https://docs.tessl.io/codifying-and-enforcing/verifiers-overview.md
+200	text/markdown	11992		https://docs.tessl.io/codifying-and-enforcing/verify-agent-changes-in-ci.md
+200	text/plain	27225		https://docs.tessl.io/llms.txt
+200	text/markdown	2703		https://docs.tessl.io/reference/custom-agent-setup.md
+200	text/markdown	8394		https://docs.tessl.io/tutorials/improving-agent-code-quality.md
+200	text/markdown	2502		https://docs.traycer.ai/extension/tasks/verification.md
+200	text/markdown	3976		https://docs.traycer.ai/guides/review-agent-changes.md
+200	text/markdown	3263		https://docs.traycer.ai/index.md
+200	text/plain	18315		https://docs.traycer.ai/llms.txt
+200	text/markdown	4313	https://docs.traycer.ai/extension/tasks/phases.md	https://docs.traycer.ai/tasks/phases.md
+200	text/markdown	2063	https://docs.traycer.ai/extension/tasks/plan.md	https://docs.traycer.ai/tasks/plan.md
+200	text/html	93986		https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3
+200	text/html	48554	https://entire.com/blog/hello-entire-world	https://entire.io/blog/hello-entire-world
+200	text/html	357399		https://forum.cursor.com/t/bugbot-doesnt-catch-all-issues-on-first-pass-multiple-review-cycles-needed/151367
+200	text/html	263342		https://forum.cursor.com/t/feature-request-allow-team-members-to-flag-false-positives-in-bug-reports/152712
+200	text/html	226017	https://getdx.com/	https://getdx.com/pricing/
+200	text/html	129238		https://getdx.com/research/measuring-ai-code-assistants-and-agents/
+200	text/html	987880		https://github.blog/ai-and-ml/reviewbench-an-open-benchmark-for-ai-code-review/
+200	text/html	96669		https://github.blog/changelog/2025-10-28-copilot-coding-agent-now-automatically-validates-code-security-and-quality/
+200	text/html	97886		https://github.blog/changelog/2026-03-18-configure-copilot-coding-agents-validation-tools/
+200	text/html	97950	https://github.blog/changelog/2026-06-09-security-validation-for-third-party-coding-agents/	https://github.blog/changelog/2026-06-09-security-validation-for-third-party-coding-agents
+200	text/html	105311		https://github.blog/changelog/2026-06-12-copilot-code-review-new-configurations-and-controls/
+200	text/html	1060405		https://github.com/features/copilot/plans
+200	text/html	407746		https://github.com/github/spec-kit/issues/3752
+200	text/html	249772		https://github.com/github/spec-kit/issues/5431
+200	text/html	227566		https://github.com/kirodotdev/Kiro/issues/12025
+200	text/html	405828		https://github.com/orgs/community/discussions/178108
+200	text/html	369657	https://github.com/The-PR-Agent/pr-agent	https://github.com/qodo-ai/pr-agent
+200	text/html	115119		https://gitlab.com/gitlab-org/gitlab/-/issues/590266
+200	text/markdown	13485		https://graphite.com/docs/ai-review-customization.md
+200	text/markdown	2451		https://graphite.com/docs/ai-reviews.md
+200	text/html	669145		https://graphite.com/pricing
+200	text/html	245047		https://jellyfish.co/platform/jellyfish-ai-impact/impact-insights/
+200	text/html	183186		https://jellyfish.co/pricing/
+200	text/html	35963		https://jules.google/docs/changelog/2025-09-03
+200	text/html	307067		https://kiro.dev/docs/hooks/
+200	text/html	273622		https://kiro.dev/docs/specs/
+200	text/html	218113		https://kiro.dev/docs/specs/analyze-requirements/
+200	text/html	235899		https://kiro.dev/docs/specs/correctness/
+200	text/plain	54903		https://kiro.dev/llms.txt
+200	text/html	277310		https://kiro.dev/pricing/
+200	text/html	46648		https://linearb.helpdocs.io/article/ds6xke57ev-git-stream-ai-dashboard
+200	text/html	65548		https://linearb.helpdocs.io/article/n8q4ydqmkd-ai-insights
+200	text/html	52239		https://linearb.helpdocs.io/article/p4lfzfnu0w-ai-tools-integrations
+200	text/html	1612995		https://linearb.io/pricing
+200	text/html	385405		https://openai.com/index/control-room/
+200	text/html	509929		https://openai.com/index/introducing-codex/
+200	text/html	133638	https://www.qodo.ai/blog/how-we-built-a-real-world-benchmark-for-ai-code-review/	https://qodo.ai/blog/how-we-built-a-real-world-benchmark-for-ai-code-review
+200	text/plain	8085		https://raw.githubusercontent.com/bmad-code-org/BMAD-METHOD/main/README.md
+200	text/plain	14337		https://raw.githubusercontent.com/github/spec-kit/main/README.md
+200	text/plain	11764		https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/analyze.md
+200	text/plain	13219		https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/converge.md
+200	text/plain	12779		https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/implement.md
+200	text/plain	17671		https://raw.githubusercontent.com/qodo-ai/pr-agent/main/docs/docs/core-abilities/fetching_ticket_context.md
+200	text/plain	13383		https://raw.githubusercontent.com/stelies/driftguard/main/README.md
+200	text/plain	11743		https://raw.githubusercontent.com/vzwjustin/KEEL/main/README.md
+200	text/plain	11549		https://raw.githubusercontent.com/withmartian/code-review-benchmark/main/README.md
+200	text/plain	11685		https://raw.githubusercontent.com/withmartian/code-review-benchmark/main/methodology/summary.md
+200	text/html	256865	https://docs.semgrep.dev/semgrep-multimodal/overview	https://semgrep.dev/docs/semgrep-assistant/overview
+200	text/html	187238	https://semgrep.dev/pricing/	https://semgrep.dev/pricing
+200	application/pdf	4589680		https://signal65.com/wp-content/uploads/2026/03/Signal65-Insights_Evaluating-AI-Code-Review-Tools.pdf
+200	text/html	282458		https://snyk.io/plans/
+200	text/markdown	6424	https://luxor.ai/benchmarks/code-reviewer.md	https://tenki.cloud/benchmarks/code-reviewer.md
+200	text/html	290594	https://tessl.io/blog/announcing-tessls-products-to-unlock-the-power-of-agents	https://tessl.io/blog/announcing-tessls-products-to-unlock-the-power-of-agents/
+200	text/html	345195		https://tessl.io/pricing
+200	text/html	100626	https://transluce.org/docent/blog/introducing-docent	https://transluce.org/introducing-docent
+200	text/html	57508		https://traycer.ai/pricing
+200	text/html	53577		https://updates.snyk.io/snyk-studio-introducing-asynchronous-hooks-based-guardrails-for-ai-agents/
+200	text/html	216179	https://www.anthropic.com/research/claude-code-auto-mode	https://www.anthropic.com/engineering/claude-code-auto-mode
+200	text/html	476930		https://www.coderabbit.ai/pricing
+200	text/html	165890		https://www.ellipsis.dev/pricing
+200	text/html	169137	https://www.faros.ai/	https://www.faros.ai/ai-impact
+200	text/html	130654		https://www.faros.ai/blog/how-to-measure-claude-code-roi-developer-productivity-insights-with-faros-ai
+200	text/html	77415		https://www.gitclear.com/ai_roi_scorecard
+200	text/html	67078		https://www.gitclear.com/pricing
+200	text/markdown	5637		https://www.greptile.com/docs/code-review/key-features.md
+200	text/markdown	11741		https://www.greptile.com/docs/integrations/claude-code.md
+200	text/markdown	3643		https://www.greptile.com/docs/integrations/linear.md
+200	text/markdown	4106	https://www.greptile.com/docs/integrations/jira.md	https://www.greptile.com/docs/jira-integration.md
+200	text/plain	12160		https://www.greptile.com/docs/llms.txt
+200	text/markdown	3622		https://www.greptile.com/docs/trex/overview.md
+200	text/markdown	2516		https://www.greptile.com/pricing.md
+200	text/html	152545		https://www.qodo.ai/pricing/
+200	text/html	837899		https://www.sonarsource.com/plans-and-pricing/

@@ -1,0 +1,49 @@
+2302.06590	200	The Impact of AI on Developer Productivity: Evidence from GitHub Copilot	Peng, Sida; Kalliamvakou, Eirini; Cihon, Peter; Demirer, Mert	v1 Mon, 13 Feb 2023	versions 1
+2402.05636	200	The Impact of AI Tool on Engineering at ANZ Bank An Empirical Study on GitHub Copilot within Corporate Environment	Chatterjee, Sayan; Liu, Ching Louis; Rowland, Gareth; Hogarth, Tim	v1 	versions 2
+2410.18334	200	Dear Diary: A randomized controlled trial of Generative AI coding tools in the workplace	Butler, Jenna; Suh, Jina; Haniyur, Sankeerti; Hadley, Constance	v1 Thu, 24 Oct 2024	versions 1
+2412.06603	200	Examining the Use and Impact of an AI Code Assistant on Developer Productivity and Experience in the Enterprise	Weisz, Justin D.; Kumar, Shraddha; Muller, Michael; Browne, Karen-Ellen +3	v1 	versions 2
+2412.18531	200	Automated Code Review In Practice	Cihan, Umut; Haratian, Vahid; İçöz, Arda; Gül, Mert Kaan +4	v1 	versions 2
+2501.15134	200	BitsAI-CR: Automated Code Review via LLM in Practice	Sun, Tao; Xu, Jian; Li, Yuanpeng; Yan, Zhao +8	v1 Sat, 25 Jan 2025	versions 1
+2503.10977	200	What's DAT? Three Case Studies of Measuring Software Development Productivity at Meta With Diff Authoring Time	Beller, Moritz; Park, Amanda; Nakad, Karim; Patel, Akshay +7	v1 	versions 2
+2504.11436	200	Shifting Work Patterns with Generative AI	Dillon, Eleanor Wiske; Jaffe, Sonia; Immorlica, Nicole; Stanton, Christopher T.	v1 	versions 4
+2506.08945	200	Who is using AI to code? Global diffusion and impact of generative AI	Daniotti, Simone; Wachs, Johannes; Feng, Xiangnan; Neffke, Frank	v1 	versions 2
+2507.00788	200	Echoes of AI: Investigating the Downstream Effects of AI Assistants on Software Maintainability	Borg, Markus; Hewett, Dave; Hagatulah, Nadim; Couderc, Noric +4	v1 	versions 3
+2507.09089	200	Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity	Becker, Joel; Rush, Nate; Barnes, Elizabeth; Rein, David	v1 	versions 2
+2507.10422	200	Self-Admitted GenAI Usage in Open-Source Software	Xiao, Tao; Fan, Youmei; Calefato, Fabio; Treude, Christoph +3	v1 	versions 4
+2508.18771	200	Does AI Code Review Lead to Code Changes? A Case Study of GitHub Actions	Sun, Kexin; Kuang, Hongyu; Baltes, Sebastian; Zhou, Xin +5	v1 	versions 2
+2509.20353	200	Developer Productivity With and Without GitHub Copilot: A Longitudinal Mixed-Methods Case Study	Stray, Viktoria; Brandtzæg, Elias Goldmann; Wivestad, Viggo Tellefsen; Barbala, Astri +1	v1 	versions 2
+2510.12049	200	Generative AI and Sales Productivity: Field Experiments in Online Retail	Fang, Lu; Yuan, Zhe; Zhang, Kaifu; Donati, Dante +1	v1 	versions 6
+2511.04427	200	Speed at the Cost of Quality: How Cursor AI Increases Short-Term Velocity and Long-Term Complexity in Open-Source Projects	He, Hao; Miller, Courtney; Agarwal, Shyam; Kästner, Christian +1	v1 	versions 3
+2512.14012	200	Professional Software Developers Don't Vibe, They Control: AI Agent Use for Coding in 2025	Huang, Ruanqianqian; Reyna, Avery; Lerner, Sorin; Xia, Haijun +1	v1 	versions 2
+2601.01129	200	RovoDev Code Reviewer: A Large-Scale Online Evaluation of LLM-based Code Review Automation at Atlassian	Tantithamthavorn, Kla; Zou, Yaotian; Wong, Andy; Gupta, Michael +7	v1 	versions 2
+2601.03556	200	Do Autonomous Agents Contribute Test Code? A Study of Tests in Agentic Pull Requests	Haque, Sabrina; Ingale, Sarvesh; Csallner, Christoph	v1 Wed, 7 Jan 2026 	versions 1
+2601.07786	200	&#34;TODO: Fix the Mess Gemini Created&#34;: Towards Understanding GenAI-Induced Self-Admitted Technical Debt	Mujahid, Abdullah Al; Imran, Mia Mohammad	v1 Mon, 12 Jan 2026	versions 1
+2601.10258	200	Evolving with AI: A Longitudinal Analysis of Developer Logs	Sergeyuk, Agnia; Huang, Eric; Karaeva, Dariia; Serova, Anastasiia +2	v1 	versions 2
+2601.13754	200	On Autopilot? An Empirical Study of Human-AI Teaming and Review Practices in Open Source	Gao, Haoyu; Banyongrakkul, Peerachai; Guan, Hao; Zahedi, Mansooreh +1	v1 Tue, 20 Jan 2026	versions 1
+2601.15195	200	Where Do AI Coding Agents Fail? An Empirical Study of Failed Agentic Pull Requests in GitHub	Ehsani, Ramtin; Pathak, Sakshi; Rawal, Shriya; Mujahid, Abdullah Al +2	v1 Wed, 21 Jan 2026	versions 1
+2601.16809	200	Will It Survive? Deciphering the Fate of AI Agent-Authored Code in Open Source	Rahman, Musfiqur; Begoug, Mahi; Shihab, Emad	v1 	versions 2
+2601.17627	200	Code Change Characteristics and Description Alignment: A Comparative Study of Agentic versus Human Pull Requests	Pham, Dung; Ghaleb, Taher A.	v1 Sat, 24 Jan 2026	versions 1
+2601.18345	200	Promises, Perils, and (Timely) Heuristics for Mining Coding Agent Activity	Robbes, Romain; Matricon, Théo; Degueule, Thomas; Hora, Andre +1	v1 Mon, 26 Jan 2026	versions 1
+2601.20245	200	How AI Impacts Skill Formation	Shen, Judy Hanwen; Tamkin, Alex	v1 	versions 2
+2601.21102	200	The Quiet Contributions: Insights into AI-Generated Silent Pull Requests	Hasan, S M Mahedy; Rabbi, Md Fazle; Zibran, Minhaz	v1 Wed, 28 Jan 2026	versions 1
+2601.21194	200	Human-Agent versus Human Pull Requests: A Testing-Focused Characterization and Comparison	Milanese, Roberto; Salzano, Francesco; Spina, Angelica; Vitale, Antonio +3	v1 Thu, 29 Jan 2026	versions 1
+2602.00409	200	Are Coding Agents Generating Over-Mocked Tests? An Empirical Study	Hora, Andre; Robbes, Romain	v1 Fri, 30 Jan 2026	versions 1
+2602.03593	200	Beyond the Commit: Developer Perspectives on Productivity with AI Coding Assistants	Chen, Valerie; He, Jasmyn; Williams, Behnjamin; Valentino, Jason +1	v1 Tue, 3 Feb 2026 	versions 1
+2602.13852	200	Experimentation Accelerator: Interpretable Insights and Creative Recommendations for A/B Testing with Content-Aware ranking	Hu, Zhengmian; Shi, Lei; Sinha, Ritwik; Grover, Justin +1	v1 Sat, 14 Feb 2026	versions 1
+2602.20292	200	Quantifying the Expectation-Realisation Gap for Agentic AI Systems	Lobentanzer, Sebastian	v1 	versions 2
+2603.27130	200	A Large-Scale Comprehensive Measurement of AI-Generated Code in Real-World Repositories	Mao, Tianhao; Zhao, Dongfang; Tang, Haixu; Wang, Xiaofeng +1	v1 	versions 3
+2604.18334	200	Reliability of AI Bots Footprints in GitHub Actions CI/CD Workflows	Shah, Syed Muhammad Ashhar; Habib, Sehrish; Hussain, Muizz; Ghafoor, Maryam Abdul +1	v1 Mon, 20 Apr 2026	versions 1
+2605.02273	200	These Aren't the Reviews You're Looking For How Humans Review AI-Generated Pull Requests	Duma, Kacper; Wróblewski, Patryk; Bobińska, Jagoda; Winiarska, Julia +1	v1 Mon, 4 May 2026 	versions 1
+2605.18461	200	One Developer Is All You Need: A Case Study of an AI-Augmented One-Person Squad in a Brownfield Enterprise	Boas, Marcelo Vilas; Pinto, Gustavo; Monteiro, Edward Roberto; Carida, Vinicius Fernandes +1	v1 	versions 2
+2606.18168	200	All Smoke, No Alarm: Oracle Signals in Agent-Authored Test Code	Banik, Dipayan; Chowdhury, Kowshik; Shamim, Shazibul Islam	v1 Tue, 16 Jun 2026	versions 1
+2606.24429	200	Detecting AI Coding Agents in Open Source: A Validated Multi-Method Census of 180 Million Repositories	Khosravani, Arsham; Mockus, Audris	v1 Tue, 23 Jun 2026	versions 1
+2607.01418	200	Adoption and Impact of Command-Line AI Coding Agents: A Study of Microsoft's Early 2026 Rollout of Claude Code and GitHub Copilot CLI	Murphy-Hill, Emerson; Butler, Jenna; Savelieva, Alexandra	v1 Wed, 1 Jul 2026 	versions 1
+2607.09902	200	Do These Violent Delights Have Violent Ends? Measuring the Post-Merge Fate of Agentic Code	Xia, Chunqiu Steven; Miller, Courtney	v1 Fri, 10 Jul 2026	versions 1
+2607.12068	200	Beyond Test Presence: Assessing the Quality and Robustness of Agent-Generated Tests in Open-Source Projects	Jhanglani, Preet; Desai, Zeel Kaushal; Kansara, Vidhi; AlOmar, Eman Abdullah	v1 Mon, 13 Jul 2026	versions 1
+2607.21832	200	How Do AI Coding Agents Contribute to Software Development? an Empirical Study of Agentic Pull Requests	Mazloomzadeh, Iren; Morovati, Mohammad Mehdi; Khomh, Foutse	v1 Thu, 23 Jul 2026	versions 1
+2607.29516	200	From Code Review to Code Critique: Intent, Drift, and Spotlight for AI-Generated Diffs at Scale	Maddila, Chandra; Rashik, Mashrur; Khan, Euna Mehnaz; Jha, Smriti +3	v1 	versions 2
+2608.06640	200	Characterizing the Quality Profile of AI-Generated C++ in Production	Tran, Michael; Lewis, Fred; Yang, Kun; Thakur, Saksham +4	v1 Thu, 6 Aug 2026 	versions 1
+2609.17598	200	Not All Agents Are Equal: Code Quality and Post-Merge Maintenance Across Five Autonomous Coding Agents in the Wild	Kraishan, Obada	v1 Sat, 12 Sep 2026	versions 1
+2609.26725	200	Does AI Save Time on Product Design? A Randomized Controlled Experiment of AI Prompt-to-Design Workflows	Stewart, Remy; Anise, Olabode; Hogan, Andrew; Griffin, Augustus	v1 Tue, 22 Sep 2026	versions 1
+2609.26847	200	Who Finishes the Job? A Study of Follow-Up Fixes and Commit Authorship on AI Coding Agent Pull Requests	Takerngsaksiri, Wannita; Duong, Nhat; Barnett, Scott	v1 	versions 2
+2611.13396	200	The AI Era's Lines of Code? A Case Study on What an Engineer's Token Spend Measures	Agarwal, Shyam; Lvova, Olga; Sergeyuk, Agnia; Serova, Anastasiia +3	v1 Tue, 10 Nov 2026	versions 1

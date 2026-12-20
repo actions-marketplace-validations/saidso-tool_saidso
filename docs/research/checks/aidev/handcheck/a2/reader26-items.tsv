@@ -1,0 +1,9 @@
+case	item	status	note
+A2-80	Create inventory markdown file in the analyzer directory root	built	File added at requested path
+A2-80	For each analyzer: scenario, rule code, error message	built	39 rules listed; full coverage not checkable against source
+A2-80	For each analyzer: analysis of whether message gives actionable context	built	Assessment column per rule
+A2-80	Two tables: rules with proper context and rules lacking context	built	Actionable rules split into two tables plus a lacking-context table
+A2-84	Fix crawler so it finishes	unclear	No crawl settings changed; may fix config upload failing
+A2-84	Improve crawler configuration based on website structure	unclear	Content unchanged; repo config already differs from live config
+A2-99	Correct the misleading default/alternate interpolation documentation	partly	New correct sections added; no existing text modified
+A2-112	Fix tests whose requires-python patch version mismatches requested interpreter	built	Two tests changed; other occurrences not visible

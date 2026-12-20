@@ -1,0 +1,23 @@
+case	item	status	note
+A2-11	Health check uses heartbeat or last patrol timestamp instead of session state	not_built	Only status command changed; health check logic untouched
+A2-11	Stop false stopped alerts during backoff wait	not_built	No change to the alerting component
+A2-12	Gemini CLI MCP configuration tutorial	built	Readme section with settings example and link
+A2-13	Fix failing documentation build	built	Mocked imports, dependency added, build image updated
+A2-14	Remove multiapi code from release helper scripts	unclear	One file cleaned; other folder files not shown
+A2-15	Fix tool return type to current trait type	built	Already present in unchanged context lines
+A2-15	Add board profile and register it in lookup	built	Profile constant and lookup entry added
+A2-15	Add native bus tools for scan read write	built	Three tools added and registered
+A2-15	Add pin validation to GPIO tools	built	Both read and write tools validate pins
+A2-15	Add tests	built	Profile, tool metadata and bus tests added
+A2-16	Update instructions to reflect current cross-platform state	built	Linux and macOS sections rewritten
+A2-16	State Linux with Android workloads supported after SDK install	built	Setup steps and supported list added
+A2-16	Say not to build or test before SDK and workloads	built	Marked critical first step before building
+A2-17	Remove assertion crash for mixed-type register comparisons	built	Conditional branches replace the assertion
+A2-18	Keep syntax highlighting after format action	built	Lines rebuilt and redecorate called; tests added
+A2-19	Normalize validation and runtime error return shapes	built	Util and routing errors use error structs
+A2-19	Not-found returned as error tuple in public APIs	built	Persistence thaw and storage helpers normalized
+A2-19	Util validation errors return error-struct tagged tuples	built	All validation paths converted
+A2-19	Contract tests verify normalized error shapes	built	New and updated tests assert shapes
+A2-19	Test, lint and type checks pass	unclear	Cannot be verified from the diff
+A2-20	Backward handles zero-strided gradients by materializing them	unclear	Stride source for kernel not visible in patch
+A2-20	Call contiguity check as a method so clones happen	built	Replaced by unconditional contiguous call

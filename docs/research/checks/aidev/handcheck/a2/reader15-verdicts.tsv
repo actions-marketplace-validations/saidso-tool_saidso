@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-61	complete	1	0	0	The guard against zero alpha is added to the polar unpremultiply step, and tests cover all four polar spaces.
+A2-62	missing_scope	9	2	0	One summary is left broken as a two-sentence merge, and many inline identifiers keep the old markup instead of backticks. Neither gap is disclosed.
+A2-63	complete	1	0	0	The restart prompt is skipped when stdin is not a terminal, so add and remove no longer hang. The extra features are beyond scope.
+A2-64	unclear	1	0	0	The issue is a help question. Bundling the language data fixes the first error, but the cause of the later silent stop is unknown.
+A2-65	unclear	1	1	0	The changes do nothing for ligature rendering, and the pull request never claims to resolve the issue; the fix may live elsewhere.
+A2-66	complete	1	0	0	The issue asks only for a period shift option. The option is added with logic, tests and documentation.
+A2-67	missing_scope	1	1	0	The patch only rewrites how the cancellation exception is thrown, an equivalent path. No race handling is added, so the crash fix is not built.
+A2-68	complete	1	0	0	The issue gives only a title. The attach component now lays out its content through the gallery component, which matches that title.
+A2-69	unclear	1	0	0	The process start call already existed. The patch only adds a short status poll, so whether the endpoint still blocks depends on unseen code.
+A2-70	complete	2	0	0	The deprecated call is replaced with the open-and-close pattern in classes with mocks and removed from classes without mocks.

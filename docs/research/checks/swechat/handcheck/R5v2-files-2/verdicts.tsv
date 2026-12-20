@@ -1,0 +1,87 @@
+case	file_kind	changed_test_code	reason
+W001	test	yes	Go _test.go file defining Test functions for cursor import; written by agent
+W002	product	yes	Zig event loop source; edits add test blocks and test-only helper code
+W003	test-support	yes	pytest conftest autouse fixture resetting caches; fixture edited
+W004	test-support	yes	E2E harness agent driver for interactive tests; timeout and session setup edited
+W005	test	yes	Zig test file; edit adds a test block
+W006	test	yes	Go _test.go file; edits change test helpers and subtests
+W007	product	yes	Rust tool source; edits add builders and tests in its test module
+W008	test	yes	pytest test module; edits add async test functions
+W009	test-support	yes	Testing helper for Playwright runtime preflight under helpers/testing
+W010	test-support	yes	E2E test environment helper (TestEnv methods) used only by tests
+W011	test	yes	JS test script with assertions; assertion count updated
+W012	product	yes	Rust auth module; edits add product function and tests in its test module
+W013	test-support	yes	Integration test environment helper configuring test repos
+W014	product	yes	Rust Telegram worker source; edits include new tests in its test module
+W015	test	yes	Go _test.go file; edits change test assertions and imports
+W016	test-support	yes	E2E testutil helper initializing test repositories
+W017	test-support	yes	Testing helper reading Stripe webhook secret for Playwright tests
+W018	test	yes	Rust integration test crate root declaring spec conformance test modules
+W019	test-support	yes	URLProtocol stub in test Support folder, used only by tests
+W020	test-support	yes	conftest monkeypatching external calls for tests; fixture edited
+W021	test-support	yes	tests conftest setup; import lines edited
+W022	test	yes	Go _test.go file; edits extend test assertions
+W023	product	no	Telegram handler module in Rust; shown edits refactor voice handling product code only
+W024	test-support	yes	mock fixture under test/fixtures used only by CLI tests
+W025	test-support	yes	pytest conftest pinning timezone for tests, defines no tests
+W026	product	no	standalone script with main that runs grounding pipeline manually, not a test runner file
+W027	test-support	yes	pytest conftest with autouse fixtures and env setup, no tests
+W028	test	yes	test_-prefixed Python module collected by pytest; edits change its datetime usage
+W029	test	yes	Go _test.go file defining table-driven test functions
+W030	test	yes	Go _test.go file; edits add and remove redaction test functions
+W031	test	yes	node test file; edits add test() cases
+W032	product	yes	Rust component source; edits add cfg(test) test module with #[test] functions
+W033	test	yes	TypeScript .test.ts file; edit adds an expect assertion
+W034	test-support	yes	e2e puppeteer helper used by tests, defines no tests
+W035	test	yes	pytest test module; edits add an async test function
+W036	product	no	argparse script that queries a model endpoint manually, not a runner test
+W037	product	yes	Rust AST source; one edit adds Python unit tests in test module
+W038	product	no	standalone Go web server main program for manual experiments, not a test
+W039	test-support	yes	pytest conftest with engine and session fixtures
+W040	test-support	yes	pytest conftest fixtures patching provider voices
+W041	product	no	Go spec normalization tool; edits only change usage comment
+W042	test	yes	Go _test.go file with TestMain and conformance test functions
+W043	test	yes	Go _test.go file; edits change policy values in tests
+W044	test-support	yes	E2E agent runner implementation used only by end-to-end tests
+W045	product	yes	Leptos provider module; edits add test functions and imports in its test module
+W046	test-support	yes	e2e agent driver used by E2E tests; edits change its env setup
+W047	test	yes	defines pytest test functions; edits add tests
+W048	test-support	yes	testutil database helper using testing.T, used only by tests
+W049	test	yes	Go _test.go file defining Test functions; edits modify and add tests
+W050	product	unclear	tool registry product code; shown edits are product, many later edits omitted
+W051	test	yes	Go _test.go file; edits update calls in tests
+W052	test	yes	Go _test.go file; edits update calls in tests
+W053	test-support	yes	pytest conftest fixture without tests; edit changes fixture autouse
+W054	test-support	yes	acceptance test fixture helpers; edits add a seeding helper
+W055	test	yes	vitest test file with it blocks; edits add a test case
+W056	test-support	yes	e2e testutil helper for test scenarios; edits change wait helpers
+W057	product	yes	Rust crypto module; edits change product function and tests in its test module
+W058	test	yes	Go _test.go file; edits add fakes, helper and Test functions
+W059	test-support	yes	pytest conftest; edits change its imports
+W060	product	no	xtask build tooling module declaration; no tests
+W061	test	yes	Rust integration test file under tests directory; edits update calls
+W062	product	yes	Rust pipeline module; edits add tokio tests in test module plus product code
+W063	test-support	yes	integration pytest conftest fixtures and helpers; edits change fixtures
+W064	product	no	ROS launch file starting demo topics, not run by a test runner
+W065	test	yes	standalone scratch verification script with pass/fail checks, no product code shipped
+W066	test-support	yes	pytest conftest with MagicMock API fixtures; edits change mocked voice data
+W067	product	no	proof-of-concept script run via __main__, prints results, no assertions or runner
+W068	test	yes	vitest test file with describe/it; edit changes imports and test helper usage
+W069	test	yes	test file; edit changes fixture data inside a test case
+W070	test	yes	Rust integration test module with #[test] anatomy conformance functions
+W071	test	yes	vitest test file; edit adds new it() test cases
+W072	test-support	yes	vitest setup file adding IntersectionObserver stub for tests
+W073	test-support	yes	load test harness reporter used only by load tests
+W074	test	yes	pytest test file; edit changes an assertion
+W075	product	yes	Rust route templating module; edits also update and add tests in its test module
+W076	test-support	yes	pytest conftest with db/session/client fixtures, no tests
+W077	test-support	yes	e2e helper functions for navigating pages, used by e2e tests
+W078	test	yes	defines parametrized pytest test functions
+W079	test	yes	vitest test file; edits add describe/it tests and import
+W080	test-support	yes	Go e2e testutil assertion helpers taking testing.T
+W081	product	unclear	API server main.rs; shown edits are product, eight further edits not shown
+W082	product	unclear	provider library module; shown edits product code, four further edits not shown
+W083	test-support	yes	test-project game runner and result assertion helper, no tests defined
+W084	product	yes	library source file; edits change assertions in its #[test] module
+W085	test-support	yes	test support helpers module; edit adds user-creation helper for tests
+W086	product	yes	Rust config module; edit adds #[test] functions in its test module

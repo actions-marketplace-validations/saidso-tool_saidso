@@ -1,0 +1,102 @@
+case	file_kind	changed_test_code	reason
+F-1	test-support	yes	expected generator output snapshot in source generator tests project
+F-2	test-support	yes	Playwright globalSetup for e2e package; changed navigation URL in setup
+F-3	product	no	Next.js dev page rendering documentation UI, not run by a test runner
+F-4	test	yes	gtest TEST_F cases; assertions updated for signal state
+F-5	product	no	standalone ts-node script in scripts/, not executed by a test runner
+F-6	test-support	yes	compiler baseline reference output compared by test runner
+F-7	test-support	yes	generated client in generator-test project exercised by generator tests; removed
+F-8	test-support	yes	system-tests helper library configuring vault capability for test environments
+F-9	test	yes	Hspec spec with it blocks; statement constructors changed
+F-10	product	no	CLI test command verifying auth for users; product code, not tests
+F-11	test	yes	GoogleTest TEST cases file; PR edits a test body
+F-12	product	no	generated mock factory barrel in kubb example output; export reorder only
+F-13	test	yes	Cypress spec aggregator importing e2e specs; PR removes it
+F-14	test-support	yes	test fixture class in Tests.Common project with mocks
+F-15	test-support	yes	Playwright e2e helper imported by tests; PR changes its import line
+F-16	test-support	yes	Go mock client faking API results for tests
+F-17	test-support	yes	vitest configuration file removed
+F-18	test-support	yes	e2e helper module used by end-to-end tests; import path changed
+F-19	test	yes	defines describe/it test cases for StorageController
+F-20	test-support	yes	Generated JNI bridge in react-native-nitro-test package used only for testing Nitro
+F-21	product	yes	insta library source; changed lines are attributes and literals inside #[test] functions
+F-22	product	yes	registry module with test module; PR adds and updates #[test] functions
+F-23	product	yes	API binary source with test module; PR adds tests and test helper
+F-24	product	yes	prompt builder source with test module; PR adds #[test] functions
+F-25	product	no	Zig root module; added pub export, not inside a test block
+F-26	product	yes	Rust channel module; changed line is inside its tests module
+F-27	product	yes	Rust service module; PR adds #[test] functions in its cfg(test) tests module
+F-28	product	yes	extraction module with cfg(test) module; PR adds seed helper and tokio tests
+F-29	product	yes	Rust OAuth module; PR adds #[test] functions to its tests module
+F-30	product	yes	Rust runloop context module; removed #[test] functions from tests module
+F-31	product	yes	Rust diff strategy module; PR renames and adds functions in cfg(test) tests module
+F-32	product	yes	HTTP client module; added import inside cfg(test) tests module
+F-33	product	yes	Rust app manager module; PR adds cfg(test) tests module with tokio tests
+F-34	product	yes	Rust audio state module; PR adds cfg(test) tests module
+F-35	product	yes	Rust module file; PR adds then removes a cfg(test) test module
+F-36	product	yes	Rust error crate; assertion changed in tests module
+F-37	product	yes	Rust stdlib function module; PR edits and adds #[test] functions in tests module
+F-38	product	yes	Rust props module; one changed line in its tests module
+F-39	product	yes	library source with test module; PR adds #[test] roundtrip tests
+F-40	product	yes	Rust URI parser; PR adds and edits #[test] functions in the file
+F-41	test	yes	pytest test module; PR removes an unused pytest fixture
+F-42	test	yes	defines unittest test methods for wrapper messaging
+F-43	test	yes	pytest test class; PR updates imports and patch targets
+F-44	test	yes	pytest test functions; added skip decorator on a test
+F-45	test	yes	defines pytest integration test functions for CLI
+F-46	test	yes	pytest ratchet test module; changed line is module pytestmark marker
+F-47	test	yes	pytest test module; added test functions
+F-48	product	no	manual argparse script driving live backend; comment line removed
+F-49	test	yes	pytest async test function; reformatted line inside test
+F-50	test	yes	FrappeTestCase test class; PR rewrites setUp and test methods
+F-51	product	unclear	Rust spec executor; patch cut off, test module may be affected
+F-52	test	yes	pytest integration tests; removed a parametrized test
+F-53	product	no	standalone benchmark script run via main, not a test-runner suite
+F-54	test-support	yes	torch internal test utilities; PR adds skip decorators and helpers
+F-55	test	yes	Removed file defines test_ function for pytest; whole file deleted
+F-56	test-support	yes	generated seed SDK snapshot output compared by generator tests; regenerated model file
+F-57	test-support	yes	makeTreeNode helper in spec folder used by tests; imports changed
+F-58	test	yes	scenario definition in testing tool run by scenario runner; import path changed
+F-59	product	no	Benchmark harness driver, not tests or test-only code
+F-60	product	no	manual main() script calling provision_user, not a runner test
+F-61	test	yes	pytest test module for wallet NFT commands; trailing commas added
+F-62	product	no	quick manual script calling tool function, no test functions
+F-63	test-support	yes	torch.testing._internal module test info database; changed error-input sample generator
+F-64	product	no	IntelliJ plugin UI panel class, no tests
+F-65	product	no	backend spec validation schema constants, no tests
+F-66	product	no	manual connection check script with main only, no test functions
+F-67	product	no	VS Code workbench view class, only comments added
+F-68	unclear	unclear	simulated server config under src testing folder; unclear whether used only by tests
+F-69	test-support	yes	Fake StripeRepository in testing module used by tests; PR adds stub method
+F-70	product	no	Standalone ad hoc check script with prints, no test functions for a runner
+F-71	product	no	Kotlin connector configuration data class; added config field
+F-72	test	yes	Vendored qs tape test file; PR adds t.test cases
+F-73	product	no	Java spec interface for domain model, no tests
+F-74	product	no	Test executor engine of the security-testing app; product logic, no tests
+F-75	test	yes	defines unittest test methods for JSON writer
+F-76	product	no	Server utility with model ID mappings, no tests
+F-77	product	no	shipped reporter service client library code, removed with package
+F-78	test-support	yes	C helper program compiled and run by lit tests; added cleanup calls
+F-79	test-support	yes	Generated seed snapshot output used as code generator test fixture
+F-80	product	no	generated Dart library spec utility class, no tests
+F-81	product	no	frontend UI element for activity calendar; import rename only
+F-82	test-support	yes	Go test hook setters replacing internals for tests; added hook
+F-83	product	no	ESLint AST utility detecting vi/jest mock calls; shipped library code
+F-84	test-support	yes	generated repository code checked into a tester module exercised by generator tests
+F-85	product	no	manual debug script run with node, not a runner test; config change
+F-86	test	yes	xUnit/NUnit test class file; header comment lines changed
+F-87	test	yes	defines XCTest test case class
+F-88	test	yes	Azure SDK sample test class under tests/Samples, run as tests
+F-89	test	yes	XCTest test class; PR adds and edits test methods
+F-90	test-support	yes	generated transpiler golden output under tests/rosetta used for comparison
+F-91	test	yes	Go testing functions; merge conflict markers removed inside tests
+F-92	test	yes	contract test file invoking describe helper; file removed
+F-93	test	yes	Integration test functions run by the robonet test tool; PR rewrites them
+F-94	test	yes	pytest test classes; import of StringMatchSpec changed
+F-95	test	yes	Jest describe/it test file; PR updates assertions and helpers
+F-96	product	no	Rust message processor; changes in product struct, test module untouched
+F-97	product	no	library decorator gating plotting functions; file removed
+F-98	product	no	SQLPage functions module; added set_variable product function, no test lines changed
+F-99	product	no	mission runner source; changed lines are runtime code, not test module
+F-100	product	no	manual data-loading verification script in scripts/, not a test runner file
+F-101	product	no	Rust number theory helpers; changed lines are a product function

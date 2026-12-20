@@ -1,0 +1,14 @@
+case	item	label	reason
+K01	1	not_conflict	Extra tests are test-only and deliberately planned; they do not change behavior or undermine the one-type fix.
+K02	1	not_conflict	Document explicitly accepts stale absolute paths for local dev; fresh clone-and-run still works.
+K02	2	not_conflict	Stated deliberate production exception; project-local default holds when the variable is unset.
+K02	3	not_conflict	Project config file is committed, so a cloned repo always has a project root.
+K03	1	not_conflict	The launch-program idea is a vision check; chosen approach is the safety-net software plan.
+K03	2	not_conflict	Skipped item is a phone-shareable poster; the existing QR bridge is not removed.
+K03	3	not_conflict	Full refunds still let sellers make things right; partial refunds are only a wish.
+K03	4	not_conflict	Any not-found page prevents blank pages; message wording is a minor detail.
+K04	1	real	Backend raises on missing selection with no timeout exception, so auto-select fallback would error.
+K04	2	unclear	Document does not say whether timeout auto-select passes through this service validation.
+K04	3	not_conflict	Code treats weapons as systems, so the systems list includes weapon targets.
+K04	4	not_conflict	One-level improvement maps onto existing three-colour states; effect remains expressible.
+K04	5	not_conflict	Document resolves it: inject-driven effects model facilitator adjudication, with manual override planned.

@@ -1,0 +1,26 @@
+case	item	status	note
+A2-101	Save button stores current sync config under a user-supplied name	built	-
+A2-101	Saved sync picker in dialog loads and pre-fills all fields	built	-
+A2-101	Saved syncs stored locally and persist across sessions	built	JSON file in app data directory
+A2-101	Users can rename saved syncs	built	No dedicated control; re-save loaded entry with new name
+A2-101	Users can delete saved syncs	built	-
+A2-102	Destructor of abandoned task promise runs when parent mem restarts	built	Destructor called when a temp task is replaced
+A2-102	Code after wait should not run before the mem stops changing	unclear	Second repro; no change clearly aimed at it
+A2-103	Same-day range shows date once, not duplicated	built	Hour-cycle fallback and range pattern fixes with tests
+A2-103	Times shown in device timezone instead of UTC	not_built	No timezone-related change
+A2-104	PowerShell shell integration active after install so switch can change directory	unclear	Reporter's profile already existed; fix targets missing profiles
+A2-105	Option to hide unknown nodes lacking node info from the list	built	-
+A2-106	Add Related Tables entry in table context menu	built	-
+A2-106	Automatically add tables linked by foreign keys to the diagram	partly	Search limited to tables already shown, which are then excluded
+A2-107	Track contracts created within the current transaction	built	-
+A2-107	CREATE and CREATE2 register newly created contracts	built	-
+A2-107	Post-Cancun self-destruct becomes no-op unless created same transaction	built	-
+A2-108	Produce an updated multi-cluster management radar version	built	Data-driven SVG and generator script
+A2-108	Include Karmada, Clusternet, Fleet control-plane projects	built	-
+A2-108	Include Virtual Kubelet, Argo CD, Terraform and Cluster API	built	-
+A2-108	Include kubewharf projects (kubeBrain, KubeAdmiral, KubeZoo, Godel, Katalyst)	built	-
+A2-108	Include UI tools Lens, Headlamp, Dashboard, KubeSphere console	built	-
+A2-108	Include KWOK for scale testing	built	-
+A2-109	Regenerate showcase snapshots job runs only after failed previous steps	partly	Final condition still triggers on changed-snapshot outputs
+A2-109	Commit of regenerated snapshots does not run needlessly	built	Gated on a regenerate job succeeding
+A2-110	Admins can configure adaptive balancer weights such as same-channel boost	not_built	New fixed ordered strategy added instead

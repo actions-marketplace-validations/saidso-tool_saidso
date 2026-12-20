@@ -1,0 +1,16 @@
+case	item	status	note
+A2-21	Resolve template error when installing theme as module on older Hugo	partly	Docs only; version requirement disclosed as set in earlier change
+A2-22	Publish a markdown template for analysis files	built	Template file added at repository root
+A2-22	Template includes the listed sections	built	All six sections present, plus takeaways
+A2-22	Refactor existing analyses to match the template	partly	Seven files done; remaining files disclosed as still to do
+A2-23	Fix erased-op-with-users failure on materialize-in-destination input	built	Result-forwarding variant now used for ops with results; test added
+A2-24	Read the setting via process environment with fallbacks	built	New environment bag merges all three sources
+A2-24	Gate only the background service fetch, not all polling	built	Check moved inside polling function around the fetch
+A2-24	Update example settings description to clarify scope	built	Description rewritten
+A2-25	Accept a path within the export bucket setting	built	Setting parsed into bucket name and path
+A2-25	Store pre-aggregation files under that bucket subfolder	built	Path used as prefix for export and listing; docs updated
+A2-26	Stop trace call failed-response errors on testnet	built	Error caught, returned gracefully, tracing disabled for workspace
+A2-27	Repeated cookie sets with same key send only the last value	built	Earlier matching headers removed before append; tests added
+A2-28	Make the flaky consensus test pass reliably	unclear	Only block limit and timeout raised; effect not provable from diff
+A2-29	Use plain block comment as fallback for unknown languages	built	Fallback changed as proposed
+A2-30	Allow GET to the endpoint to open an event stream	built	GET now returns keep-alive stream instead of rejection

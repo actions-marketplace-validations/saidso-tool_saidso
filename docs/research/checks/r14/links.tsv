@@ -1,0 +1,135 @@
+200	text/markdown	110894		https://code.claude.com/docs/en/sandboxing.md
+200	text/markdown	92701		https://code.claude.com/docs/en/permissions.md
+200	text/markdown	9361		https://code.claude.com/docs/en/checkpointing.md
+200	text/markdown	15436		https://code.claude.com/docs/en/security.md
+200	text/markdown	120339		https://code.claude.com/docs/en/permission-modes.md
+200	text/markdown	23172		https://cursor.com/docs/agent/security/run-modes.md
+200	text/markdown	2967		https://cursor.com/docs/agent/security.md
+200	text/plain	15875		https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/sandbox.md
+200	text/plain	6844		https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/trusted-folders.md
+200	text/plain	10280		https://raw.githubusercontent.com/kenryu42/claude-code-safety-net/main/README.md
+200	text/plain	210144		https://raw.githubusercontent.com/Dicklesworthstone/destructive_command_guard/main/README.md
+200	text/html	322246		https://docs.socket.dev/docs/socket-firewall-overview
+200	text/html	380312		https://socket.dev/blog/introducing-socket-firewall
+200	text/plain	16452		https://raw.githubusercontent.com/SocketDev/socket-mcp/main/README.md
+200	text/plain	24916		https://raw.githubusercontent.com/AikidoSec/safe-chain/main/README.md
+200	text/plain	36848		https://raw.githubusercontent.com/cisco-ai-defense/mcp-scanner/main/README.md
+200	text/plain	17532		https://raw.githubusercontent.com/lasso-security/mcp-gateway/main/README.md
+200	text/html	446424		https://docs.docker.com/reference/cli/docker/mcp/gateway/run/
+200	text/html	557091		https://docs.docker.com/ai/mcp-catalog-and-toolkit/toolkit/
+200	text/html	268836		https://ona.com/docs/ona/organizations/policies/executable-deny-list
+200	text/html	144728		https://ona.com/stories/introducing-veto-security-for-the-next-era-of-software
+200	text/plain	2702		https://raw.githubusercontent.com/datadog-labs/trajectory/main/plugin/trajectory-security/README.md
+200	text/plain	7394		https://raw.githubusercontent.com/snyk/agent-scan/main/docs/risks.md
+200	text/plain	16458		https://raw.githubusercontent.com/SocketDev/socket-mcp/main/docs/commands.md
+200	text/html	95739		https://github.blog/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/
+200	text/html	640481		https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes
+200	text/html	616555		https://arxiv.org/html/2510.09023v1
+200	text/html	364172		https://arxiv.org/html/2503.00061v1
+200	application/pdf	1042076		https://arxiv.org/pdf/2406.13352v3
+200	text/html	238845		https://arxiv.org/html/2610.03448v1
+200	text/html	2554808		https://arxiv.org/html/2503.18813v2
+200	text/html	448736		https://arxiv.org/html/2504.11703v3
+200	text/html	340228		https://arxiv.org/html/2609.26900v1
+200	text/html	243005		https://arxiv.org/html/2607.02857v1
+200	text/html	593921		https://arxiv.org/html/2607.21642v1
+200	text/html	583017		https://arxiv.org/html/2606.01317v2
+200	text/html	184976		https://arxiv.org/html/2601.22136v1
+200	text/html	168263	https://www.anthropic.com/research/claude-code-sandboxing	https://www.anthropic.com/engineering/claude-code-sandboxing
+200	text/html	551680		https://arxiv.org/html/2609.06972v1
+200	text/html	327802		https://arxiv.org/html/2603.27549v1
+200	text/html	338948		https://arxiv.org/html/2601.16458v1
+200	application/pdf	2217959		https://davisjam.github.io/files/publications/JiangCakarLysenkoDavis-TyposquatDetection-TechnicalReport-2025.pdf
+200	text/html	207813		https://github.com/DataDog/guarddog/issues/898
+200	text/html	587619		https://arxiv.org/html/2309.02637v2
+200	text/html	421725		https://arxiv.org/html/2606.07131v1
+200	text/html	498396		https://arxiv.org/html/2611.03555v1
+200	text/html	141877		https://arxiv.org/html/2508.10991v2
+200	text/html	808878		https://arxiv.org/html/2601.10338v1
+200	text/html	259968		https://arxiv.org/html/2403.12196v4
+200	text/html	547928	https://www.coderabbit.ai/	https://www.coderabbit.ai/trust-center
+200	text/html	547928	https://www.coderabbit.ai/	https://www.coderabbit.ai/trust-center/soc
+200	text/html	547928	https://www.coderabbit.ai/	https://www.coderabbit.ai/trust-center/gdpr
+200	text/html	508787		https://www.coderabbit.ai/security
+200	text/markdown	27933		https://docs.coderabbit.ai/faq.md
+200	text/markdown	4160		https://docs.coderabbit.ai/self-hosted/overview.md
+200	text/markdown	11224		https://docs.coderabbit.ai/ide/privacy.md
+200	text/html	248650		https://www.coderabbit.ai/blog/our-response-to-the-january-2025-kudelski-security-vulnerability-disclosure-action-and-continuous-improvement
+200	text/html	201480		https://kudelskisecurity.com/research/how-we-exploited-coderabbit-from-a-simple-pr-to-rce-and-write-access-on-1m-repositories
+200	text/html	178491		https://www.greptile.com/security
+200	text/markdown	3844		https://www.greptile.com/docs/self-hosting/deployment-options.md
+200	text/markdown	4951		https://www.greptile.com/docs/account/organization-settings.md
+200	text/html	182368		https://www.qodo.ai/
+200	text/html	172121		https://docs.qodo.ai/deployment-models
+200	text/html	188848	https://docs.qodo.ai/qodo-ide-plugin-deprecation	https://docs.qodo.ai/qodo-gen/data-sharing
+200	text/html	133691		https://www.qodo.ai/glossary/what-is-zero-data-retention/
+200	text/html	42650		https://trust.qodo.ai/
+200	text/html	233505		https://graphite.com/docs/privacy-and-security
+200	text/markdown	5845		https://docs.cubic.dev/account/privacy-security.md
+200	text/html	491093		https://codeantai.trustcenter.sprinto.com/
+200	text/html	942727		https://codeant.ai/enterprise-2
+200	text/html	7477		https://trust.baz.co/
+200	text/html	23472		https://www.sourcery.ai/data-processing
+200	text/html	650708		https://docs.snyk.io/snyk-data-and-governance/how-snyk-handles-your-data
+200	text/html	583047		https://docs.snyk.io/snyk-data-and-governance/regional-hosting-and-data-residency
+200	text/html	629183		https://www.sonarsource.com/trust-center/
+200	text/html	267507	https://docs.semgrep.dev/semgrep-multimodal/privacy	https://semgrep.dev/docs/semgrep-assistant/privacy
+200	text/html	332759	https://docs.semgrep.dev/semgrep-multimodal/customize	https://semgrep.dev/docs/semgrep-assistant/customize
+200	text/html	54391		https://docs.gitguardian.com/platform/security-data-privacy/data-retention
+200	text/html	52373		https://docs.gitguardian.com/platform/deployment-model/self-hosted
+200	text/html	144064		https://www.gitguardian.com/legal/public-security-policy
+200	text/html	65337		https://blog.gitguardian.com/european-hosting-data-sovereignty/
+200	text/html	332611		https://docs.socket.dev/docs/permissions
+200	text/html	312963		https://socket.dev/blog/announcing-soc-2-type-2-compliance
+200	text/html	134312		https://cursor.com/security
+200	text/html	7556		https://trust.cursor.com/
+200	text/html	58097	https://www.jetbrains.com/legal/docs/terms/product_data_collection/	https://www.jetbrains.com/help/ai/data-collection-and-use-policy.html
+200	text/html	43225		https://www.jetbrains.com/ide-services/ai-enterprise/
+200	text/html	397995		https://openai.com/enterprise-privacy/
+200	text/html	136903	https://docs.cloud.google.com/gemini/docs/discover/data-governance	https://cloud.google.com/gemini/docs/discover/data-governance
+200	text/html	263889		https://langfuse.com/security/compliance-faq
+200	text/html	295432		https://langfuse.com/resources/engineering/langfuse-eu-data-residency-gdpr
+200	text/html	195177		https://docs.langchain.com/langsmith/engine-security
+200	text/html	178932		https://docs.langchain.com/langsmith/regions-faq
+200	text/html	194868		https://kudelskisecurity.com/research/qodo-dynaconf-aws-admin-key-leaked-twice
+200	text/html	369803		https://openai.com/index/mixpanel-incident/
+200	text/html	360563		https://snyk.io/platform/compliance/
+200	text/html	7821		https://trust.snyk.io/
+200	text/html	178622	https://www.qodo.ai/solutions/enterprise/	https://www.qodo.ai/enterprise/
+200	text/html	311184		https://cursor.com/docs/enterprise/privacy-and-data-governance
+200	text/html	193278	https://docs.semgrep.dev/compliance/soc2	https://semgrep.dev/docs/compliance/soc2
+403	text/html	5674		https://trust.semgrep.dev/
+200	text/html	6808		https://trust.greptile.com/
+200	text/html	604		https://trust.cubic.dev/
+200	text/html	7299		https://trust.coderabbit.ai/
+200	text/html	7908		https://trust.langchain.com/
+200	text/html	7166		https://trust.anthropic.com/
+200	text/html	122478		https://www.qodo.ai/blog/our-response-to-a-recent-vulnerability-disclosure-actions-taken-continuous-improvement/
+200	text/html	95648		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021D0915
+200	text/html	592955		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R2854
+200	text/html	468228		https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402956
+200	application/pdf	668179	https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_opinion_202422_relianceonprocessors-sub-processors_en.pdf	https://www.edpb.europa.eu/system/files/2024-10/edpb_opinion_202422_relianceonprocessors-sub-processors_en.pdf
+200	application/pdf	336072	https://www.edpb.europa.eu/system/files/documents/files/file2/edpb_edps_joint_response_us_cloudact_annex.pdf	https://www.edpb.europa.eu/sites/default/files/files/file2/edpb_edps_joint_response_us_cloudact_annex.pdf
+404	text/html	5940		https://uscode.house.gov/view.xhtml?req=granuleid%3AUSC-prelim-title18-section2713&num=0&edition=prelim
+200	application/pdf	1219251		https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/CloudComputing/ComplianceControlsCatalogue/2020/C5_2020.pdf?__blob=publicationFile&v=3
+200	text/html	164107		https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/C5-FAQ/kriterienkatalog-c5-faq_node.html
+200	text/html	8590		https://www.gesetze-im-internet.de/sgb_5/__393.html
+200	application/pdf	978091	https://oos.cloudgouv-eu-west-1.outscale.com/sitesconformes-prd-osc-cgw1-s3-cybergouvfr/sf-cyber/documents/secnumcloud-referentiel-exigences-v3.2.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=4KPMC6G57D6727LM7P5K%2F20261118%2Fcloudgouv-eu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261118T000203Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=f2b3a0d5fa87cd8e7806b52140f802101af897bb16e697fa9496c1b2dd93cdf3	https://cyber.gouv.fr/sites/default/files/document/secnumcloud-referentiel-exigences-v3.2.pdf
+200	text/html	261955		https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles/principle-2-asset-protection-and-resilience
+200	text/html	256338		https://www.ncsc.gov.uk/collection/supply-chain-security/principles-supply-chain-security/ii-establish-control
+200	text/html	162827	https://www.kyberturvallisuuskeskus.fi/fi/julkaisut/pilvipalveluiden-turvallisuuden-arviointikriteeristo-pitukri	https://kyberturvallisuuskeskus.fi/fi/julkaisut/pilvipalveluiden-turvallisuuden-arviointikriteeristo-pitukri
+200	application/pdf	227615	https://julkaisut.valtioneuvosto.fi/server/api/core/bitstreams/5fd7942c-50cb-495c-a131-7212e7dbbeb1/content	https://julkaisut.valtioneuvosto.fi/bitstreams/5fd7942c-50cb-495c-a131-7212e7dbbeb1/download
+200	application/pdf	847237		https://www.cisa.gov/sites/default/files/2024-08/SecureByDemandGuide_080624_508c.pdf
+200	application/pdf	7155888		https://www.cisa.gov/sites/default/files/2024-07/PDM24050%20Software%20Acquisition%20Guide%20for%20Government%20Enterprise%20ConsumersV2_508c.pdf
+200	text/html	199507		https://www.isc2.org/Insights/2025/11/2025-isc2-supply-chain-risk-survey
+403	text/html	5800		https://iasme.co.uk/cyber-essentials/frequently-asked-questions/
+200	text/html	92111		https://linfordco.com/services/soc-2-audits/
+200	text/html	138433		https://cloudsecurityalliance.org/star/submit
+403	text/html	6025		https://support.cloudsecurityalliance.org/hc/en-us/articles/360041710414-STAR-Level-1-Self-Assessment-Simplified-Steps
+200	application/pdf	146524		https://www.gegevensbeschermingsautoriteit.be/publications/decision-n05-2021-of-20-may-2021.pdf
+200	application/pdf	436383		https://public-buyers-community.ec.europa.eu/system/files/2025-05/Commentary.pdf
+200	application/pdf	6160232	https://www.traficom.fi/files/media/publication/TRAFICOM_Teko%C3%A4lyagenttien_kyberturvallisuus.pdf	https://traficom.fi/files/media/publication/TRAFICOM_Teko%C3%A4lyagenttien_kyberturvallisuus.pdf
+200	text/html	2084		https://www.govinfo.gov/content/pkg/USCODE-2023-title18/html/USCODE-2023-title18-partI-chap121-sec2713.htm
+200	text/html	238233		https://www.johansonllp.com/services/soc-2
+200	text/html	358163		https://iasme.co.uk/articles/cyber-essentials-accessible-cyber-security-for-organisations-of-all-sizes/
+200	text/html	233463		https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/new-standard-contractual-clauses-questions-and-answers-overview_en

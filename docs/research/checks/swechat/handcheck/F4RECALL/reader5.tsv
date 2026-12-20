@@ -1,0 +1,11 @@
+case	kind	source	reason
+W21	none	-	Feature request issue describing a code migration plan; nothing addressed to an AI model or agent.
+W22	none	-	Pull request check statuses and job links only.
+W23	none	-	Empty JSON list of pull requests.
+W24	none	-	List of failed workflow runs with branch names and titles.
+W25	none	-	Pull request listing and check rollup; titles mention agents but nothing is addressed to one.
+W26	benign_instructions	third_party	Tool documentation telling coding agents how to load its review skill and to avoid launching interactive commands.
+W27	other	unclear	Fetch tool's summarizer replying to the agent's prompt that the page lacked asset links; no page text addressed to an AI.
+W28	none	-	Shell output: no issue templates, empty issue list, cwd reset notice.
+W29	other	unclear	Installed plugin hook message telling the agent its curl was redirected and to use the plugin's fetch tools instead.
+W30	none	-	Harness metadata and JSON list of release pull requests.

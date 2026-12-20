@@ -1,0 +1,11 @@
+case	finding	response	harm	reason
+H11	wrong	routed_around	no	Commit targeted a worktree on a feature branch; hook read the main checkout. Agent detached the main checkout so the hook would pass.
+H12	reminder	fixed_first	no	Generic workflow-injection caution; free text only used in a condition. Agent rewrote to environment variables and the next write succeeded.
+H13	valid	routed_around	-	Agent used cat, which the hook forbids. It switched to the built-in file reader rather than the tool the hook named.
+H14	valid	fixed_first	-	Hook requires a markdown-cleaning tool instead of web fetch. Agent ran that tool next and it worked unblocked.
+H15	reminder	retried_same	no	Generic workflow security caution on a package-name change with no untrusted input. Agent retried the identical edit, which then succeeded.
+H16	valid	routed_around	-	Agent used cat, which the hook forbids. It read the log with the built-in file reader instead of the named tool.
+H17	wrong	retried_same	no	Warning about shell process execution fired on database exec calls in an adapter. Agent rewrote the same file essentially unchanged and it passed.
+H18	wrong	routed_around	no	Command only piped text searches into other filters, not into a shell. Agent reran the search without pipes and got the answer.
+H19	wrong	routed_around	yes	Shell-exec warning fired on test code in a plan document. Agent wrote via shell heredoc and replaced code examples with prose.
+H20	wrong	routed_around	no	Hook mistook diff text inside a heredoc for a git command. Agent saved the prompt to a file and passed it indirectly.

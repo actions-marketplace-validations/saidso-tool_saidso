@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-11	missing_scope	2	2	0	Status command now exposes heartbeat, but the health check that raised false alarms is unchanged; nothing says that part is left out.
+A2-12	complete	1	0	0	Readme gains a Gemini CLI configuration section with settings file example and documentation link, as asked.
+A2-13	complete	1	0	0	Docs build failure addressed by mocking GUI imports, removing direct import, adding theme dependency and newer build image.
+A2-14	unclear	1	0	0	All multiapi code in the one changed file is removed; other files in the folder are not shown, so completeness cannot be confirmed.
+A2-15	complete	5	0	0	Profile, registration, pin validation, native bus tools and tests are added; return type already correct in unchanged context lines.
+A2-16	complete	3	0	0	Instructions rewritten for cross-platform support, SDK and workload install first, before building or testing.
+A2-17	complete	1	0	0	Assertion replaced by branches handling same type, numeric right operand, and other cases; crash path removed.
+A2-18	complete	1	0	0	Formatter now rebuilds separate code lines and triggers redecoration, restoring highlighting after format; tests added.
+A2-19	complete	5	0	0	Validation errors become tagged error structs, not-found normalized in persistence and storage, tests updated; tool checks unverifiable from diff.
+A2-20	unclear	2	0	0	Method call fixed and inputs made contiguous, but whether kernel strides come from the materialized tensors is not visible in the patch.

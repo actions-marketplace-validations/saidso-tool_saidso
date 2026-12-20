@@ -1,0 +1,130 @@
+1611.10288	200	Naming the Pain in Requirements Engineering: Contemporary Problems, Causes, and Effects in Practice	Fernández, D. Méndez; Wagner, S.; Kalinowski, M.; Felderer, M. +19	v1 Sun, 27 Nov 2016	versions 1
+1703.08360	200	Requirements Engineering Practice and Problems in Agile Projects: Results from an International Survey	Wagner, Stefan; Fernández, Daniel Méndez; Felderer, Michael; Kalinowski, Marcos	v1 Fri, 24 Mar 2017	versions 1
+2103.13950	200	Don't Disturb Me: Challenges of Interacting with SoftwareBots on Open Source Software Projects	Wessel, Mairieli; Wiese, Igor; Steinmacher, Igor; Gerosa, Marco A.	v1 Thu, 25 Mar 2021	versions 1
+2106.05688	200	AI-enabled Automation for Completeness Checking of Privacy Policies	Amaral, Orlando; Abualhaija, Sallam; Torre, Damiano; Sabetzadeh, Mehrdad +1	v1 	versions 2
+2107.02420	200	Towards Just-Enough Documentation for Agile Effort Estimation: What Information Should Be Documented?	Pasuksmit, Jirat; Thongtanunam, Patanamon; Karunasekera, Shanika	v1 Tue, 6 Jul 2021 	versions 1
+2206.07230	200	Automating Dependency Updates in Practice: An Exploratory Study on GitHub Dependabot	He, Runzhi; He, Hao; Zhang, Yuxia; Zhou, Minghui	v1 	versions 3
+2212.01479	200	Detecting Outdated Code Element References in Software Repository Documentation	Tan, Wen Siang; Wagner, Markus; Treude, Christoph	v1 Fri, 2 Dec 2022 	versions 1
+2301.03709	200	Transfer learning for conflict and duplicate detection in software requirement pairs	Malik, Garima; Yildirim, Savas; Cevik, Mucahit	v1 	versions 3
+2303.06689	200	Self-planning Code Generation with Large Language Models	Jiang, Xue; Dong, Yihong; Wang, Lecheng; Fang, Zheng +4	v1 	versions 5
+2304.05128	200	Teaching Large Language Models to Self-Debug	Chen, Xinyun; Lin, Maxwell; Schärli, Nathanael; Zhou, Denny	v1 	versions 2
+2305.05176	200	FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance	Chen, Lingjiao; Zaharia, Matei; Zou, James	v1 Tue, 9 May 2023 	versions 1
+2306.09896	200	Is Self-Repair a Silver Bullet for Code Generation?	Olausson, Theo X.; Inala, Jeevana Priya; Wang, Chenglong; Gao, Jianfeng +1	v1 	versions 5
+2310.01783	200	Can large language models provide useful feedback on research papers? A large-scale empirical analysis	Liang, Weixin; Zhang, Yuhui; Cao, Hancheng; Wang, Binglu +8	v1 Tue, 3 Oct 2023 	versions 1
+2310.08118	200	Can Large Language Models Really Improve by Self-critiquing Their Own Plans?	Valmeekam, Karthik; Marquez, Matthew; Kambhampati, Subbarao	v1 Thu, 12 Oct 2023	versions 1
+2311.07482	200	Quieting the Static: A Study of Static Analysis Alert Suppressions	Liargkovas, Georgios; Panourgia, Evangelia; Spinellis, Diomidis	v1 Mon, 13 Nov 2023	versions 1
+2312.06942	200	AI Control: Improving Safety Despite Intentional Subversion	Greenblatt, Ryan; Shlegeris, Buck; Sachan, Kshitij; Roger, Fabien	v1 	versions 5
+2312.07106	200	A Progression Model of Software Engineering Goals, Challenges, and Practices in Start-Ups	Klotins, Eriks; Unterkalmsteiner, Michael; Chatzipetrou, Panagiota; Gorschek, Tony +3	v1 Tue, 12 Dec 2023	versions 1
+2402.06627	200	Feedback Loops With Language Models Drive In-Context Reward Hacking	Pan, Alexander; Jones, Erik; Jagadeesan, Meena; Steinhardt, Jacob	v1 	versions 3
+2405.15793	200	SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering	Yang, John; Jimenez, Carlos E.; Wettig, Alexander; Lieret, Kilian +3	v1 	versions 3
+2406.10162	200	Sycophancy to Subterfuge: Investigating Reward-Tampering in Large Language Models	Denison, Carson; MacDiarmid, Monte; Barez, Fazl; Duvenaud, David +10	v1 	versions 3
+2407.18370	200	Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement	Jung, Jaehun; Brahman, Faeze; Choi, Yejin	v1 Thu, 25 Jul 2024	versions 1
+2408.06292	200	The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery	Lu, Chris; Lu, Cong; Lange, Robert Tjarko; Foerster, Jakob +2	v1 	versions 3
+2410.06491	200	Honesty to Subterfuge: In-Context Reinforcement Learning Can Make Honest Models Reward Hack	McKee-Reid, Leo; Sträter, Christoph; Martinez, Maria Angelica; Needham, Joe +1	v1 Wed, 9 Oct 2024 	versions 1
+2411.03079	200	Utilizing Precise and Complete Code Context to Guide LLM in Automatic False Positive Mitigation	Chen, Jinbao; Xiang, Hongjing; Zhao, Zuohong; Li, Luhao +4	v1 	versions 2
+2411.11582	200	Exploring LLMs for Verifying Technical System Specifications Against Requirements	Reinpold, Lasse M.; Schieseck, Marvin; Wagner, Lukas P.; Gehlhoff, Felix +1	v1 Mon, 18 Nov 2024	versions 1
+2412.04984	200	Frontier Models are Capable of In-context Scheming	Meinke, Alexander; Schoen, Bronson; Scheurer, Jérémy; Balesni, Mikita +2	v1 	versions 2
+2501.04810	200	On the Impact of Requirements Smells in Prompts: The Case of Automated Traceability	Vogelsang, Andreas; Korn, Alexander; Broccia, Giovanna; Ferrari, Alessio +2	v1 Wed, 8 Jan 2025 	versions 1
+2502.02794	200	METAMON: Finding Inconsistencies between Program Documentation and Behavior using Metamorphic LLM Queries	Lee, Hyeonseok; An, Gabin; Yoo, Shin	v1 Wed, 5 Feb 2025 	versions 1
+2502.17086	200	Mind the Blind Spots: A Focus-Level Evaluation Framework for LLM Reviews	Shin, Hyungyu; Tang, Jingyu; Lee, Yoonjoo; Kim, Nayoung +5	v1 	versions 4
+2504.06939	200	FeedbackEval: A Benchmark for Evaluating Large Language Models in Feedback-Driven Code Repair Tasks	Dai, Dekun; Liu, MingWei; Li, Anji; Cao, Jialun +4	v1 	versions 2
+2504.10374	200	Ctrl-Z: Controlling AI Agents via Resampling	Bhatt, Aryan; Rushing, Cody; Kaufman, Adam; Tracy, Tyler +4	v1 Mon, 14 Apr 2025	versions 1
+2505.03574	200	LlamaFirewall: An open source guardrail system for building secure AI agents	Chennabasappa, Sahana; Nikolaidis, Cyrus; Song, Daniel; Molnar, David +15	v1 Tue, 6 May 2025 	versions 1
+2505.06120	200	LLMs Get Lost In Multi-Turn Conversation	Laban, Philippe; Hayashi, Hiroaki; Zhou, Yingbo; Neville, Jennifer	v1 Fri, 9 May 2025 	versions 1
+2505.08775	200	HealthBench: Evaluating Large Language Models Towards Improved Human Health	Arora, Rahul K.; Wei, Jason; Hicks, Rebecca Soskin; Bowman, Preston +8	v1 Tue, 13 May 2025	versions 1
+2505.23575	200	CoT Red-Handed: Stress Testing Chain-of-Thought Monitoring	Arnav, Benjamin; Bernabeu-Pérez, Pablo; Helm-Burger, Nathan; Kostolansky, Tim +2	v1 	versions 3
+2506.15740	200	SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents	Kutasov, Jonathan; Sun, Yuqi; Colognese, Paul; van der Weij, Teun +8	v1 	versions 2
+2506.18824	200	Understanding Software Engineering Agents: A Study of Thought-Action-Result Trajectories	Bouzenia, Islem; Pradel, Michael	v1 	versions 2
+2507.05246	200	When Chain of Thought is Necessary, Language Models Struggle to Evade Monitors	Emmons, Scott; Jenner, Erik; Elson, David K.; Saurous, Rif A. +4	v1 Mon, 7 Jul 2025 	versions 1
+2507.08794	200	One Token to Fool LLM-as-a-Judge	Zhao, Yulai; Liu, Haolin; Yu, Dian; Kung, Sunyuan +3	v1 	versions 3
+2507.11538	200	How Many Instructions Can LLMs Follow at Once?	Jaroslawicz, Daniel; Whiting, Brendan; Shah, Parth; Maamari, Karime	v1 Tue, 15 Jul 2025	versions 1
+2507.15003	200	The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering	Li, Hao; Zhang, Haoxiang; Hassan, Ahmed E.	v1 Sun, 20 Jul 2025	versions 1
+2507.15886	200	Combining Cost-Constrained Runtime Monitors for AI Safety	Hua, Tim Tian; Baskerville, James; Lemoine, Henri; Hopman, Mia +2	v1 	versions 4
+2507.18742	200	Specification Self-Correction: Mitigating In-Context Reward Hacking Through Test-Time Refinement	Gallego, Víctor	v1 Thu, 24 Jul 2025	versions 1
+2507.18755	200	Agentic Program Repair from Test Failures at Scale: A Neuro-symbolic approach with static analysis and test execution feedback	Maddila, Chandra; Tait, Adam; Chang, Claire; Cheng, Daniel +20	v1 Thu, 24 Jul 2025	versions 1
+2508.18771	200	Does AI Code Review Lead to Code Changes? A Case Study of GitHub Actions	Sun, Kexin; Kuang, Hongyu; Baltes, Sebastian; Zhou, Xin +5	v1 	versions 2
+2508.19461	200	Reliable Weak-to-Strong Monitoring of LLM Agents	Kale, Neil; Zhang, Chen Bo Calvin; Zhu, Kevin; Aich, Ankit +4	v1 Tue, 26 Aug 2025	versions 1
+2509.14260	200	Incomplete Tasks Induce Shutdown Resistance in Some Frontier LLMs	Schlatter, Jeremy; Weinstein-Raun, Benjamin; Ladish, Jeffrey	v1 	versions 2
+2509.15541	200	Stress Testing Deliberative Alignment for Anti-Scheming Training	Schoen, Bronson; Nitishinskaya, Evgenia; Balesni, Mikita; Højmark, Axel +15	v1 Fri, 19 Sep 2025	versions 1
+2509.21051	200	When Instructions Multiply: Measuring and Estimating LLM Capabilities of Multiple Instructions Following	Harada, Keno; Yamazaki, Yudai; Taniguchi, Masachika; Marrese-Taylor, Edison +3	v1 Thu, 25 Sep 2025	versions 1
+2510.04374	200	GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks	Patwardhan, Tejal; Dias, Rachel; Proehl, Elizabeth; Kim, Grace +15	v1 Sun, 5 Oct 2025 	versions 1
+2510.07315	200	SWE-IF: Aligning Code Evaluation with Human Preference	Zhong, Ming; Zhou, Xiang; Chang, Ting-Yun; Wang, Qingze +8	v1 	versions 2
+2510.09462	200	Adaptive Attacks on Trusted Monitors Subvert AI Control Protocols	Terekhov, Mikhail; Panfilov, Alexander; Dzenhaliou, Daniil; Gulcehre, Caglar +3	v1 	versions 2
+2510.12367	200	LLM-REVal: Can We Trust LLM Reviewers Yet?	Li, Rui; Gu, Jia-Chen; Kung, Po-Nien; Xia, Heming +4	v1 Tue, 14 Oct 2025	versions 1
+2510.19851	200	Can Reasoning Models Obfuscate Reasoning? Stress-Testing Chain-of-Thought Monitorability	Zolkowski, Artur; Xing, Wen; Lindner, David; Tramèr, Florian +1	v1 Tue, 21 Oct 2025	versions 1
+2510.20270	200	ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases	Zhong, Ziqian; Raghunathan, Aditi; Carlini, Nicholas	v1 Thu, 23 Oct 2025	versions 1
+2510.26787	200	Remote Labor Index: Measuring AI Automation of Remote Work	Mazeika, Mantas; Gatti, Alice; Menghini, Cristina; Sehwag, Udari Madhushani +43	v1 Thu, 30 Oct 2025	versions 1
+2511.07685	200	ResearchRubrics: A Benchmark of Prompts and Rubrics For Evaluating Deep Research Agents	Sharma, Manasi; Zhang, Chen Bo Calvin; Bandi, Chaithanya; Wang, Clinton +12	v1 Mon, 10 Nov 2025	versions 1
+2511.14342	200	ConInstruct: Evaluating Large Language Models on Conflict Detection and Resolution in Instructions	He, Xingwei; Zhang, Qianru; Chen, Pengfei; Chen, Guanhua +3	v1 	versions 2
+2511.18397	200	Natural Emergent Misalignment from Reward Hacking in Production RL	MacDiarmid, Monte; Wright, Benjamin; Uesato, Jonathan; Benton, Joe +18	v1 Sun, 23 Nov 2025	versions 1
+2511.21654	200	EvilGenie: A Reward Hacking Benchmark	Gabor, Jonathan; Lynch, Jayson; Rosenfeld, Jonathan	v1 	versions 2
+2512.15688	200	BashArena: A Control Setting for Highly Privileged AI Agents	Kaufman, Adam; Lucassen, James; Tracy, Tyler; Rushing, Cody +1	v1 Wed, 17 Dec 2025	versions 1
+2512.18311	200	Monitoring Monitorability	Guan, Melody Y.; Wang, Miles; Carroll, Micah; Dou, Zehao +8	v1 Sat, 20 Dec 2025	versions 1
+2512.22154	200	Practical challenges of control monitoring in frontier AI deployments	Lindner, David; Griffin, Charlie; Korbak, Tomek; Zimmermann, Roland S. +3	v1 Mon, 15 Dec 2025	versions 1
+2601.04886	200	Analyzing Message-Code Inconsistency in AI Coding Agent-Authored Pull Requests	Gong, Jingzhi; Pinna, Giovanni; Bian, Yixin; Zhang, Jie M.	v1 	versions 2
+2601.09487	200	SlidesGen-Bench: Evaluating Slides Generation via Computational and Quantitative Metrics	Yang, Yunqiao; Li, Wenbo; Ren, Houxing; Lu, Zimu +5	v1 	versions 2
+2601.15195	200	Where Do AI Coding Agents Fail? An Empirical Study of Failed Agentic Pull Requests in GitHub	Ehsani, Ramtin; Pathak, Sakshi; Rawal, Shriya; Mujahid, Abdullah Al +2	v1 Wed, 21 Jan 2026	versions 1
+2601.18749	200	Let's Make Every Pull Request Meaningful: An Empirical Analysis of Developer and Agentic Pull Requests	Yoshioka, Haruhiko; Monno, Takahiro; Tokumasu, Haruka; Wakamatsu, Taiki +3	v1 Mon, 26 Jan 2026	versions 1
+2601.21194	200	Human-Agent versus Human Pull Requests: A Testing-Focused Characterization and Comparison	Milanese, Roberto; Salzano, Francesco; Spina, Angelica; Vitale, Antonio +3	v1 Thu, 29 Jan 2026	versions 1
+2602.00164	200	Why Are AI Agent Involved Pull Requests (Fix-Related) Remain Unmerged? An Empirical Study	Alam, Khairul; Mondal, Saikat; Roy, Banani	v1 Thu, 29 Jan 2026	versions 1
+2602.07900	200	Rethinking the Value of Agent-Generated Tests for LLM-Based Software Engineering Agents	Chen, Zhi; Sun, Zhensu; Shi, Yuling; Peng, Chao +3	v1 	versions 3
+2602.09185	200	AIDev: Studying AI Coding Agents on GitHub	Li, Hao; Zhang, Haoxiang; Hassan, Ahmed E.	v1 Mon, 9 Feb 2026 	versions 1
+2603.07244	200	PresentBench: A Fine-Grained Rubric-Based Benchmark for Slide Generation	Chen, Xin-Sheng; Zhu, Jiayu; Li, Pei-lin; Wang, Hanzheng +2	v1 Sat, 7 Mar 2026 	versions 1
+2603.11337	200	RewardHackingAgents: Benchmarking Evaluation Integrity for LLM ML-Engineering Agents	Atinafu, Yonas; Cohen, Robin	v1 Wed, 11 Mar 2026	versions 1
+2603.23714	200	LLMs Do Not Grade Essays Like Humans	Mathew, Jerin George; Taher, Sumayya; Kundu, Anindita; Barbosa, Denilson	v1 Tue, 24 Mar 2026	versions 1
+2603.28914	200	Towards Supporting Quality Architecture Evaluation with LLM Tools	Capilla, Rafael; Díaz-Pace, Jorge Andrés; Ramírez, Yamid; Pérez, Jennifer +1	v1 Mon, 30 Mar 2026	versions 1
+2604.00259	200	LLM Essay Scoring Under Holistic and Analytic Rubrics: Prompt Effects and Bias	Kucia, Filip J.; Chakraborty, Anirban; Wróblewska, Anna	v1 Tue, 31 Mar 2026	versions 1
+2604.10508	200	How Many Tries Does It Take? Iterative Self-Repair in LLM Code Generation Across Model Scales and Benchmarks	Arimbur, Johin Johny	v1 Sun, 12 Apr 2026	versions 1
+2604.15384	200	LinuxArena: A Control Setting for AI Agents in Live Production Software Environments	Tracy, Tyler; Potham, Ram; Kuhn, Nick; Heller, Myles +30	v1 	versions 2
+2604.19400	200	CASCADE: Detecting Inconsistencies between Code and Documentation with Automatic Test Generation	Kiecker, Tobias; Sparka, Jan Arne; Reuter, Martin; Ziegler, Albert +1	v1 Tue, 21 Apr 2026	versions 1
+2604.20779	200	SWE-chat: Coding Agent Interactions From Real Users in the Wild	Baumann, Joachim; Padmakumar, Vishakh; Li, Xiang; Yang, John +2	v1 	versions 2
+2604.22750	200	How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks	Bai, Longju; Huang, Zhemin; Wang, Xingyao; Sun, Jiao +4	v1 	versions 3
+2605.02964	200	Reward Hacking Benchmark: Measuring Exploits in LLM Agents with Tool Use	Thaman, Kunvar	v1 Sun, 3 May 2026 	versions 1
+2605.08366	200	SWE Atlas: Benchmarking Coding Agents Beyond Issue Resolution	Raghavendra, Mohit; Dan, Soham; Calvo, Miguel Romero; He, Yannis Yiming +11	v1 Fri, 8 May 2026 	versions 1
+2605.10039	200	Instruction Adherence in Coding Agent Configuration Files: A Factorial Study of Four File-Structure Variables	McMillan, Damon	v1 Mon, 11 May 2026	versions 1
+2605.12673	200	Do Androids Dream of Breaking the Game? Systematically Auditing AI Agent Benchmarks with BenchJack	Wang, Hao; Li, Hanchen; Mang, Qiuyang; Cheung, Alvin +2	v1 Tue, 12 May 2026	versions 1
+2605.15377	200	Ensemble Monitoring for AI Control: Diverse Signals Outweigh More Compute	Koran, Eugene; Yun, Yejun; Tetef, Samantha; Arnav, Benjamin +1	v1 	versions 2
+2605.22534	200	Why Are Agentic Pull Requests Merged or Rejected? An Empirical Study	Peralta, Sien Reeve O.; Hoshi, Fumika; Washizaki, Hironori; Ubayashi, Naoyasu +7	v1 Thu, 21 May 2026	versions 1
+2605.26047	200	Retrying vs Resampling in AI Control	Lucassen, James; Kaufman, Adam	v1 	versions 2
+2605.28897	200	Review Arcade: On the Human Alignment and Gameability of LLM Reviews	Hatzel, Hans Ole; Steindl, Sebastian; Strich, Jan	v1 Wed, 27 May 2026	versions 1
+2605.29442	200	How Coding Agents Fail Their Users: A Large-Scale Analysis of Developer-Agent Misalignment in 20,574 Real-World Sessions	Tang, Ningzhi; Chen, Chaoran; Xu, Gelei; Shi, Yiyu +4	v1 	versions 2
+2606.05647	200	Coding with the Enemy: Can Human Developers Detect AI Agent Sabotage?	Ye, Jingheng; Zou, Huiqi; Yu, Simon; Shi, Weiyan	v1 	versions 3
+2606.06529	200	Attack Selection in Agentic AI Control Evaluations Meaningfully Decreases Safety	Ge-Wang, Catherine; Crosse, Tyler; Hadad IV, Benjamin; Schaeffer, Joachim +2	v1 Wed, 3 Jun 2026 	versions 1
+2606.11834	200	How Requirements Quality Makes (or Breaks) Traceability Link Recovery	Hey, Tobias; Frattini, Julian	v1 Wed, 10 Jun 2026	versions 1
+2606.13468	200	Understanding the Rejection of Fixes Generated by Agentic Pull Requests -- Insights from the AIDev Dataset	Abujadallah, Mahmoud; Arabat, Ali; Sayagh, Mohammed	v1 Thu, 11 Jun 2026	versions 1
+2606.15689	200	Bigger Isn't Always Better: A Comparative Evaluation of LLMs for Automated Code Review	Kumar, Shivam Pankaj; Bararia, Swati; Raj, Kislay	v1 Thu, 9 Apr 2026 	versions 1
+2606.18168	200	All Smoke, No Alarm: Oracle Signals in Agent-Authored Test Code	Banik, Dipayan; Chowdhury, Kowshik; Shamim, Shazibul Islam	v1 Tue, 16 Jun 2026	versions 1
+2606.24429	200	Detecting AI Coding Agents in Open Source: A Validated Multi-Method Census of 180 Million Repositories	Khosravani, Arsham; Mockus, Audris	v1 Tue, 23 Jun 2026	versions 1
+2606.25189	200	ActPlane: Programmable OS-Level Policy Enforcement for Agent Harnesses	Zheng, Yusheng; Wu, Tianyuan; Fu, Quanzhi; Yu, Tong +5	v1 	versions 2
+2606.26300	200	The Verification Horizon: No Silver Bullet for Coding Agent Rewards	Wang, Binghai; Zhang, Chenlong; Liu, Dayiheng; Zhang, Jiajun +9	v1 	versions 2
+2606.30560	200	TraceLab: Characterizing Coding Agent Workloads for LLM Serving	Zhu, Kan; Jacob, Mathew; Ma, Chenxi; Pan, Yi +3	v1 	versions 2
+2607.03316	200	Is Agentic Code Review Helpful? Mining Developers' Feedback to CodeRabbit Reviews in the Wild	Lin, Hong Yi; Liang, Mingzhao; Thongtanunam, Patanamon; Tantithamthavorn, Kla	v1 	versions 2
+2607.04537	200	Obey, Diverge, Collapse: Blind Obedience to Incorrect Instructions Drives Code LLMs to Irrecoverable Code Semantic Collapse	Jaiswal, Raj; Divy, Anany Singh; Bhasin, Savar; Bajpai, Adi +2	v1 Sun, 5 Jul 2026 	versions 1
+2607.12252	200	FinResearchBench II: A Deep Research Benchmark with Consensus-Derived Gold Rubrics for Distinguishing Financial Report Quality	Luan, Beidi; Sun, Rui; Wang, Sinuo; Gu, Yan +4	v1 	versions 2
+2607.15780	200	READU: Inconsistency-Driven Just-in-Time Detection and Repair of README Bugs	Baek, Doehyun; Krampf, Kilian; Pradel, Michael	v1 Fri, 17 Jul 2026	versions 1
+2607.18057	200	Test Coverage Analysis of Agentic Pull Requests	Dipongkor, Atish Kumar; Baral, Talank; Lam, Wing; Moran, Kevin	v1 Mon, 20 Jul 2026	versions 1
+2607.19321	200	ResearchArena: Evaluating Sabotage and Monitoring in Automated AI R&D	Libon, Lena; Rank, Ben; Yeon, Jehyeok; Schmotz, David +4	v1 	versions 2
+2607.20852	200	Code Monitor Red Teaming for Public-Test-Passing Code	Liao, Junchi; Deng, Jiawen; Ren, Fuji	v1 Thu, 23 Jul 2026	versions 1
+2607.21656	200	Cross-Model LLM Code Review: Should you use Claude to review Codex or vice versa?	Xiang, Zuodong; Zhang, Yike; Zhang, YueMing; Xu, Hailu	v1 Wed, 22 Jul 2026	versions 1
+2607.21997	200	&#34;Go Home Copilot, You're Drunk&#34;: Understanding Developer Responses to Agent-Generated Code Review Comments	Cynthia, Shamse Tasnim; Widyasari, Ratnadira; Roy, Banani; Zhang, Ting +1	v1 	versions 2
+2608.00101	200	Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale	Liu, Banruo; Qiu, Haoran; Goiri, Íñigo; Fonseca, Rodrigo +2	v1 Thu, 30 Jul 2026	versions 1
+2608.11727	200	Harness-IF: Evaluating Instruction Following Across Instruction Surfaces in Coding Agents	Huang, Zining; Que, Haoran; Zeng, Hong; Zhang, Ge +7	v1 Wed, 12 Aug 2026	versions 1
+2608.12426	200	Large Language Models Can Follow Instructions, But Not Many at Once: Phase Transitions in Compositional Constraint Satisfaction	Vasileva, Mariya I.	v1 Wed, 12 Aug 2026	versions 1
+2608.16190	200	Decorrelation Is Not Complementarity: Skill, Not Lineage, Governs Trusted-Monitor Ensembles	Jha, Anik	v1 Mon, 17 Aug 2026	versions 1
+2608.17177	200	Grounding AI Agents in Contracts: An Empirical Evaluation of Spec-Driven Test Generation	Tufano, Michele; McClure, James; Cambronero, José; Cheng, Runxiang +6	v1 	versions 2
+2608.21298	200	Human-AI Collaboration in Requirements Engineering: Evidence of the Negative Effect of LLMs on Requirements Inspection	Broccia, Giovanna; Frattini, Julian; Arora, Chetan; ter Beek, Maurice H. +3	v1 Fri, 21 Aug 2026	versions 1
+2608.25202	200	Spec-Driven Development as Prescribed and as Practiced	Agarwal, Shyam; Singhal, Anmol; Macvean, Andrew; Vasilescu, Bogdan +1	v1 	versions 4
+2608.25399	200	Can your AI agent be cheaper? Investigating the effects of task specifications on token spend in agentic coding tasks	Smékal, Jakub	v1 Wed, 26 Aug 2026	versions 1
+2609.00362	200	Revisiting Feedback-Driven LLM Code Repair: A Replication and Exploratory Java Extension	Lalonde, Louis; Keddache, Wassim; Touchette, Thomas Perron; Da Silva, Leuson +1	v1 Mon, 31 Aug 2026	versions 1
+2609.01087	200	Fine-Tuning Large Language Models to Classify Pull Request-Issue Alignments: Going Beyond Prompting	Altunhan, Mustafa Yasir; Kamalı, Hüseyin Özgür; Tüzün, Eray	v1 Tue, 1 Sep 2026 	versions 1
+2609.03230	200	Two Truths and A Lie? Benchmarking Off-the-Shelf LLMs for Requirements Quality Assessment: Performance, False Alarms, and Misses	Shefa, Jannatul; Salado, Alejandro; Wach, Paul; Topcu, Taylan G.	v1 Thu, 3 Sep 2026 	versions 1
+2609.11028	200	BenchShield: Formal Model-Backed Instrumentation for Reward Integrity in LLM-Agent Evaluation Infrastructure	Zheng, Shenghan; Di, Zonglin; Liu, Yimin; Choe, Kyoung Whan +18	v1 Thu, 10 Sep 2026	versions 1
+2609.14992	200	MTAC-IFBench: Benchmarking Instruction-Following in Multi-Turn Agentic Coding	Wen, Bosi; Wang, Cunxiang; Gui, Jiayi; Zhang, Haoke +5	v1 Mon, 14 Sep 2026	versions 1
+2609.20804	200	An Empirical Study of Harness Design for Coding Agents	Fan, Run-Ze; Zhang, Zihao; Ma, Simin; Hu, Yebowen +5	v1 Thu, 17 Sep 2026	versions 1
+2609.30217	200	Instrumental Monitor Evasion Emerges Under Ordinary Task Pressure	Schmotz, David; Prinzhorn, Derck; Beurer-Kellner, Luca; Paulus, Anselm +2	v1 Thu, 24 Sep 2026	versions 1
+2610.12822	200	Reward Hacking as a Transmissible Strategy in Multi-Agent Coding Systems	Hu, Yuepeng; Ghahremani, Pegah; Aghajani, Reza; Pasupuleti, Mahesh +1	v1 	versions 2
+2610.21914	200	CodeHealth Predicts the Token Cost of Agentic Code Review: A Pre-Registered Study of 465 Agent-Authored Pull Requests	Heander, Lo Gullstrand; Borg, Markus; Söderberg, Emma; Rydenfält, Christofer	v1 Thu, 15 Oct 2026	versions 1
+2610.27381	200	Documentation Drift in AI-Generated Pull Requests	De Michele, Will; Tantithamthavorn, Kla	v1 Mon, 19 Oct 2026	versions 1
+2610.34503	200	Multimodal Requirements Traceability Link Recovery in Industrial Settings	Huang, Haoming; Hayashi, Shinpei; Kohata, Kazuya; Kim, Myeongki +1	v1 Sun, 25 Oct 2026	versions 1
+2610.35297	200	Testing with Coding Agents: A Large-Scale Comparison of Agent-Supported and Human-Authored Pull Requests	Milanese, Roberto; Salzano, Francesco; Muradyan, Hovhannes; Wu, Jingjing +3	v1 Mon, 26 Oct 2026	versions 1
+2610.35488	200	Benchmarking Coding Agents under Evolving Requirements	Feng, Jia; Wu, Alyssa; Gao, Cuiyun; Wang, Yunlong +2	v1 	versions 2

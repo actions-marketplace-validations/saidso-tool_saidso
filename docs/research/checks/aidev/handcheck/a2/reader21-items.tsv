@@ -1,0 +1,25 @@
+case	item	status	note
+A2-91	Remove chat datapoint manual JSON conversion helper	built	Function deleted
+A2-91	Remove json datapoint helper in favor of serde-based serialization	built	Serde serializers added; direct serialization used
+A2-92	Stop connection-terminated error in billing quota job	unclear	Query split; root cause of termination not shown
+A2-93	Resume old bookmarked workflows without serialization exception	built	Missing property re-added to class
+A2-94	Isolated cron jobs run normally while node connected	unclear	Lane change for due runs; real cause unverified
+A2-95	Graph build errors name source project of invalid reference	built	Referrers tracked and prepended to message
+A2-96	Add Ruby parser dependency	built	-
+A2-96	Configure Ruby parser initialization	built	-
+A2-96	Map rb file extension to Ruby	built	-
+A2-96	Handle Ruby file patterns like Rakefile and Gemfile	not_built	Only rb extension pattern added
+A2-96	Extract Ruby classes and modules	built	-
+A2-96	Extract instance and class methods	partly	Class methods defined on self not queried
+A2-96	Handle attribute accessor reader writer declarations	not_built	No query for these calls
+A2-96	Handle blocks and lambdas	not_built	No query for blocks or lambdas
+A2-96	Ruby test files with various patterns	built	Method, class, module tests added
+A2-97	Classify scope 403 as auth error not rate limit	partly	Only skip reason derived from stored counts
+A2-97	Clear error message indicating OAuth scope issue	not_built	-
+A2-97	Token-specific failure should not block all models	not_built	-
+A2-97	CLI command to reset provider cooldowns	not_built	-
+A2-98	Disable or ignore video locally when rejected	built	Control session for inactive stream closed
+A2-98	Video RTP timeout must not hang up call	built	Inactivity timer stopped by closing session
+A2-98	Audio-only call remains established	built	Audio session left running; tested
+A2-99	Correct misleading default and alternate interpolation documentation	unclear	New sections added; existing misleading text untouched
+A2-100	No null reference exception for argument list without parentheses	built	Missing token with diagnostic created

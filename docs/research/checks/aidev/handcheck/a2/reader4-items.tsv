@@ -1,0 +1,20 @@
+case	item	status	note
+A2-11	Witness health check uses heartbeat or last patrol instead of tmux state	not_built	Only status command gains heartbeat output; witness logic unchanged
+A2-12	Configuration guide for using the service from the Gemini CLI	built	Readme section with settings file example added
+A2-13	Documentation build succeeds again	built	Mocked imports, removed direct import, added theme, newer build image
+A2-14	Remove multiapi-related code from the release helper scripts	built	Constant, policy, property, label and readme condition removed
+A2-15	Fix outdated tool return type to the current output type	built	Unchanged code already returns the current output type
+A2-15	Add board profile for the Pi and register it in lookup	built	Profile constant and lookup entry added
+A2-15	Add native bus scan, read and write tools	built	Three tools added and registered on the peripheral
+A2-15	Add pin validation to existing GPIO tools	built	Read and write tools check pin against profile
+A2-15	Add tests	built	Profile, tool metadata and bus tests added
+A2-16	Update instructions to reflect current cross-platform build state	built	Linux and macOS support sections rewritten
+A2-16	State that SDK and workloads must be installed before building or testing	built	Marked critical first step in several sections
+A2-17	Transformer no longer crashes on comparisons of differently typed registers	built	Assert replaced with branched handling
+A2-18	Syntax highlighting preserved after formatting a code block	built	Code lines rebuilt and redecorate called; regression tests
+A2-19	Utility validation errors return error-struct tagged tuples	built	All validation paths return validation error structs
+A2-19	Public-facing not-found returns use the error tuple form	unclear	Thaw and storage helpers changed; other public returns not visible
+A2-19	Normalize runtime error shapes in the agent server	built	Route miss now returns routing error struct
+A2-19	Contract tests verify normalized error shapes	built	New storage test and updated assertions in several tests
+A2-20	Backward pass works for zero-strided gradient tensors	unclear	Tensors made contiguous, but stride source lies outside shown changes
+A2-20	Call the contiguity check as a method so clones happen	built	Replaced by unconditional contiguous call in forward and backward

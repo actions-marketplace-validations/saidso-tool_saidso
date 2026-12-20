@@ -1,0 +1,19 @@
+case	item	status	note
+A2-51	Fix broken Ansible full-guide link that leads to 404	built	All links switched to an existing repo
+A2-51	Link should lead to a repo guide using the new CLI	partly	Target is the repo the issue says uses the old CLI
+A2-52	CLI context command with url and goal running the context agent	built	-
+A2-53	Checkbox root or indicator gets data-invalid inside an invalid field	built	Root gets it via validity mapping; test covers it
+A2-54	Add gromacs variant arguments to model deviation args	built	-
+A2-54	Include docs reflecting what the generator code uses	built	Per-parameter docs and defaults; generator code not shown
+A2-55	Start auto-repairs missing refinery worktree from bare repo	built	Fallback to mayor kept only if repair fails
+A2-55	Doctor fix creates worktree from bare repo instead of erroring	built	-
+A2-56	Add DuckDB database support	built	Backend plugin, registration and login UI added
+A2-57	Support Python 3.14 by lifting the below-3.14 limit	not_built	Limit kept; description states bound and later automated upgrade
+A2-57	Check code base for hardcoded Python versions	built	Workflow version moved to central config file
+A2-58	No relative-path mock calls remain in compose test	not_built	Still mocks an internal module via a relative path
+A2-58	Use network interception handlers instead of internal mocks	not_built	None added
+A2-58	All existing tests continue to pass	unclear	Claimed in description; not shown
+A2-59	Quoted search strings match the exact phrase only	not_built	No change to search query handling
+A2-59	Respect boolean search syntax the user types	not_built	No search code changed
+A2-59	Document the supported search syntax	built	New help page with route and tests
+A2-60	Version script includes tools and plugins packages	built	Reads workspace config; skips private packages

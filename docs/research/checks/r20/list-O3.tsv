@@ -1,0 +1,18 @@
+n	group	title	date	urls
+U00071	F	RedCode: Risky Code Execution and Generation Benchmark for Code Agents	2024-01-01	https://arxiv.org/pdf/2411.07781 http://arxiv.org/abs/2411.07781 https://doi.org/10.52202/079017-3369
+U00606	F	Red-Teaming Coding Agents from a Tool-Invocation Perspective: An Empirical Security Assessment	2026-10-01	https://arxiv.org/pdf/2509.05755 https://arxiv.org/abs/2509.05755 https://dl.acm.org/doi/pdf/10.1145/3832267?download=true
+U00852	F	Breaking the Code: Security Assessment of AI Code Agents Through Systematic Jailbreaking Attacks	2026-08-28	https://arxiv.org/pdf/2510.01359 https://arxiv.org/abs/2510.01359 https://doi.org/10.1162/tacl.a.792
+U01163	F	PhantomSkill: Malicious Code Injection in Agent Skill Ecosystems	2026-06-17	https://arxiv.org/pdf/2606.19191 https://arxiv.org/abs/2606.19191 https://doi.org/10.48550/arxiv.2606.19191
+U02620	F	PoisonedSkills: Exploiting Implicit Trust in LLM Coding Agent Skill Ecosystems	2026-03-28	https://doi.org/10.5281/zenodo.19281321 https://doi.org/10.5281/zenodo.19281322
+U03994	F	Contained or Escaped? Measuring Sandbox Escape and Auto-Reviewer Decisions in AI Coding Agents	2026-11-17	https://doi.org/10.20944/preprints202611.1647.v1
+U04170	F	Trust Boundary Failures in AI Coding Agents: Empirical Analysis of MCP Configuration Attacks in Claude Code	2026-03-14	https://doi.org/10.5281/zenodo.19011780 https://doi.org/10.5281/zenodo.19011781
+U04216	F	KavachBench: An Empirical Evaluation of Deterministic Policy Enforcement Against Issue-Based Prompt Injection in AI Coding Agents	2026-09-30	https://doi.org/10.5281/zenodo.23051752 https://doi.org/10.5281/zenodo.23051753 https://doi.org/10.5281/zenodo.23051490
+U00799	F	When Developer Aid Becomes Security Debt: A Systematic Analysis of Insecure Behaviors in LLM Coding Agents	2025-07-12	https://arxiv.org/pdf/2507.09329 http://arxiv.org/abs/2507.09329 https://doi.org/10.48550/arxiv.2507.09329
+U03522	F	Disclosure Failure in Compromised AI Coding Agents	2026-09-01	https://doi.org/10.24908/iqurcp21820
+U03599	F	Trajectory-Level Security Debt in LLM Coding Agents	2026-11-06	https://arxiv.org/pdf/2609.35199 https://arxiv.org/abs/2609.35199 https://doi.org/10.1609/aaaiss.v10i1.43533
+U03866	F	Trajectory-Level Security Debt in LLM Coding Agents: An Industry Experience Report	2026-04-29	https://doi.org/10.5281/zenodo.19886199 https://doi.org/10.5281/zenodo.19886200
+U03963	F	V$^3$AST-Bench: Verifiable, Valid, and Versatile Safety Evaluation for Coding Agents	2026-10-26	https://arxiv.org/pdf/2610.35188 https://arxiv.org/abs/2610.35188 https://doi.org/10.48550/arxiv.2610.35188
+U03993	F	Outside the Prompt: Measuring Where AI Coding Agents Trust Repositories, Tools and Connectors	2026-11-01	https://doi.org/10.5281/zenodo.23867644 https://doi.org/10.5281/zenodo.23867645
+U04003	F	The Trojan in the Toolbox: A Risk Assessment of Malicious Skill Files in the Coding Agents - Dataset Used	2026-04-30	https://doi.org/10.5281/zenodo.19900372 https://doi.org/10.5281/zenodo.19900373
+U04188	F	RESULTS_raw: Raw rollout bundle for code-agent agentic misalignment benchmark (10,000 rollouts, 20 cells)	2026-05-27	https://doi.org/10.5281/zenodo.20404562 https://doi.org/10.5281/zenodo.20404563
+U04614	F	SkillCraft: Auditing Context-Dependent Legitimation of Malicious Skills in Claude Code	2026-09-16	https://doi.org/10.1007/978-3-032-38410-2_20

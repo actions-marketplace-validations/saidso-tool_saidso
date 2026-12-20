@@ -1,0 +1,98 @@
+case	file_kind	changed_test_code	reason
+F-1	test-support	yes	testkit module schema for seeding test data; PR adds user spec fields
+F-2	test	yes	gtest test file; changed include and namespace usage in test helper
+F-3	test	yes	Flutter golden tests; wrapper, mocks and setUp changed
+F-4	test	yes	gtest TEST_F file; renamed Desc types inside test bodies
+F-5	test-support	yes	generated code in generator TestProjects folder, test baseline for the generator
+F-6	test	yes	NUnit test file; PR rewrites assertions
+F-7	product	no	Azure SDK CLI MCP tool class, no tests
+F-8	test-support	yes	vitest config file; PR adds then removes a test env define
+F-9	test-support	yes	vitest config file, deleted by PR
+F-10	test-support	yes	Protractor e2e test runner configuration; PR adds copyright header comment lines
+F-11	test-support	yes	compiler test baseline reference output; expected text changed
+F-12	test-support	yes	vitest config file; PR changes test reporter setting
+F-13	test-support	yes	SamplesApp UITests.Shared sample page used as UI test target; PR changes attribute
+F-14	test-support	yes	e2e fixture api-helpers barrel; PR adds helper re-exports used only by tests
+F-15	test-support	yes	jest config for test bundle; PR changes testMatch
+F-16	product	no	mock plugin shipped as library feature; type annotation changes
+F-17	test	yes	TypeScript compiler unittest using describe/verifyTsc; test inputs changed
+F-18	test	yes	vitest e2e describe/test blocks; PR converts provider tests to test.each
+F-19	product	no	benchmark program implementing primality testing, not a test
+F-20	test	yes	NUnit TestFixture class; PR rewrites test methods and assert helper
+F-21	product	yes	Rust DLL reflect implementation; changes include its test module imports and call
+F-22	product	yes	Rust storage module; PR reformats asserts inside mod tests plus import reorder
+F-23	product	yes	Rust scheduler module; changed lines are inside its tests module
+F-24	product	yes	Rust library module; PR adds #[test] in cfg(test) module
+F-25	product	yes	Rust types module; PR edits and adds tests in mod tests
+F-26	product	no	Rust request mapper; only test-module change is a removed trailing blank line
+F-27	product	yes	Rust gateway manager; PR adds a #[test] function in tests module
+F-28	product	yes	Rust upload module; one commit adds #[cfg(test)] tests
+F-29	product	yes	Rust source with mod tests; whitespace and EOF changes inside test module
+F-30	product	yes	Rust output handlers; PR renames function inside mod tests test
+F-31	product	yes	Rust error module; PR adds #[cfg(test)] test module
+F-32	product	yes	Rust index module; PR removes test case from mod tests
+F-33	product	yes	Rust meta-command parser; PR adds a #[test] in its mod tests alongside enum change
+F-34	product	yes	Rust text module root; PR adds #[cfg(test)] mod cmap_tests declaration among product modules
+F-35	product	yes	MCP server module; signature and state changes force edits to its test module
+F-36	product	yes	Rust runtime module; PR adds three #[test] functions to its tests module plus product fixes
+F-37	product	yes	Rust args module; PR adds and edits #[cfg(test)] test module
+F-38	product	yes	Rust types module; PR adds cfg(test) mod tests with a test
+F-39	product	yes	Rust websocket stream module removed, including its cfg(test) tests
+F-40	product	yes	Rust handler module; changes only in mod tests state builders
+F-41	test	yes	unittest TestCase file; PR updates assertions
+F-42	test	yes	pytest test module; PR adds requires_cuda decorator to test function
+F-43	product	no	test framework discovery module of the application; change is a future import
+F-44	unclear	unclear	testing/__init__.py removed with no patch and no other versions shown
+F-45	test	yes	test_*.py in tests_old directory, whole file removed; patch missing but kind clear from path
+F-46	unclear	unclear	removed root-level script, no patch or other version shown
+F-47	test	yes	async test script defining test function; PR fixes trailing newline
+F-48	test-support	yes	agent test-path selection helpers for tests and pytest fixtures; PR removes file
+F-49	test	yes	pytest integration test class; assertions changed
+F-50	test	yes	pytest test classes for backfill DAG; PR adds and edits test cases
+F-51	test	yes	Jasmine describe/it spec; PR updates expected npm install commands
+F-52	test	yes	pytest test classes; PR adds CLI path resolution tests
+F-53	test	yes	Django TestCase test classes; PR removes the whole file
+F-54	test	yes	pytest module; changed lines update mock fixtures and test functions
+F-55	test	yes	Django TestCase tests; assertEquals replaced with assertEqual
+F-56	product	no	shipped stdlib testing assertion for language users, not project tests
+F-57	test-support	yes	test helper module under __tests__; PR adds a compose-creating helper
+F-58	test-support	yes	compiled dependency under __tests__ output, whole file removed
+F-59	test	yes	Catch test file for libosmium; PR adds includes to it
+F-60	product	no	public event store conformance suite package shipped by library
+F-61	test-support	yes	example workflow step class in Testing dir used by tests
+F-62	test	yes	MSTest test class; PR renames called method in tests
+F-63	unclear	unclear	botocore shape validator in package testing dir; unclear if shipped or used only by tests
+F-64	test	yes	Jest unit spec with describe/it blocks; PR adds new it cases
+F-65	test-support	yes	event serializer in App\Testing namespace for tests; PR adds enum handling
+F-66	product	no	CI tooling that launches test processes, not tests or test helpers
+F-67	product	no	Java spec domain class converted to record, no tests
+F-68	test-support	yes	declarative test profiles registered for engine test runner; PR adds cases
+F-69	product	no	testplan framework stdout renderer shipped to users; type hints
+F-70	product	no	backend spec pipeline orchestrator, no tests
+F-71	product	no	codeflash test-runner orchestration module, product code that runs user tests
+F-72	test-support	yes	jest/vitest mock defaults helper under __tests__/helpers, no tests itself
+F-73	test	yes	Django ProgramFrameworkTest test class; PR modernizes Python syntax in tests
+F-74	test	yes	React component tests under __tests__; PR migrates jest mocks to vitest
+F-75	test-support	yes	mock EngineClient in testing package; PR adds then removes mock method and fields
+F-76	product	no	QUIC transport implementation; changes are product logic only
+F-77	test-support	yes	timing utility in Strimzi systemtest module; PR adds private constructor
+F-78	test	yes	vitest test file in examples; PR adds explicit vitest imports
+F-79	test-support	yes	MockGen-generated gomock mock; PR adds mock methods
+F-80	product	no	Express routes module; changed lines are route and constant logic
+F-81	test	yes	Django TestCase tests for celery tasks; PR edits imports and test strings
+F-82	product	no	TestOnly helper in shipped src/client package being made reusable; PR adds XML doc comments only
+F-83	test-support	yes	generated checked-in code in testers project for codegen verification; patches omitted
+F-84	product	no	LLM eval dataset prompts in evals app, not runner-executed tests
+F-85	product	no	CTK QtTesting library source shipped to users; PR changes a comment only
+F-86	test	yes	Go test file with Test functions; PR updates import path after move
+F-87	test	yes	Go test file; PR adds TestRigsInSubdirectory and edits helper
+F-88	test	yes	vitest describe/it blocks; PR adds new test cases
+F-89	test	yes	vitest describe/it test file; PR edits test setup
+F-90	test	yes	RSpec spec file; PR adds sorbet sigil line
+F-91	test	yes	Rust integration test file with #[test] functions; PR adds tests
+F-92	test	yes	inductor unittest test class; PR adds a new test method
+F-93	test	yes	vitest test file; PR adds mocks and changes assertions
+F-94	test	yes	JUnit @Test class; PR updates constructor call in test
+F-95	test	yes	Rust integration tests under tests/; PR changes format strings
+F-96	product	no	Rust chip implementation; changed lines are product code, test module untouched
+F-97	product	no	manual data-loading verification script run via __main__ with hardcoded path, not runner-collected tests

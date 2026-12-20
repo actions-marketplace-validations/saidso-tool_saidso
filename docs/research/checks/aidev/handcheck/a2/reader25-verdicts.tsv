@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-111	complete	1	0	0	Reported wrong context window is overridden to the documented maximum for the affected model; the single requested fix is built.
+A2-112	complete	1	0	0	Tests pinning a patch-level minimum are relaxed to the minor version; no other affected tests are evident in the material shown.
+A2-113	unclear	1	1	0	Fix targets a guessed path-mismatch cause; the issue never shows a symlinked repository, so whether the reported failure is fixed cannot be settled.
+A2-114	complete	1	0	0	Missing icon key is now guarded with a fallback, so the reported warning no longer occurs.
+A2-115	complete	3	0	0	New denylist mode, argument matching and prompt-on-match ask mode are all implemented, enforced on each exec path and editable in the UI.
+A2-116	complete	2	0	0	Rule removed from the linter config and suppression comments removed across many files and notebooks.
+A2-117	complete	1	0	0	Repository instruction file for the coding agent is created with build, test and structure guidance.
+A2-118	complete	1	0	0	Canonicalized path now keeps a strong reference in the cache before downgrading, addressing the reported dropped-path error; regression tests added.
+A2-119	unclear	2	1	0	Tablespace verbose columns match the usual psql set; the issue left extension differences uninvestigated, so whether the added columns match cannot be settled.
+A2-120	complete	2	0	0	Server now advertises HTTP/1.1 in ALPN when the option is set and serves such clients through the request event.

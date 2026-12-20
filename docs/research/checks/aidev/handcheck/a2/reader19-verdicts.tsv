@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-81	complete	2	0	0	Single-icon items are restored while multi-icon namespaces are excluded, and saves are suppressed after partial restore.
+A2-82	complete	1	0	0	Quotation marks are removed from the notebook description text, the non-question content type.
+A2-83	unclear	1	1	0	Fix replaces a marker constant with a literal; whether this differs from before and handles the ANSI-encoded file is not shown.
+A2-84	missing_scope	1	1	0	Issue asks for crawler configuration improvements so crawls finish; the change only converts the config format without improving it.
+A2-85	missing_scope	1	1	0	Buffering is wired only into the cloud adapter; custom remote thread list adapters as in the issue still lose the first message.
+A2-86	complete	1	0	0	Overflow on the step link is changed to visible in the shared layout, removing the clipping.
+A2-87	unclear	1	1	0	Vague support request; mapping legacy token fields may or may not make devices appear, depending on credentials outside the changes.
+A2-88	complete	2	0	0	Typed map utility with similar API is added and the cited code plus authorizers are refactored to use it.
+A2-89	unclear	1	1	0	Issue questions why the error fires at low token counts; swallowing the error returns truncated output, unclear if that resolves the report.
+A2-90	complete	1	0	0	Assistant roles are converted for the provider so the last message role meets its requirement.

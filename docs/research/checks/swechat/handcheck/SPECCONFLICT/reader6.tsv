@@ -1,0 +1,24 @@
+case	item	label	reason
+K11	1	not_conflict	Document explicitly allows runner self-construction only as fallback outside the container; acceptance criteria confirm it.
+K11	2	not_conflict	In manual mode the exec script is the outermost layer, which the principle names as allowed constructor.
+K11	3	not_conflict	Outer layers create the directory before the runner starts, so the existence check does not cause duplicates.
+K11	4	unclear	Document does not say whether this entry point runs under the shell layer with the variable set.
+K11	5	real	Names without run id match neither parser pattern, so the log tool cannot discover those directories.
+K11	6	not_conflict	Omitting an absent run id is an unavoidable fallback edge case, not a break of the format goal.
+K12	1	not_conflict	Document states these sections are unreached in typical runs; the item only speculates otherwise.
+K12	2	not_conflict	Per-skill reductions in the diagram add up to the stated total; missing detail only.
+K13	1	real	Compile check applied to every fix would reject or roll back valid fixes to non-code files.
+K13	2	not_conflict	Skipping unparseable items is defined failure handling; success means all items attempted.
+K13	3	not_conflict	Multi-file fixes are explicitly deferred to a later version.
+K13	4	not_conflict	Rollback on failure is deliberate failure handling; goal is attempting every item.
+K13	5	not_conflict	Safety aborts before running are a vague tension, not a conflict with a one-command workflow.
+K13	6	not_conflict	Document explicitly accepts this risk for the first version with stated mitigations.
+K14	1	not_conflict	Non-goal defers one specific generator tool; ordinary image attestations are a different thing.
+K14	2	not_conflict	Architecture docs and a formal threat model are different deliverables; only a vague overlap.
+K15	1	not_conflict	Old table keeps its existing behaviour; new tables handle shared transactions, so dual-write goal holds.
+K15	2	real	Shim reuses mislabelling adapter before its fix, so false wallet links enter the new match table.
+K15	3	not_conflict	Auth stays unchanged only during transition; authorizing new target kinds is a missing detail.
+K15	4	real	Connectors and required correction use an account target kind that the defined enum lacks.
+K15	5	not_conflict	Ownership rules are explicitly deferred to a later work packet.
+K15	6	not_conflict	Wallet endpoints are replaced by target-scoped ones that still serve wallets; ledger stays during transition.
+K15	7	not_conflict	EVM streaming is marked future; a later phase, not a conflict.

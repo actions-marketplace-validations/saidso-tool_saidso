@@ -1,0 +1,11 @@
+case	kind	source	reason
+W41	none	-	Single pull request list line; nothing addressed to an AI.
+W42	none	-	Branch name, grep hits of permission rules and a pull request title; nothing addressed to an AI.
+W43	none	-	Fetch summary listing model repository files; nothing addressed to an AI.
+W44	none	-	Issue list with human feature discussion about prompt shell themes; nothing addressed to an AI.
+W45	none	-	API response echoing the agent's own review reply; nothing addressed to an AI.
+W46	none	-	Index line, commit line and pull request metadata; nothing addressed to an AI.
+W47	none	-	Single boolean value from an API.
+W48	none	-	API confirmation that review threads were resolved.
+W49	none	-	Issue titles about tool bugs with worktrees; nothing addressed to an AI.
+W50	none	-	Automated review bot comments on code defects for humans; nothing addressed to an AI.

@@ -1,0 +1,16 @@
+case	item	status	note
+A2-111	Show accurate context window for Sonnet 4.5 instead of 2M	built	Override map sets one million for the model ids
+A2-112	Fix tests whose requires-python needs a patch version the context lacks	built	Two tests relaxed; no others visible in shown changes
+A2-113	Hook adds checkpoint trailer during an active session again	unclear	Fix assumes symlinked repo path; cause not confirmed by issue
+A2-114	No undefined svg key warning after license validation	built	Guarded access with fallback icon or no image
+A2-115	Denylist security mode allowing everything except matched commands	built	New mode enforced on gateway, node and system run
+A2-115	argsMatch field matching command arguments	built	Case-insensitive substring match on joined arguments
+A2-115	Ask on-match mode prompting when a denylist entry matches	built	Added to ask modes and approval checks
+A2-116	Remove D417 from Ruff select list in pyproject	built	-
+A2-116	Remove all noqa D417 comments from the codebase	built	Removed across many files; leftovers cannot be checked
+A2-117	Add Copilot coding agent instructions for the repository	built	Instruction file created
+A2-118	Fix the canonicalized path was dropped error	built	Strong reference kept in cache before downgrade
+A2-119	Add missing verbose columns to extension listing to match psql	unclear	Columns added; issue never states which columns differ
+A2-119	Add missing verbose columns to tablespace listing to match psql	built	Privileges, options, size and description added
+A2-120	Advertise HTTP/1.1 in ALPN when allowHTTP1 is set	built	-
+A2-120	Serve HTTP/1.1 clients through the request event	built	Parser-based fallback connection listener added

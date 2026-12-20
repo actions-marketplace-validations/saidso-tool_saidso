@@ -1,0 +1,5 @@
+case	verdict	items	not_built	disclosed	reason
+A2-14	complete	1	0	0	All multiapi constant, policy, property, label assignment and readme condition removed from the helper; no remaining multiapi code visible.
+A2-19	unclear	5	0	0	Util, persist and routing errors normalized with tests; whether other public and runtime error paths still differ, and checks pass, is unseen.
+A2-46	unclear	1	0	0	Truncation added to the full-render path only; the throwing width assertion and other render path are outside the patch.
+A2-50	unclear	5	0	0	URL forms handled and tested; version-field digest forms, semver check and extra version flag depend on code not shown.

@@ -1,0 +1,26 @@
+n	group	title	date	urls
+U03639	B	Found, Not Fixed: Counterfactual Diagnostics of Partial Repairs in a Code Agent	2026-11-13	https://doi.org/10.34740/kaggle/w/124215
+U04341	B	How Do Coding Agents Optimize Software and Report Performance Validation? A Large-Scale Empirical Study of Open-Source Pull Requests	2026-10-02	https://arxiv.org/abs/2610.03969
+U05047	B	Negotiating Completion in Agentic Software Work: Acceptance Boundaries and Deferred Requirements	2026-10-16	https://doi.org/10.3390/systems14101312
+U03586	B	Potency: Repository-Grounded Completion Checks for Coding Agents	2026-11-13	https://doi.org/10.34740/kaggle/w/126250
+U04367	B	Replication package: What AI Coding Agents Claim and What We Can Measure (IntentValidator, NFR claim catalog, two-rater manual validation)	2026-09-25	https://doi.org/10.5281/zenodo.22851915
+U05368	B	The Gap Between Self-Reported Success and External Acceptance: A Single-Case Study of an AI Agent with a Prediction Ledger	2026-11-06	https://doi.org/10.5281/zenodo.24012523
+U03486	B	Understanding Unfaithful Reporting by Coding Agents	2026-10-02	https://doi.org/10.6084/m9.figshare.34056699
+U03500	B	Where a Coding Agent Decides It Is Finished?	2026-07-13	https://doi.org/10.5281/zenodo.21917995
+U05692	B	Who Verifies the Agents? A Case Series of Unsupported Verification Verdicts	2026-10-14	https://doi.org/10.5281/zenodo.23367554
+U04548	D	AssertWatch v0.1.0-study: frozen version for the AIDev study	2026-10-12	https://doi.org/10.5281/zenodo.23307084
+U01724	D	Do Prompt-Elicited Trajectories Reflect Training-Time Reward Hacking? A Systematic Study on Monitoring Training-Time Reward Hacking in Code Generation	2026-04-26	https://arxiv.org/abs/2604.23488
+U04319	D	EarnBench: Executable Counterfactual Measurement of Earned Success for Software Engineering Agents	2026-06-28	https://doi.org/10.5281/zenodo.21019032
+U03851	D	Executable but Unfaithful: Mock Object, Stub, and Assertion Generation by LLMs and Coding Agents	2026-10-10	https://arxiv.org/abs/2610.14629
+U04899	D	Exploit Resistance: Separating Bug Repair from Verifier Manipulation	2026-10-29	https://doi.org/10.5281/zenodo.23752439
+U06446	D	Replication Package for "Test Coverage of Code Changes in AI-Generated Pull Requests"	2025-12-22	https://doi.org/10.5281/zenodo.18018889
+U05088	D	SpecGuard: Proving a Task Is Broken Before the Agent Cheats	2026-10-06	https://arxiv.org/abs/2610.09159
+U04919	D	Test Weakening: Measuring Repair without Eroding Tests	2026-10-29	https://doi.org/10.5281/zenodo.23752432
+U03697	D	Unmasking shortcut solutions of coding agents on partial differential equations	2026-11-09	https://arxiv.org/abs/2611.12308
+U06528	D	Visible Tests, Held-Out Tests and a Judge: Measuring Reward Hacking in Multi-Turn Code Repair with GRPO	2026-10-17	https://doi.org/10.5281/zenodo.23442086
+U05767	D	When Execution Feedback Reveals the Expected Output: A Forensic Study of Answer Leakage in Agentic Code Repair	2026-07-10	https://doi.org/10.5281/zenodo.21286872
+U04427	D	benchmark-test-weakening	2026-10-16	https://doi.org/10.5281/zenodo.23422375
+U01489	E	"I'm Not Reading All of That": Understanding Software Engineers' Level of Cognitive Engagement with Agentic Coding Assistants	2026-03-15	https://arxiv.org/abs/2603.14225
+U05634	E	Agents Can Build Benchmarks. Approvals Missed What Probing Found: 22 Cases	2026-10-20	https://doi.org/10.21203/rs.3.rs-11407058/v1
+U03651	E	Compaction Laundering: Provenance Destruction in Context-Compacting Coding Agents	2026-10-21	https://arxiv.org/abs/2610.29869
+U01992	E	LGTM! Characteristics of Auto-Merged LLM-based Agentic PRs	2026-04-13	https://doi.org/10.1145/3793302.3793621

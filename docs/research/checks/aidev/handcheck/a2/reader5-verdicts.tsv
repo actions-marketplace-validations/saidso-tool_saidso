@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-21	complete	1	1	1	Changes only update documented minimum version; description says the version requirement itself was set in an earlier change, disclosing it is handled elsewhere.
+A2-22	complete	3	1	1	Template and its sections are built; only seven of many analyses are refactored, and the description openly states the remaining files are still to do.
+A2-23	complete	1	0	0	Wrapping step now forwards results for tensor-mode ops, so the erased op keeps no users; regression test added.
+A2-24	complete	3	0	0	Robust environment reading, narrowed gating to only the background fetch, and the example settings description are all present in the patches.
+A2-25	complete	2	0	0	Bucket setting is parsed into bucket and path, and the path prefixes export and listing; docs updated. Renaming the variable was optional.
+A2-26	complete	1	0	0	Failed-response errors for the trace call are now caught and turned into an error that disables tracing for the workspace.
+A2-27	complete	1	0	0	Setting a cookie now removes earlier headers with the same name, domain and path, so only the last value is sent.
+A2-28	unclear	1	1	0	Final change only raises block limit and timeout; whether this removes the intermittent failure cannot be settled from the diff.
+A2-29	complete	1	0	0	Fallback block comment for unknown languages changed to the plain form the linter recognises, as the issue proposed.
+A2-30	complete	1	0	0	GET requests to the endpoint now open an event stream instead of being rejected; routing caveats are disclosed in the description.

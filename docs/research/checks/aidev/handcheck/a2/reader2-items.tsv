@@ -1,0 +1,22 @@
+case	item	status	note
+A2-1	Pass system CA bundle as upstream trusted CA to proxy launch	built	Argument added to proxy launch command
+A2-2	Return a non-nil error when write is shorter than read	built	Returns short-write error
+A2-3	Deployment to custom domain web app completes without hanging	unclear	Only polling timeouts changed; hang cause not shown in patches
+A2-4	Resolve mismatch between docs and actual span storage for SQL backends	built	Docs updated to describe database storage
+A2-5	Add optional Name property to input	partly	Name added but required, not optional; disclosed
+A2-5	Generate a name when none is specified	not_built	Replaced by required name; disclosed in description
+A2-5	Results and validation context support lookup of inputs by name	built	Keyed collection returned and used in validation context
+A2-5	Throw clear error on duplicate input names in a dialog	built	Collection constructor throws on duplicates
+A2-6	Copilot login opens browser instead of command window	built	Empty title argument added on Windows
+A2-6	Launch banner reflects configured web search provider	built	Tavily added to banner checks
+A2-6	Auto-install missing MCP tool like ripgrep	built	Install attempted on session start with fallback
+A2-6	Notification prefs stop showing object placeholder text	built	Non-boolean values now show default instead
+A2-7	Fix missing params prefix for UMI tag in duplicate-marking config	built	One-line config fix
+A2-7	Fix same missing prefix in the second dedup tool config	not_built	Config not touched; not mentioned
+A2-8	Board mod queue button shows using live board role data	built	Access now checks live per-board role
+A2-9	Stop overriding existing discovery routes	built	Existence check skips conflicting routes
+A2-9	Allow customising which OAuth routes get registered	built	Options array toggles each route group
+A2-10	Add minimum file size property to file input	built	Property added
+A2-10	Validation method rejecting files below minimum size	built	Method added with tests
+A2-10	Minimum size check wired into value validation	built	Single and multiple file paths covered
+A2-10	Fluent extension method for minimum file size	built	Extension method added

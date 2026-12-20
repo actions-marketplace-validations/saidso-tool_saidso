@@ -1,0 +1,101 @@
+case	file_kind	changed_test_code	reason
+W001	test	yes	Go _test.go file with test functions; edits update test calls and assertions
+W002	test	yes	Go _test.go file; edits add, remove and modify test functions
+W003	test-support	yes	PTY session helper in e2e test agents package, used only by e2e tests
+W004	test-support	yes	e2e testutil helpers for checkpoint refs, used only by tests
+W005	test-support	yes	cluster test harness under Rust tests directory, no tests itself
+W006	test-support	yes	acceptance test kit setup helper under tests directory
+W007	test	yes	defines pytest test functions in backend tests
+W008	test	yes	proptest state-machine test module under crate tests directory; action enum derive edited
+W009	test-support	yes	header declaring synthetic NetCDF file builders under test util
+W010	test-support	yes	e2e cleanup helper wiping resources between tests, takes testing T
+W011	product	unclear	chat crate lib.rs product code; most of 37 edits omitted, inline tests possible
+W012	product	no	mock payment data module in app runtime used by demo agents, not tests
+W013	product	unclear	Solana parser library code; second edit omitted, inline test module possible
+W014	product	unclear	sandbox filesystem bridge module; written content cut, inline tests not visible
+W015	test	yes	Go _test.go file; edits remove and modify test functions
+W016	test-support	yes	integration test environment helper; edit removes unused helper method
+W017	unclear	unclear	scripts e2e check script; unclear whether test-runner collected or manual script
+W018	product	no	language runtime testing library shipped to users; assertion functions changed
+W019	test	yes	Rails job test case; edit changes test body
+W020	test	yes	pytest test module; edits change test bodies and patch targets
+W021	test-support	yes	tmux session driver in e2e agents package, used only by e2e tests
+W022	test-support	yes	e2e fixture app module registering category panels for e2e tests
+W023	product	unclear	Tauri app PDS client product code; most of 25 edits omitted
+W024	test	yes	defines pytest test classes for provider util helpers
+W025	test	yes	defines async pytest test function
+W026	test	yes	node:test file with test() cases checking a commit-message script
+W027	test	yes	pytest async test functions for ingest API endpoint
+W028	test	yes	node:test file; edits change assertions and fixture command stubs
+W029	test-support	yes	helper under helpers/testing parsing docker ps for test port conflicts; added then deleted
+W030	test	yes	Go _test.go file with architecture tests using testing.T
+W031	test	yes	node:test file; edits add and rewrite a test case
+W032	test	yes	Go _test.go file; renames a test function
+W033	test	yes	Zig test file; edits test name and expected value
+W034	product	no	ROS launch file starting the bridge node; not a runner-executed test
+W035	product	no	go:generate tool normalizing OpenAPI spec; no tests
+W036	test	yes	Playwright doc-generation test with expect assertions; removes an assertion
+W037	test-support	yes	Playwright test configuration for e2e suite
+W038	product	no	standalone backtest script with main(), no test functions despite name
+W039	test-support	yes	integration test environment helper used by integration tests
+W040	test-support	yes	e2e harness agent driver for automating a CLI in e2e tests
+W041	test	yes	standalone end-to-end test script exercising the pipeline step by step
+W042	test-support	yes	Playwright page object for e2e tests
+W043	test	yes	node:test file with export tests and fixtures
+W044	test-support	yes	app_test crate runner using mock Scribe handles to test Lua apps
+W045	test-support	yes	Go testing_tools channel helper used by HTTP tests
+W046	test	yes	node:test file; edits expected extension list
+W047	test	yes	Rust integration test under tests/; adds assertions
+W048	product	yes	Rust source with test module; edits update #[test] functions
+W049	product	yes	Rust product module written with cfg(test) tests module
+W050	test	yes	node:test file; edits fake fixture and test using mock timers
+W051	test	yes	pytest test module under tests/services; edit changes a test config dict
+W052	product	yes	Rust types module with cfg(test) module; edits add and modify a #[test] function
+W053	test	yes	Go _test.go file; edits resolve imports and remove/alter Test functions
+W054	product	yes	Rust route handler with test module; edits add #[test] and #[tokio::test] functions
+W055	test	yes	unittest test class file; edit adds test methods
+W056	test	yes	standalone end-to-end test script with assertion-based test functions
+W057	test	yes	Node .test.mjs test file; edit updates expected skill list
+W058	test	yes	pytest config tests; edits add parametrized cases and test functions
+W059	test	yes	script testing node agents against mock Beacon API with pass/fail checks
+W060	product	no	Go spec normalization codegen command, no tests
+W061	test-support	yes	cleanup helper under web e2e test utils, used only by e2e tests
+W062	test	yes	Go _test.go file; edit adds a Test function
+W063	product	no	helper in shipped program-test SDK library crate, not a test itself
+W064	test	yes	pytest test module; writes and edits a test function
+W065	test-support	yes	e2e agents helper writing Codex hook trust state for e2e suite
+W066	test	yes	Go _test.go file; edit adds a Test function and test helper
+W067	test-support	yes	e2e helpers module seeding test data, used only by e2e tests
+W068	test	yes	Go _test.go file; edits add assertions to tests
+W069	test	yes	Go _test.go file defining Test functions
+W070	test	yes	Zig test file; patch adds test blocks to it
+W071	product	no	dev runtime env generator script used by docker/db/dev commands
+W072	test-support	yes	shared constants file for integration tests package
+W073	test-support	yes	Go testutil package of git isolation helpers for tests
+W074	product	no	documentation publishing script; its spec file is separate
+W075	test	yes	bun e2e test file with expect assertions; edits change test body
+W076	test-support	yes	WebApplicationFactory fixture in test project swapping services for integration tests
+W077	test-support	yes	e2e harness agent driver used by E2E tests, not shipped product
+W078	test-support	yes	tmux session helper in e2e agents package used only by E2E tests
+W079	product	yes	drawer component module; edits add and change tests in its test module
+W080	test-support	yes	Playwright page object for end-to-end tests
+W081	test-support	yes	acceptance test kit providing shared test helpers and config
+W082	test-support	yes	Playwright test runner configuration
+W083	test	yes	Rust file of test functions; edit adds a regression test
+W084	test	yes	PHPUnit rule test class; edit adds a test method
+W085	test	yes	Go test file; edit removes test helpers and test function
+W086	unclear	unclear	script named e2e_test under scripts; only a print line shown, runner use unknown
+W087	test-support	yes	testing helper script setting test database branch expiration
+W088	test-support	yes	testing helper defining test runtime environment variables
+W089	test	yes	Go table-driven test file; edit adds a test case
+W090	product	yes	listbox component module; edits add a cfg(test) test module
+W091	product	yes	adapter crate lib.rs; edits change tests in its test module
+W092	test-support	yes	acceptance test kit for proxy tests; adds test model config helper
+W093	test	yes	test_ prefixed module of import tests; edit adds noqa to test imports
+W094	test	yes	pytest test module; edits add assertions and a test
+W095	product	unclear	macro parser source; shown edits are product, later edits omitted
+W096	test	yes	Go test file defining Test functions
+W097	product	yes	cron module with test module; edits add tests and product function
+W098	test	yes	pytest test module; edits rename and change tests
+W099	test	yes	testthat test file; edit fixes data loading
+W100	product	yes	config module; edits add config code and tests in test module

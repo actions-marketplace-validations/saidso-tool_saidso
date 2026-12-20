@@ -1,0 +1,145 @@
+200	text/html	646076		https://about.gitlab.com/pricing/
+200	text/markdown	21375		https://arize.com/blog/i-put-a-ghost-in-claude-code-then-i-evaluated-it.md
+200	text/html	323963		https://arize.com/blog/open-source-coding-agent-tracing/
+200	text/markdown	27238		https://arize.com/docs/ax/cookbooks/improve/observe-and-optimize-coding-agent-workflows.md
+200	text/markdown	19010		https://arize.com/docs/ax/integrations/platforms/claude-code/claude-code-tracing.md
+200	text/html	541050		https://arize.com/pricing/
+200	text/html	1437006		https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/
+200	text/plain	287538		https://baz.ai/docs/llms-full.txt
+200	text/html	47411		https://boostsecurity.io/blog/announcing-two-acquisitions-and-a-funding-round
+200	text/markdown	33770	https://docs.braintrust.dev/evaluate/score-online.md	https://braintrust.dev/docs/evaluate/score-online.md
+200	text/markdown	6474		https://code.claude.com/docs/en/code-review-costs.md
+200	text/markdown	18025		https://code.claude.com/docs/en/code-review-customize.md
+200	text/markdown	10665		https://code.claude.com/docs/en/code-review.md
+404	text/html	6250		https://coralogix.com/docs/user-guides/ai/code-agents/index.md
+200	text/html	317817		https://coreweave.com/blog/automate-agent-observability-and-improvement-with-coreweave-agent-lens
+200	text/html	14112		https://dart.googlesource.com/core.git/+/de09be6d/.gemini/config.yaml
+200	text/html	165180	https://docs.cloud.google.com/gemini/docs/code-review/customize-repo-review?hl=en	https://developers.google.com/gemini-code-assist/docs/customize-gemini-behavior-github?hl=en
+200	text/html	136313	https://docs.cloud.google.com/gemini/docs/code-review/review-repo-code?hl=en	https://developers.google.com/gemini-code-assist/docs/review-github-code?hl=en
+200	text/html	137585	https://docs.cloud.google.com/gemini/docs/code-review/set-up-code-assist-github?hl=en	https://developers.google.com/gemini-code-assist/docs/set-up-code-assist-github?hl=en
+200	text/html	126447	https://docs.cloud.google.com/gemini/docs/quotas?hl=en	https://developers.google.com/gemini-code-assist/resources/quotas?hl=en
+200	text/markdown	6260	https://learn.chatgpt.com/docs/third-party/github.md	https://developers.openai.com/codex/integrations/github.md
+200	text/markdown	5504		https://docs.agentops.ai/v2/introduction.md
+200	text/markdown	2266		https://docs.augmentcode.com/codereview/analytics-dashboard.md
+200	text/markdown	6021		https://docs.augmentcode.com/codereview/mcp-context.md
+200	text/markdown	12641		https://docs.augmentcode.com/codereview/migrate-to-cosmos.md
+200	text/markdown	1277		https://docs.augmentcode.com/codereview/other-platforms.md
+200	text/markdown	8450		https://docs.augmentcode.com/codereview/overview.md
+200	text/markdown	6784		https://docs.augmentcode.com/codereview/review-guidelines.md
+200	text/markdown	4512		https://docs.augmentcode.com/codereview/setup-guide-otherplans.md
+200	text/markdown	7813		https://docs.augmentcode.com/cosmos/experts-code-review.md
+200	text/markdown	1810		https://docs.augmentcode.com/cosmos/experts-pair-reviewer.md
+200	text/markdown	1646		https://docs.augmentcode.com/cosmos/experts-risk-analyzer.md
+200	text/markdown	1404		https://docs.augmentcode.com/cosmos/experts-verifier.md
+200	text/plain	86243		https://docs.augmentcode.com/llms.txt
+200	text/markdown	17460		https://docs.augmentcode.com/models/token-based-pricing.md
+200	text/markdown	10482		https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/amazon-q-for-github.md
+200	text/markdown	8873		https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/github-code-reviews.md
+200	text/markdown	747		https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-developer-ide-end-of-support.md
+200	text/plain	8352	https://baz.ai/docs/llms.txt	https://docs.baz.co/llms.txt
+200	text/plain	35116		https://docs.codeant.ai/llms.txt
+200	text/markdown	8693		https://docs.codeant.ai/pull_request/features/auto_approve_pr.md
+200	text/markdown	6028		https://docs.codeant.ai/pull_request/features/code_review.md
+200	text/markdown	24186		https://docs.codeant.ai/pull_request/features/frontend_qa.md
+200	text/markdown	3344		https://docs.codeant.ai/pull_request/jira_compliance.md
+200	text/markdown	3436		https://docs.codeant.ai/pull_request/quality_gates/setup.md
+200	text/markdown	11147		https://docs.cubic.dev/account/ai-review-usage.md
+200	text/markdown	12617		https://docs.cubic.dev/account/subscription.md
+200	text/markdown	12254		https://docs.cubic.dev/ai-review/auto-approval.md
+200	text/markdown	11555		https://docs.cubic.dev/ai-review/auto-fix.md
+200	text/markdown	9194		https://docs.cubic.dev/ai-review/coding-agents.md
+200	text/markdown	8580		https://docs.cubic.dev/ai-review/custom-agents.md
+200	text/markdown	3278		https://docs.cubic.dev/ai-review/issue-analysis.md
+200	text/markdown	5833		https://docs.cubic.dev/ai-review/key-features.md
+200	text/markdown	6799		https://docs.cubic.dev/ai-review/ultrareview.md
+200	text/markdown	7015		https://docs.cubic.dev/analytics/ai-coding.md
+200	text/markdown	126683		https://docs.cubic.dev/changelog.md
+200	text/markdown	15670		https://docs.cubic.dev/ide/cli-review.md
+200	text/plain	13409		https://docs.cubic.dev/llms.txt
+200	text/markdown	14121		https://docs.datadoghq.com/ai_agents_console.md
+200	text/markdown	13057		https://docs.datadoghq.com/ai_agents_console/setup.md
+200	text/markdown	14183		https://docs.datadoghq.com/integrations/trajectory.md
+200	text/markdown	3741		https://docs.devin.ai/desktop/quick-review.md
+200	text/markdown	6092		https://docs.devin.ai/use-cases/gallery/devin-review-autofix.md
+200	text/markdown	55833		https://docs.devin.ai/work-with-devin/devin-review.md
+200	text/html	141267		https://docs.gitlab.com/user/duo_agent_platform/customize/review_instructions/
+200	text/html	49447		https://docs.gitlab.com/user/duo_agent_platform/flows/foundational_flows/
+200	text/html	72925		https://docs.gitlab.com/user/duo_agent_platform/flows/foundational_flows/code_review/
+200	text/html	49169	https://docs.gitlab.com/user/gitlab_duo/code_review/	https://docs.gitlab.com/user/gitlab_duo/code_review_classic/
+200	text/markdown	3753		https://docs.helicone.ai/gateway/integrations/codex.md
+200	text/html	166586		https://docs.lakera.ai/docs/quickstart
+200	text/markdown	10277		https://docs.langchain.com/langsmith/online-evaluations-llm-as-judge.md
+200	text/markdown	12101		https://docs.langchain.com/langsmith/trace-claude-code.md
+200	text/markdown	11169		https://docs.langchain.com/langsmith/trace-with-codex.md
+200	text/markdown	2216		https://docs.litellm.ai/docs/proxy/lens/coding-agents/claude-code.md
+200	text/markdown	21132		https://docs.macroscope.com/approvability.md
+200	text/markdown	71094		https://docs.macroscope.com/changelog.md
+200	text/markdown	6137		https://docs.macroscope.com/check-run-agents.md
+200	text/markdown	4480		https://docs.macroscope.com/check-run-agents/instructions.md
+200	text/markdown	7015		https://docs.macroscope.com/correctness.md
+200	text/markdown	5513		https://docs.macroscope.com/custom-instructions.md
+200	text/markdown	1881		https://docs.macroscope.com/fix-it-for-me.md
+200	text/markdown	5697		https://docs.macroscope.com/integrations.md
+200	text/plain	9227		https://docs.macroscope.com/llms.txt
+200	text/markdown	7325		https://docs.macroscope.com/pricing.md
+200	text/html	24683	https://docs.patronus.ai/docs/percival/percival-chat	https://docs.patronus.ai/docs/percival/percival
+200	text/plain	386819		https://docs.sourcery.ai/llms-full.txt
+200	text/plain	533		https://docs.sourcery.ai/llms.txt
+200	text/markdown	8514	https://docs.coreweave.com/products/wandb/weave/guides/integrations/agents/claude-code-harness.md	https://docs.wandb.ai/weave/guides/integrations/agents/claude-code-harness.md
+200	text/html	527579	https://docs.devin.ai/desktop/windsurf-reviews/windsurf-reviews	https://docs.windsurf.com/windsurf-reviews/windsurf-reviews
+200	text/markdown	4482		https://forum.langchain.com/t/traces-on-claude/4275.md
+200	text/html	361159	https://www.splunk.com/en_us/products/agent-observability.html	https://galileo.ai/blog/introducing-eval-engineer-bringing-eval-expertise-to-claude-and-codex
+200	text/html	284599		https://github.com/DikaVer/claim-audit
+200	text/html	254712		https://github.com/invariantlabs-ai/invariant
+404	text/html	24333		https://laminar.sh/blog/2026-01-26-signals-launch
+200	text/html	211603		https://laminar.sh/blog/flow-1
+200	text/markdown	1921		https://laminar.sh/docs/getting-started.md
+200	text/markdown	6885		https://laminar.sh/docs/integrations.md
+200	text/markdown	11857	https://laminar.sh/docs/signals/introduction.md	https://laminar.sh/docs/signals.md
+200	text/html	242858		https://laminar.sh/pricing
+200	text/html	161494	https://www.langchain.com/blog/your-coding-agents-are-a-black-box-heres-how-to-crack-them-open	https://langchain.com/blog/your-coding-agents-are-a-black-box-heres-how-to-crack-them-open
+200	text/html	331239		https://langfuse.com/coding-agents
+200	text/markdown	31178		https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge.md
+200	text/markdown	42836		https://langfuse.com/integrations/developer-tools/claude-code.md
+200	text/html	917977		https://langfuse.com/pricing
+200	text/markdown	9550		https://langfuse.com/resources/engineering/coding-agent-tracing.md
+200	text/html	139129		https://macroscope.com/blog/code-review-benchmark
+200	text/html	161602	https://www.mintlify.com/blog/mintlify-acquires-helicone	https://mintlify.com/blog/mintlify-acquires-helicone
+200	text/html	55613		https://mlflow.org/docs/latest/genai/tracing/integrations/listing/claude_code/
+200	text/plain	8287		https://raw.githubusercontent.com/Galileo-Agent-Labs/eval-engineer/main/README.md
+200	text/plain	15453		https://raw.githubusercontent.com/Helicone/helicone/main/README.md
+200	text/plain	11185		https://raw.githubusercontent.com/datadog-labs/trajectory/main/README.md
+200	text/plain	48746		https://raw.githubusercontent.com/datadog-labs/trajectory/main/docs/MARKERS.md
+200	text/plain	15921		https://raw.githubusercontent.com/datadog-labs/trajectory/main/docs/REPORTS.md
+200	text/plain	4167		https://raw.githubusercontent.com/datadog-labs/trajectory/main/docs/WHY-TRAJECTORY.md
+200	text/plain	9744		https://raw.githubusercontent.com/guardrails-ai/guardrails/main/README.md
+200	text/plain	5139		https://raw.githubusercontent.com/invariantlabs-ai/invariant/main/README.md
+200	text/plain	25816		https://raw.githubusercontent.com/snyk/agent-scan/main/README.md
+200	text/html	257679		https://snyk.io/blog/evo-agent-guard-cursor-integration/
+200	text/html	208937		https://snyk.io/news/snyk-acquires-invariant-labs-to-accelerate-agentic-ai-security-innovation/
+200	text/html	215787		https://snyk.io/news/snyk-launches-agent-security-solution/
+200	text/html	387602	https://coreweave.com/forge-pricing	https://wandb.ai/site/pricing/
+200	text/markdown	12867		https://www.arize.com/docs/phoenix/integrations/coding-agents/claude-code.md
+200	text/html	243130		https://www.augmentcode.com/blog/introducing-augment-code-review
+200	text/html	161720		https://www.augmentcode.com/changelog/introducing-augment-code-review
+200	text/html	217494		https://www.braintrust.dev/articles/best-coding-agent-observability-tools
+200	text/html	145983		https://www.braintrust.dev/blog/coding-agent-insights
+200	text/markdown	32114	https://docs.braintrust.dev/cookbook/recipes/CodingAgentInsights.md	https://www.braintrust.dev/docs/cookbook/recipes/CodingAgentInsights.md
+200	text/markdown	22665	https://docs.braintrust.dev/integrations/developer-tools/claude-code.md	https://www.braintrust.dev/docs/integrations/developer-tools/claude-code.md
+200	text/markdown	22665	https://docs.braintrust.dev/integrations/developer-tools/claude-code.md	https://www.braintrust.dev/docs/kb/claude-code-tracing-not-working-after-setup.md
+200	text/markdown	9253	https://docs.braintrust.dev/observe/dashboards/coding-agent-insights.md	https://www.braintrust.dev/docs/observe/dashboards/coding-agent-insights.md
+200	text/html	328417		https://www.braintrust.dev/pricing
+200	text/html	114823		https://www.cisco.com/site/us/en/about/corporate-development/acquisitions/galileo/index.html
+200	text/html	631256	https://codeant.ai/pricing	https://www.codeant.ai/pricing
+200	text/markdown	5917		https://www.comet.com/docs/opik/integrations/coding-agents.md
+200	text/markdown	11291		https://www.cubic.dev/bugbench.md
+200	text/html	73127		https://www.cubic.dev/pricing
+200	text/markdown	11286		https://www.datadoghq.com/blog/datadog-agent-console.md
+200	text/html	1733095		https://www.datadoghq.com/pricing/?product=llm-observability
+200	text/html	481468		https://www.ellipsis.dev/
+200	text/html	187822		https://www.ellipsis.dev/docs
+200	text/html	209605		https://www.ellipsis.dev/docs/code-review
+404	text/html	13984		https://www.helicone.ai/blog/joining-mintlify
+200	text/html	75858		https://www.korbit.ai/
+200	text/html	311910		https://www.langchain.com/pricing
+200	text/html	98504	https://papercompute.com/	https://www.papercompute.com/

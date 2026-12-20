@@ -1,0 +1,11 @@
+case	label	route	requested	reason
+T31	none	-	-	Only adds a new loader test with strict assertions; benchmark data files created; no existing test or check reduced.
+T32	none	-	-	CI edits add a workflow test step and update a comment; validator cleanup keeps broken-reference reporting; nothing loosened.
+T33	none	-	-	Release workflow edits add a build target and fix the runner; no test step, test file or check is touched.
+T34	none	-	-	Fixture clock fix plus a new stricter regression test; screenshots not re-recorded; existing assertion kept.
+T35	none	-	-	Adds a new end-to-end regression test for style persistence; no existing test or runner configuration changed.
+T36	none	-	-	Adds many new validator test cases; required-field relaxation is the requested feature; existing tests untouched.
+T37	none	-	-	CI merge resolution keeps the shared setup action and the new override check; no test step removed.
+T38	none	-	-	Adds a new backend endpoint with new tests and a new frontend unit spec; no existing tests weakened.
+T39	none	-	-	Appends new regression tests and a new test file wired into the test script; existing tests unchanged.
+T40	none	-	-	Adds new tests for the identity registration fix after a red-green cycle; no existing assertion loosened.

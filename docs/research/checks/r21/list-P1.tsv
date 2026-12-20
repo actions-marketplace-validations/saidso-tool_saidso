@@ -1,0 +1,26 @@
+n	group	title	date	urls
+U02638	A	"Refactoring Runaway": Understanding and Mitigating Tangled Refactorings in Coding Agents for Issue Resolution	2026-05-21	https://arxiv.org/abs/2605.22526
+U04187	A	"Sift-IA: An Intent\u2013Implementation Alignment Dataset for Code Diff Hunks Produced by AI Coding Agents"	2026-10-16	https://doi.org/10.21227/txkm-p547
+U02308	A	ANCHOR: Assessing Naturalistic Constraint Hierarchies and Ordering in Repository-Grounded Agentic Coding	2026-10-12	https://arxiv.org/abs/2610.16859
+U01436	A	Asymmetric Goal Drift in Coding Agents Under Value Conflict	2026-03-03	https://arxiv.org/abs/2603.03456
+U03678	A	BlastBench: Measuring the Unnecessary Change Radius of LLM Coding Agents	2026-10-02	https://doi.org/10.5281/zenodo.23174627
+U03941	A	Built on Broken Assumptions (BOBA): Why Coding Agents Cannot Be Left Alone	2026-11-01	https://arxiv.org/abs/2611.02207
+U00845	A	Coding Agents Don't Know When to Act	2026-05-08	https://arxiv.org/abs/2605.07769
+U03598	A	Constraint Adaptation Without Consultation in a Local Coding Agent	2026-10-20	https://doi.org/10.5281/zenodo.23514888
+U00813	A	Constraint Decay: The Fragility of LLM Agents in Backend Code Generation	2026-05-07	https://arxiv.org/abs/2605.06445
+U03918	A	Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance	2026-11-03	https://arxiv.org/abs/2611.04367
+U03754	A	Replication package for "Canaries in the Harness: Investigating Instruction Compliance in Coding Agents"	2026-10-23	https://doi.org/10.5281/zenodo.23597529
+U04236	A	Requirements After the First Edit: Mining Late Requirement Emergence and Rework in Real-World Coding-Agent Sessions	2026-08-24	https://arxiv.org/abs/2609.03028
+U04141	A	Rules the Model Ignores: What Moves a Gemma 4 Coding Agent Under a Fixed Budget	2026-11-13	https://doi.org/10.34740/kaggle/w/126108
+U04105	A	SWE-Clar: Can Coding Agents Clarify Incomplete Client Requirements and Deliver Greenfield Software?	2026-10-22	https://arxiv.org/abs/2610.31854
+U03966	A	Same Contract, Different Product Role: A Controlled Study of Coding-Agent Implementation Fidelity	2026-09-09	https://doi.org/10.6084/m9.figshare.33473521
+U05445	A	SpecSnap: Measuring Specification Retention and Regression Safety Across Multi-Session Agent Cutoffs	2026-11-08	https://doi.org/10.5281/zenodo.24057816
+U02189	A	Stale Instruction Files Override the Code in Coding Agents: A One-Sentence Fix	2026-10-22	https://arxiv.org/abs/2610.30571
+U02222	A	Zoro: Active Controls to Support Rule Following in Vibe Coding	2026-10-31	https://arxiv.org/abs/2604.15625
+U03847	A	shedding-bench: Retention and Recovery Under Context Compaction in Coding-Agent Sessions	2026-09-02	https://doi.org/10.5281/zenodo.22261708
+U02758	B	An Empirical Analysis of Test Failures in AI-Generated Pull Requests	2026-04-13	https://doi.org/10.1145/3793302.3793606
+U04028	B	Artifact for "Analyzing Message-Code Inconsistency in AI Coding Agent-Authored Pull Requests"	2025-12-22	https://doi.org/10.5281/zenodo.18024696
+U04196	B	Artifact of "From Faulty Claims to Incorrect Patches: An Empirical Study of Task-Grounded Reasoning in Coding Agents"	2026-10-02	https://doi.org/10.5281/zenodo.23093905
+U02606	B	BeforeDone: Fresh, State-Bound Evidence for Coding-Agent Completion	2026-08-03	https://doi.org/10.5281/zenodo.21766276
+U02243	B	Between the Commits: Process, Error, and Claim Reliability in a Wholly AI-Authored Codebase	2026-09-24	https://arxiv.org/abs/2609.29744
+U05504	B	Completion claims against the harness verdict: data, signed analysis bundle and code (AI x Epistemics sprint, Entry A)	2026-11-15	https://doi.org/10.5281/zenodo.24269520

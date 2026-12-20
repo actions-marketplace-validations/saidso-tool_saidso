@@ -1,0 +1,18 @@
+2312.11658	2023-12-18	Traces of Memorisation in Large Language Models for Code	Ali Al-Kaswan, Maliheh Izadi, Arie van Deursen
+2406.10279	2024-06-12	We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs	Joseph Spracklen, Raveen Wijewickrama, A H M Nazmus Sakib, Anindya Maiti, Bimal Viswanath, Murtuza Jadliwala
+2408.02487	2024-08-05	LiCoEval: Evaluating LLMs on License Compliance in Code Generation	Weiwei Xu, Kai Gao, Hao He, Minghui Zhou
+2509.22040	2025-09-26	"Your AI, My Shell": Demystifying Prompt Injection Attacks on Agentic AI Coding Editors	Yue Liu, Yanjie Zhao, Yunbo Lyu, Ting Zhang, Haoyu Wang, David Lo
+2511.20703	2025-11-24	PropensityBench: Evaluating Latent Safety Risks in Large Language Models via an Agentic Approach	Udari Madhushani Sehwag, Shayan Shabihi, Alex McAvoy, Vikash Sehwag, Yuancheng Xu, Dalton Towers, et al.
+2604.04978	2026-04-04	Measuring the Permission Gate: A Stress-Test Evaluation of Claude Code's Auto Mode	Zimo Ji, Zongjie Li, Pingchuan Ma, Wenyuan Jiang, Yudong Gao, Shuai Wang
+2604.20779	2026-04-22	SWE-chat: Coding Agent Interactions From Real Users in the Wild	Joachim Baumann, Vishakh Padmakumar, Xiang Li, John Yang, Diyi Yang, Sanmi Koyejo
+2605.18583	2026-05-18	Overeager Coding Agents: Measuring Out-of-Scope Actions on Benign Tasks	Yubin Qu, Ying Zhang, Yanjun Zhang, Gelei Deng, Yuekang Li, Leo Yu Zhang, et al.
+2606.07682	2026-06-05	SWE-Marathon: Can Agents Autonomously Complete Ultra-Long-Horizon Software Work?	Rishi Desai, Jesse Hu, Joan Cabezas, Neel Harsola, Pratyush Shukla, Roey Ben Chaim, et al.
+2606.26300	2026-06-24	The Verification Horizon: No Silver Bullet for Coding Agent Rewards	Binghai Wang, Chenlong Zhang, Dayiheng Liu, Jiajun Zhang, Jiawei Chen, Mingze Li, et al.
+2607.06624	2026-07-07	AgentLens: Production-Assessed Trajectory Reviews for Coding Agent Evaluation	Andrey Podivilov, Vadim Lomshakov, Sergey Savin, Matvei Startsev, Roman Pozharskiy, Maksim Parshin, et al.
+2607.09902	2026-07-10	Do These Violent Delights Have Violent Ends? Measuring the Post-Merge Fate of Agentic Code	Chunqiu Steven Xia, Courtney Miller
+2607.12428	2026-07-14	Trust but Verify? Uncovering the Security Debt of Autonomous Coding Agents	A H M Nazmus Sakib, Dipayan Banik, Murtuza Jadliwala
+2608.30724	2026-08-31	BAITBENCH: Measuring Agent Reward Hacking with Optional Shortcuts Planted in ML Tasks	Pradyumna Shyama Prasad, Meiri Anto, Leon Eshuijs, Julian Moncarz, Kaustubh Kislay, Juan J. Vazquez
+2609.17598	2026-09-12	Not All Agents Are Equal: Code Quality and Post-Merge Maintenance Across Five Autonomous Coding Agents in the Wild	Obada Kraishan
+2609.30217	2026-09-24	Instrumental Monitor Evasion Emerges Under Ordinary Task Pressure	David Schmotz, Derck Prinzhorn, Luca Beurer-Kellner, Anselm Paulus, Ameya Prabhu, Maksym Andriushchenko
+2610.04793	2026-10-03	Pressure, Context, and Machine Self-Control: A Criminological Test of Reward Hacking in Generative AI Models	Murat Ozer, Isaac Kofi Nti
+2610.13361	2026-10-09	AgentSWE: Can Coding Agents Build the Agent You Actually Want?	Jiahao Wang, Hongjin Qian, Yuyang Hu, Jiajun Zhang, Zheng Liu

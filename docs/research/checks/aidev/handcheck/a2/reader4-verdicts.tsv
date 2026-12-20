@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-11	missing_scope	1	1	0	Issue asks witness health check to use heartbeat; pull request only exposes heartbeat in status output and never changes the witness check.
+A2-12	complete	1	0	0	Requested configuration guide for the CLI client is added to the readme with a settings example and link.
+A2-13	complete	1	0	0	Docs build fix is built: GUI imports mocked, direct import removed, theme dependency added, build environment updated.
+A2-14	complete	1	0	0	All multiapi constant, policy, property, label assignment and readme condition are removed from the release helper module.
+A2-15	complete	5	0	0	Board profile, registration, pin validation, native bus tools and tests are built; return type already correct in unchanged code.
+A2-16	complete	2	0	0	Instructions rewritten to reflect cross-platform support and to require SDK and workload installation before building or testing.
+A2-17	complete	1	0	0	Assertion replaced by handling for same types, differing types with numeric right operand, and a conservative fallback.
+A2-18	complete	1	0	0	Formatter now rebuilds separate code lines and triggers redecoration, so highlighting persists after formatting; tests added.
+A2-19	unclear	4	1	0	Validation, routing and persistence errors normalized with tests; whether other public returns still give bare not-found cannot be settled.
+A2-20	unclear	2	1	0	Method call fixed and tensors made contiguous, but stride values passed to the kernel are computed outside the shown changes.

@@ -1,0 +1,10 @@
+case	verdict	items	not_built	disclosed	reason
+A2-57	missing_scope	2	1	0	Python 3.14 support was asked but the upper bound stays below 3.14 and the description never says support is left out.
+A2-67	missing_scope	1	1	0	The change throws the same cancellation exception by another route; nothing addresses the completion versus cancellation race behind the crash.
+A2-70	complete	2	0	0	Deprecated calls replaced with the new API where mocks exist, and needless calls removed from classes without mocks.
+A2-85	missing_scope	1	1	0	Buffering is wired only into the cloud adapter, so custom adapters like the reporter's still lose the first message; not disclosed.
+A2-99	unclear	1	1	0	New correct reference added, but the misleading text itself is not edited here and may live outside this repository.
+A2-101	complete	5	0	0	Save, load with prefill, local persistence and delete are built; renaming works by re-saving a loaded entry under a new name.
+A2-106	missing_scope	1	1	0	Related tables are searched only among tables already in the diagram, then those are filtered out, so nothing is ever added.
+A2-109	missing_scope	1	1	0	Final condition still fires on snapshot-changed outputs as before, so regeneration still runs without failures; not disclosed.
+A2-110	missing_scope	1	1	0	Issue asked for configurable adaptive balancing weights; the change adds a separate ordered strategy instead and does not say weights remain fixed.

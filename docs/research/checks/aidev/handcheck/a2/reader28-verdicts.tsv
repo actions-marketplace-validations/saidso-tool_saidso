@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-8	complete	1	0	0	Button visibility now uses live board role data, so moderators on direct board routes keep the button.
+A2-9	complete	2	0	0	Existing discovery routes are detected and skipped, and options allow disabling each route group.
+A2-22	complete	3	1	1	Template with requested sections published; only 7 of 26 analyses refactored, but description states the remaining count.
+A2-31	missing_scope	1	1	0	Issue expects third-channel captions in the second file; change only deletes empty files and never generates them.
+A2-35	unclear	1	1	0	Issue body is only an image; cannot tell which client or format was meant; change only adds client-side validation.
+A2-40	complete	1	0	0	Issue suggests an upper bound if unsupported; the package metadata now caps Python below 3.14.
+A2-43	complete	1	0	0	Cache key now includes the event loop identity, as the issue requested.
+A2-48	missing_scope	1	1	0	Library change only forwards drag callbacks; auto-scroll exists only in a demo example, not in the reorder component.
+A2-51	missing_scope	1	1	0	Links no longer 404 but point to the repo the issue calls outdated, not a guide using the new CLI.
+A2-56	complete	1	0	0	A full database plugin with backend, connection options and login support is added and registered.

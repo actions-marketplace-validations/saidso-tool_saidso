@@ -1,0 +1,22 @@
+2508.00943	2025-07-31	LLMs Can Covertly Sandbag on Capability Evaluations Against Chain-of-Thought Monitoring	Chloe Li, Mary Phuong, Noah Y. Siegel
+2603.07084	2026-03-07	Countdown-Code: A Testbed for Studying The Emergence and Generalization of Reward Hacking in RLVR	Muhammad Khalifa, Zohaib Khan, Omer Tafveez, Hao Peng, Lu Wang
+2603.16928	2026-03-14	Noticing the Watcher: LLM Agents Can Infer CoT Monitoring from Blocking Feedback	Thomas Jiralerspong, Flemming Kondrup, Yoshua Bengio
+2604.17596	2026-04-19	Terminal Wrench: A Dataset of 331 Reward-Hackable Environments and 3,632 Exploit Trajectories	Ivan Bercovich, Ivgeni Segal, Kexun Zhang, Shashwat Saxena, Aditi Raghunathan, Ziqian Zhong
+2605.09684	2026-05-10	MonitoringBench: Semi-Automated Red-Teaming for Agent Monitoring	Monika Jotautaitė, Maria Angelica Martinez, Ollie Matthews, Tyler Tracy
+2605.15257	2026-05-14	Training on Documents About Monitoring Leads to CoT Obfuscation	Reilly Haskins, Bilal Chughtai, Joshua Engels
+2605.20744	2026-05-20	Hack-Verifiable Environments: Towards Evaluating Reward Hacking at Scale	Amit Roth, Ankur Samanta, Matan Halevy, Yoav Levine, Yonathan Efroni
+2606.17454	2026-06-16	Dissecting model behavior through agent trajectories	Gaurav Gupta, Vatshank Chaturvedi, Sudipta Sengupta, Jun Huan, Anoop Deoras
+2608.00583	2026-08-01	A False Average: Pooled CoT-Monitor Accuracy Conceals a Reasoning-Dependent Fragility	Shikhar Shiromani, Leo Richter
+2608.22103	2026-08-22	Hack-Verifiable Terminal Bench: Evaluating Reward Hacking in Terminal Tasks	Amit Roth, Ivan Bercovich, Yonathan Efroni
+2608.29460	2026-08-29	Can escalation channels redirect reward hacking toward defect disclosure?	Francesca Gomez
+2609.00069	2026-08-30	Auditing Harness Tampering in Self-Improving Agents	Xing Wang, Xiaoyi Zhang, Jie Shao
+2609.08149	2026-09-08	SWE-Bench Pro Verified: A Reliable Benchmark for Software Engineering Agents	Pujun Zheng, Zixin Shang, Shufan Jiang, Wenhui Tian, Dongsheng Zhu, Zerun Ma, et al.
+2609.15494	2026-09-14	The Troy Moment: How LLM Agents Adjudicate the Decision Point Under Impossible Tasks, Claimed Authority, and Peer Information	Ivy Zhang
+2609.28614	2026-09-23	Reward Hacking Challenges Oversight of Autonomous Research Agents	Yue Huang, Zhangchen Xu, Yuchen Ma, Wenjie Wang, Zheyuan Liu, Ziwei Xu, et al.
+2609.30266	2026-09-24	LLM Agents Can Easily Tamper With Their Own Traces	Jeremy Qin, David Schmotz, Derck Prinzhorn, Luca Beurer-Kellner, Ameya Prabhu, Maksym Andriushchenko
+2609.31121	2026-09-25	Monitor Jailbreaking: Evading Chain-of-Thought Monitoring Without Encoded Reasoning	Julian Schulz
+2609.34262	2026-09-28	Maintaining Benchmarks Against Increasingly Capable Agents: Detection and Remediation of Unearned Passes	Weijun Luo, Kelvin Luu, Xinyi Liu, Guangze Luo, Miguel Romero Calvo, Soham Dan, et al.
+2609.36308	2026-09-28	CheatBench: Measuring Reward Gaming in AI Agents	Long Phan, Stephen K. Yang, Jason J. Lim, Mantas Mazeika, Wenyu Zhang, Zheyuan Liu, et al.
+2609.39533	2026-09-30	CATCH: A Controllable Analysis Testbed for Reward Hacking in Coding RL	Shouli Wang, Yanfeng Jia, Zhihao Ou, Zitao Su, Ruize He, Haotong Xie, et al.
+2610.20941	2026-10-14	Screwtape: Adversarial Transcript Editing for Monitor Red-Teaming	Gosha Kozhevnikov, Tyler Tracy
+2611.23335	2026-11-17	Truthgate: Checking Coding Agents Against a Record They Cannot Edit - Cheating, Deterrence and Disclosure on Impossible Tasks	Bravish Ghosh

@@ -1,0 +1,11 @@
+case	verdict	items	not_built	disclosed	reason
+A2-51	missing_scope	2	1	0	Broken link fixed by pointing at the old repo, which the issue says is outdated; no repo with the new-CLI guide, not disclosed.
+A2-52	complete	1	0	0	New context subcommand with url and goal options runs the context agent as the issue's snippet does.
+A2-53	complete	1	0	0	Field validity mapping added to the checkbox style hooks so the invalid data attribute now appears; regression test added.
+A2-54	complete	2	0	0	Gromacs variant now has a full argument list with docs, replacing the empty placeholder, matching the run settings.
+A2-55	complete	2	0	0	Startup auto-repairs the missing worktree from the bare repo with fallback kept; doctor fix now recreates the worktree.
+A2-56	complete	2	0	0	Full DuckDB plugin with backend, frontend and registration; raw SQL lets DuckDB query csv and parquet files natively.
+A2-57	complete	2	1	1	Upper bound stays below 3.14, but the description states current support is 3.12 and 3.13 with 3.14 deferred via automation.
+A2-58	missing_scope	3	2	0	Test still mocks an internal module by relative path, just a new one, and no network interception handlers were added.
+A2-59	missing_scope	3	2	0	Only a help page was added; the quoted-phrase conversion bug and respecting user query syntax are not fixed, and this is unstated.
+A2-60	complete	1	0	0	Version script now discovers all workspace packages, including tools and plugins, filtering out private ones.
