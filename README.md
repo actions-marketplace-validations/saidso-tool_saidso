@@ -83,7 +83,7 @@ How each agent differs is in [Other agents](crates/saidso/README.md#other-agents
 
 ## Missing-scope check (opt-in)
 
-`saidso scope-check` asks a model whether an agent's pull request does everything the issue it closes asks for, and flags work that's missing without the PR saying so. It runs as a report-only [GitHub Action](action.yml) and never fails a pull request. You choose the judge (OpenAI-compatible servers, Mistral, Anthropic, Gemini, Azure OpenAI, Vertex AI or Bedrock). saidso refuses a judge from the same model family as the agent, so a model doesn't grade its own family's work. Setup: [Missing-scope check](crates/saidso/README.md#missing-scope-check-opt-in).
+`saidso scope-check` asks a model whether an agent's pull request does everything the issue it closes asks for, and flags work that's missing without the PR saying so. It runs as a report-only GitHub Action, [listed on GitHub Marketplace](https://github.com/marketplace/actions/saidso-missing-scope-check), and never fails a pull request. You choose the judge (OpenAI-compatible servers, Mistral, Anthropic, Gemini, Azure OpenAI, Vertex AI or Bedrock). saidso refuses a judge from the same model family as the agent, so a model doesn't grade its own family's work. Setup: [Missing-scope check](crates/saidso/README.md#missing-scope-check-opt-in).
 
 ## Limits
 
