@@ -95,8 +95,15 @@ pub(crate) fn run(store: &Store) -> Result<(), String> {
         r.warn("saidso is muted: hooks run but report nothing (`saidso unmute` to turn it back on)");
     }
     match store.config_integrity() {
-        ConfigIntegrity::Ok => r.ok(&format!("settings in {} are signed and unchanged", store.config_dir().display())),
-        ConfigIntegrity::Unsigned => r.warn("settings are not signed yet (any `saidso block/allow/mute` signs them)"),
+        ConfigIntegrity::Ok => r.ok(&format!(
+            "settings in {} are unchanged since the saidso CLI wrote them",
+            store.config_dir().display()
+        )),
+        ConfigIntegrity::Legacy => r.warn(
+            "settings use the older unkeyed checksum, which anyone can recompute; run `saidso install` to switch to \
+             the keyed check",
+        ),
+        ConfigIntegrity::Unsigned => r.warn("settings have no tamper check yet (any `saidso block/allow/mute` adds one)"),
         ConfigIntegrity::Changed(_) => r.fail(
             "settings were CHANGED outside the saidso CLI; review them (`saidso config show`), then `saidso config accept`",
         ),

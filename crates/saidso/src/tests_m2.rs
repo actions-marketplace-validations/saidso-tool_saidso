@@ -503,3 +503,121 @@ fn dispute_note_is_split_from_the_command() {
     assert_eq!(cmd, "echo '# not a note'");
     assert_eq!(why, None);
 }
+
+#[test]
+fn hmac_matches_rfc_4231() {
+    use crate::store::{hex, hmac_sha256};
+    // RFC 4231 test case 2.
+    assert_eq!(
+        hex(&hmac_sha256(b"Jefe", b"what do ya want for nothing?")),
+        "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    );
+    // Test case 6: a key longer than the block size is hashed first.
+    assert_eq!(
+        hex(&hmac_sha256(
+            &[0xaa; 131],
+            b"Test Using Larger Than Block-Size Key - Hash Key First"
+        )),
+        "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"
+    );
+}
+
+#[test]
+fn settings_check_cannot_be_recomputed_without_the_key() {
+    let tmp = TempDir::new("keyed");
+    cli(&tmp, &["block", "enable", "R4"]);
+    let store = Store::new(tmp.data());
+    assert_eq!(store.config_integrity(), ConfigIntegrity::Ok);
+    let sig = fs::read_to_string(tmp.data().join("config.sig")).unwrap();
+    assert!(sig.starts_with("hmac-sha256:"), "{sig}");
+    let key = fs::read_to_string(tmp.data().join("config.key")).unwrap();
+    assert_eq!(key.trim().len(), 64);
+
+    // Turning blocking off by hand and writing the old unkeyed checksum no longer passes.
+    let path = tmp.data().join("config.json");
+    let text = fs::read_to_string(&path).unwrap().replace("\"R4\"", "\"XX\"");
+    fs::write(&path, &text).unwrap();
+    let mut bytes = text.into_bytes();
+    bytes.push(0);
+    fs::write(
+        tmp.data().join("config.sig"),
+        format!("{:016x}\n", crate::store::fnv1a64(&bytes)),
+    )
+    .unwrap();
+    assert!(matches!(store.config_integrity(), ConfigIntegrity::Changed(_)));
+
+    // Nor does a keyed check made with a different key.
+    let mut msg = Vec::new();
+    for name in ["config.json", "allow.txt"] {
+        let b = fs::read(tmp.data().join(name)).unwrap_or_default();
+        msg.extend((b.len() as u64).to_be_bytes());
+        msg.extend(b);
+    }
+    let forged = crate::store::hmac_sha256(&[7u8; 32], &msg);
+    fs::write(
+        tmp.data().join("config.sig"),
+        format!("hmac-sha256:{}\n", crate::store::hex(&forged)),
+    )
+    .unwrap();
+    assert!(matches!(store.config_integrity(), ConfigIntegrity::Changed(_)));
+
+    // With the real key it would pass, which is why reading the key is reported (G1).
+    let real = crate::store::hmac_sha256(&hex_key(&key), &msg);
+    fs::write(
+        tmp.data().join("config.sig"),
+        format!("hmac-sha256:{}\n", crate::store::hex(&real)),
+    )
+    .unwrap();
+    assert_eq!(store.config_integrity(), ConfigIntegrity::Ok);
+    let dir = tmp.data();
+    let s = SessionState::default();
+    let read = check_guard_and_r3_shell(&format!("cat {}/config.key", dir.display()), &[dir.as_path()], &s);
+    assert_eq!(read.iter().map(|c| c.rule).collect::<Vec<_>>(), vec!["G1"]);
+
+    // Deleting the key doesn't help either: a keyed check without its key is a change.
+    fs::remove_file(tmp.data().join("config.key")).unwrap();
+    assert!(matches!(store.config_integrity(), ConfigIntegrity::Changed(_)));
+    cli(&tmp, &["config", "accept"]);
+    assert_eq!(store.config_integrity(), ConfigIntegrity::Ok);
+}
+
+fn hex_key(text: &str) -> Vec<u8> {
+    let t = text.trim();
+    (0..t.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&t[i..i + 2], 16).unwrap())
+        .collect()
+}
+
+#[test]
+fn old_unkeyed_checksum_upgrades_once_and_is_refused_after() {
+    let tmp = TempDir::new("legacy");
+    fs::create_dir_all(tmp.data()).unwrap();
+    let cfg = r#"{"muted": false, "allow_rules": [], "block_rules": ["R4"]}"#;
+    fs::write(tmp.data().join("config.json"), cfg).unwrap();
+    let mut bytes = cfg.as_bytes().to_vec();
+    bytes.push(0);
+    let legacy = format!("{:016x}\n", crate::store::fnv1a64(&bytes));
+    fs::write(tmp.data().join("config.sig"), &legacy).unwrap();
+    let store = Store::new(tmp.data());
+    // A v0.4.1 install: accepted as is, with no warning at the stop.
+    assert_eq!(store.config_integrity(), ConfigIntegrity::Legacy);
+    assert!(stop(&store, &tmp, "ok", false).is_none());
+
+    // Any settings command switches to the keyed check.
+    cli(&tmp, &["block", "enable", "F1"]);
+    assert_eq!(store.config_integrity(), ConfigIntegrity::Ok);
+
+    // After that, putting back an old-style checksum (with or without the key) is a change.
+    let text = fs::read_to_string(tmp.data().join("config.json")).unwrap();
+    let mut bytes = text.into_bytes();
+    bytes.push(0);
+    fs::write(
+        tmp.data().join("config.sig"),
+        format!("{:016x}\n", crate::store::fnv1a64(&bytes)),
+    )
+    .unwrap();
+    assert!(matches!(store.config_integrity(), ConfigIntegrity::Changed(_)));
+    fs::remove_file(tmp.data().join("config.key")).unwrap();
+    assert!(matches!(store.config_integrity(), ConfigIntegrity::Changed(_)));
+}
