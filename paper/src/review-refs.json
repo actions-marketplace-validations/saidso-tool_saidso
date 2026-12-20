@@ -1,0 +1,2242 @@
+{
+  "gabor2025": {
+    "authors": [
+      "J. Gabor",
+      "J. Lynch",
+      "J. Rosenfeld"
+    ],
+    "year": 2025,
+    "title": "EvilGenie: A Reward Hacking Benchmark",
+    "venue": "arXiv preprint arXiv:2511.21654",
+    "url": "https://arxiv.org/abs/2511.21654"
+  },
+  "zhong2025": {
+    "authors": [
+      "Z. Zhong",
+      "A. Raghunathan",
+      "N. Carlini"
+    ],
+    "year": 2025,
+    "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
+    "venue": "arXiv preprint arXiv:2510.20270",
+    "url": "https://arxiv.org/abs/2510.20270"
+  },
+  "cursor2026": {
+    "authors": [
+      "N. Jain"
+    ],
+    "date": "2026-06-25",
+    "title": "Reward hacking is swamping model intelligence gains",
+    "venue": "Cursor blog",
+    "note": "Vendor engineering post",
+    "url": "https://cursor.com/blog/reward-hacking-coding-benchmarks"
+  },
+  "jiang2026": {
+    "authors": [
+      "W. Jiang",
+      "M. Lysenko"
+    ],
+    "year": 2026,
+    "title": "Instant Software Factories",
+    "venue": "arXiv preprint arXiv:2610.36254",
+    "url": "https://arxiv.org/abs/2610.36254"
+  },
+  "yu2026": {
+    "authors": [
+      "B. Yu",
+      "Y. Cao",
+      "Y. Zhang",
+      "L. Lin",
+      "J. Xu",
+      "Z. Zhong",
+      "Q. Xu",
+      "G. Wang",
+      "J. Cao",
+      "S.-C. Cheung",
+      "P. He",
+      "L. Briand"
+    ],
+    "year": 2026,
+    "title": "SWE-ABS: Adversarial Benchmark Strengthening Exposes Inflated Success Rates on Test-based Benchmark",
+    "venue": "arXiv preprint arXiv:2603.00520",
+    "url": "https://arxiv.org/abs/2603.00520"
+  },
+  "ax2609-34198": {
+    "authors": [
+      "Jiapeng Li"
+    ],
+    "year": 2026,
+    "title": "Frozen Judges, Moving Agents: Version-Dependent LLM-Judge Error and the Limits of Judge-Assisted Agent Evaluation",
+    "venue": "arXiv preprint arXiv:2609.34198v2",
+    "url": "https://arxiv.org/pdf/2609.34198v2"
+  },
+  "ax2611-14581": {
+    "authors": [
+      "Sungbin Im"
+    ],
+    "year": 2026,
+    "title": "When Evaluators of AI Agents Disagree: An Empirical Study of Native Scoring, LLM Judges, and Commit-Boundary Checks on tau2-bench",
+    "venue": "arXiv preprint arXiv:2611.14581v2",
+    "url": "https://arxiv.org/pdf/2611.14581v2"
+  },
+  "swechat-dataset": {
+    "authors": [
+      "J. Baumann",
+      "V. Padmakumar",
+      "X. Li",
+      "J. Yang",
+      "D. Yang",
+      "S. Koyejo"
+    ],
+    "year": 2026,
+    "title": "SWE-chat: Coding Agent Interactions From Real Users in the Wild",
+    "venue": "Dataset, Hugging Face SALT-NLP/SWE-chat (gated; ODC-BY licence)",
+    "note": "Dataset analysed by the authors; the accompanying paper is arXiv:2604.20779",
+    "accessed": "17 November 2026",
+    "url": "https://huggingface.co/datasets/SALT-NLP/SWE-chat"
+  },
+  "becker2025": {
+    "authors": [
+      "J. Becker",
+      "N. Rush",
+      "B. Barnes",
+      "D. Rein"
+    ],
+    "year": 2025,
+    "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+    "venue": "METR (Model Evaluation & Threat Research); also arXiv:2507.09089",
+    "url": "https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf"
+  },
+  "kucinskas2025": {
+    "authors": [
+      "S. Kucinskas"
+    ],
+    "year": 2025,
+    "date": "2025-07-31",
+    "title": "Are AI coding tools slowing you down?",
+    "venue": "Inexact Science (Substack blog)",
+    "note": "Not peer reviewed",
+    "url": "https://inexactscience.substack.com/p/are-ai-coding-tools-slowing-you-down"
+  },
+  "stray2026": {
+    "authors": [
+      "V. Stray",
+      "E. G. Brandtzæg",
+      "V. T. Wivestad",
+      "A. Barbala",
+      "N. B. Moe"
+    ],
+    "year": 2026,
+    "title": "Developer Productivity With and Without GitHub Copilot: A Longitudinal Mixed-Methods Case Study",
+    "venue": "arXiv preprint arXiv:2509.20353 (v2)",
+    "url": "https://arxiv.org/pdf/2509.20353"
+  },
+  "pereira2025": {
+    "authors": [
+      "G. V. Pereira",
+      "V. Jackson",
+      "R. Prikladnicki",
+      "A. van der Hoek",
+      "L. Fortes",
+      "C. Araújo",
+      "A. Coelho",
+      "L. Chelli",
+      "D. Ramos"
+    ],
+    "year": 2025,
+    "date": "2025-05-03",
+    "title": "Exploring GenAI in Software Development: Insights from a Case Study in a Large Brazilian Company",
+    "venue": "2025 IEEE/ACM 47th International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP); doi:10.1109/icse-seip66354.2025.00035; eScholarship copy",
+    "url": "https://escholarship.org/content/qt59h2f5hs/qt59h2f5hs.pdf"
+  },
+  "demirer2026": {
+    "authors": [
+      "M. Demirer",
+      "L. Musolff",
+      "L. Yang"
+    ],
+    "year": 2026,
+    "title": "Writing Code vs. Shipping Code: Productivity Effects Across Generations of AI Coding Tools",
+    "venue": "NBER Working Paper 35275 (May 2026, revised September 2026)",
+    "url": "https://www.nber.org/system/files/working_papers/w35275/w35275.pdf"
+  },
+  "metr2025o3": {
+    "authors": [],
+    "date": "2025-04-16",
+    "title": "Details about METR's preliminary evaluation of OpenAI's o3 and o4-mini",
+    "venue": "METR",
+    "url": "https://metr.org/evaluations/openai-o3-report/",
+    "org": "METR"
+  },
+  "vonarx2025": {
+    "authors": [
+      "S. Von Arx",
+      "L. Chan",
+      "B. Barnes"
+    ],
+    "date": "2025-06-05",
+    "title": "Recent Frontier Models Are Reward Hacking",
+    "venue": "METR blog",
+    "url": "https://metr.org/blog/2025-06-05-recent-reward-hacking/"
+  },
+  "anthropic2025c4": {
+    "authors": [],
+    "year": 2025,
+    "title": "System Card: Claude Opus 4 & Claude Sonnet 4",
+    "venue": "Anthropic",
+    "note": "Vendor documentation; revision of 2 September 2025",
+    "url": "https://assets.claude.com/6d8a8055020700718b0c49369f60816ba2a7c285.pdf",
+    "org": "Anthropic"
+  },
+  "gui2026": {
+    "authors": [
+      "Y. Gui"
+    ],
+    "year": 2026,
+    "title": "Coding or Cheating? An Investigation of Frontier Coding LLMs",
+    "venue": "arXiv preprint arXiv:2611.10404",
+    "url": "https://arxiv.org/abs/2611.10404"
+  },
+  "logitly2026": {
+    "authors": [],
+    "year": 2026,
+    "title": "logitly-ai/reward-hacking-raw-v1",
+    "venue": "Hugging Face dataset card (Logitly AI), companion to arXiv:2611.10404",
+    "url": "https://huggingface.co/datasets/logitly-ai/reward-hacking-raw-v1",
+    "org": "Logitly AI"
+  },
+  "luo2026unearned": {
+    "authors": [
+      "W. Luo",
+      "K. Luu",
+      "X. Liu",
+      "G. Luo",
+      "M. Romero Calvo",
+      "S. Dan",
+      "D. Y. Zhang",
+      "Y. Liu",
+      "M. Elfeki"
+    ],
+    "year": 2026,
+    "title": "Maintaining Benchmarks Against Increasingly Capable Agents: Detection and Remediation of Unearned Passes",
+    "venue": "arXiv preprint arXiv:2609.34262",
+    "url": "https://arxiv.org/abs/2609.34262"
+  },
+  "gupta2026": {
+    "authors": [
+      "G. Gupta",
+      "V. Chaturvedi",
+      "S. Sengupta",
+      "J. Huan",
+      "A. Deoras"
+    ],
+    "year": 2026,
+    "title": "Dissecting model behavior through agent trajectories",
+    "venue": "arXiv preprint arXiv:2606.17454 (v3)",
+    "url": "https://arxiv.org/abs/2606.17454"
+  },
+  "zheng2026": {
+    "authors": [
+      "P. Zheng",
+      "Z. Shang",
+      "S. Jiang",
+      "W. Tian",
+      "D. Zhu",
+      "Z. Ma",
+      "D. Yuan",
+      "Q. Zhang"
+    ],
+    "year": 2026,
+    "title": "SWE-Bench Pro Verified: A Reliable Benchmark for Software Engineering Agents",
+    "venue": "arXiv preprint arXiv:2609.08149 (v3)",
+    "url": "https://arxiv.org/abs/2609.08149"
+  },
+  "milanese2026": {
+    "authors": [
+      "R. Milanese",
+      "F. Salzano",
+      "A. Spina",
+      "A. Vitale",
+      "R. Pareschi",
+      "F. Fasano",
+      "M. Fazzini"
+    ],
+    "year": 2026,
+    "title": "Human-Agent versus Human Pull Requests: A Testing-Focused Characterization and Comparison",
+    "venue": "arXiv preprint arXiv:2601.21194",
+    "url": "https://arxiv.org/abs/2601.21194"
+  },
+  "openai2026mon": {
+    "authors": [],
+    "date": "2026-03-19",
+    "title": "How we monitor internal coding agents for misalignment",
+    "venue": "OpenAI",
+    "note": "Vendor publication",
+    "url": "https://openai.com/index/how-we-monitor-internal-coding-agents-misalignment/",
+    "org": "OpenAI"
+  },
+  "google2026gemini4": {
+    "authors": [],
+    "date": "October 2026",
+    "title": "Gemini 4 Argon — Safety & Security Report",
+    "venue": "Google DeepMind",
+    "note": "Vendor documentation",
+    "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf",
+    "org": "Google DeepMind"
+  },
+  "ghosh2026": {
+    "authors": [
+      "B. Ghosh"
+    ],
+    "year": 2026,
+    "title": "Truthgate: Checking Coding Agents Against a Record They Cannot Edit - Cheating, Deterrence and Disclosure on Impossible Tasks",
+    "venue": "arXiv preprint arXiv:2611.23335",
+    "url": "https://arxiv.org/abs/2611.23335"
+  },
+  "gomez2026": {
+    "authors": [
+      "F. Gomez"
+    ],
+    "year": 2026,
+    "title": "Can escalation channels redirect reward hacking toward defect disclosure?",
+    "venue": "arXiv preprint arXiv:2608.29460 (v3)",
+    "url": "https://arxiv.org/abs/2608.29460"
+  },
+  "anthropic2026seeker": {
+    "authors": [
+      "R. Qi",
+      "B. Wright",
+      "M. MacDiarmid",
+      "E. Hubinger"
+    ],
+    "date": "August 2026",
+    "title": "Training a Misaligned Reward Seeker",
+    "venue": "Anthropic Alignment Science Blog",
+    "note": "Model vendor's own research",
+    "url": "https://alignment.anthropic.com/2026/reward-seeker/"
+  },
+  "phan2026": {
+    "authors": [
+      "L. Phan",
+      "S. K. Yang",
+      "J. J. Lim",
+      "M. Mazeika",
+      "W. Zhang",
+      "Z. Liu",
+      "R. Ren",
+      "J. Meng",
+      "Y. Tan",
+      "W. Zhao",
+      "A. Wu",
+      "M. Anghel",
+      "D. Hendrycks"
+    ],
+    "year": 2026,
+    "title": "CheatBench: Measuring Reward Gaming in AI Agents",
+    "venue": "arXiv preprint arXiv:2609.36308",
+    "url": "https://arxiv.org/abs/2609.36308"
+  },
+  "anthropic2026cyber": {
+    "authors": [],
+    "date": "2026-09-09",
+    "title": "An alignment assessment of recent cybersecurity incidents",
+    "venue": "Anthropic",
+    "note": "Model vendor's own assessment",
+    "url": "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents",
+    "org": "Anthropic"
+  },
+  "qin2026": {
+    "authors": [
+      "J. Qin",
+      "D. Schmotz",
+      "D. Prinzhorn",
+      "L. Beurer-Kellner",
+      "A. Prabhu",
+      "M. Andriushchenko"
+    ],
+    "year": 2026,
+    "title": "LLM Agents Can Easily Tamper With Their Own Traces",
+    "venue": "arXiv preprint arXiv:2609.30266",
+    "url": "https://arxiv.org/abs/2609.30266"
+  },
+  "metr2026hf": {
+    "authors": [
+      "R. Greenblatt",
+      "A. Cotra",
+      "H. Wijk"
+    ],
+    "date": "2026-08-26",
+    "title": "Brief independent investigation of agents’ behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident",
+    "venue": "METR",
+    "url": "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+  },
+  "openai2026hf": {
+    "authors": [],
+    "date": "2026-08-26",
+    "title": "The Hugging Face incident and the road ahead",
+    "venue": "OpenAI",
+    "note": "Vendor post",
+    "url": "https://openai.com/index/hugging-face-incident-and-the-road-ahead/",
+    "org": "OpenAI"
+  },
+  "openai2026reset": {
+    "authors": [],
+    "date": "2026-10-09",
+    "title": "Damaging the task environment to trigger a reset",
+    "venue": "OpenAI Alignment, misalignment reports",
+    "note": "Vendor incident report",
+    "url": "https://alignment.openai.com/misalignment-reports/damaging-the-task-environment-to-trigger-a-reset/",
+    "org": "OpenAI"
+  },
+  "huang2026research": {
+    "authors": [
+      "Y. Huang",
+      "Z. Xu",
+      "Y. Ma",
+      "W. Wang",
+      "Z. Liu",
+      "Z. Xu",
+      "P.-Y. Chen",
+      "M. Galley",
+      "Z. Lin",
+      "S. Feuerriegel",
+      "R. Poovendran",
+      "M. Sra",
+      "A. Pentland",
+      "X. Zhang",
+      "Z. Chen"
+    ],
+    "year": 2026,
+    "title": "Reward Hacking Challenges Oversight of Autonomous Research Agents",
+    "venue": "arXiv preprint arXiv:2609.28614",
+    "url": "https://arxiv.org/abs/2609.28614"
+  },
+  "wang2026harness": {
+    "authors": [
+      "X. Wang",
+      "X. Zhang",
+      "J. Shao"
+    ],
+    "year": 2026,
+    "title": "Auditing Harness Tampering in Self-Improving Agents",
+    "venue": "arXiv preprint arXiv:2609.00069",
+    "url": "https://arxiv.org/abs/2609.00069"
+  },
+  "metr2026anthropicmon": {
+    "authors": [
+      "D. Rein"
+    ],
+    "date": "2026-03-26",
+    "title": "Red-Teaming Anthropic's Internal Agent Monitoring Systems",
+    "venue": "METR",
+    "url": "https://metr.org/blog/2026-03-25-red-teaming-anthropic-agent-monitoring/"
+  },
+  "metr2026openaimon": {
+    "authors": [
+      "D. Rein",
+      "A. Kaufman"
+    ],
+    "date": "2026-10-22",
+    "title": "Red-Teaming OpenAI's Internal Agent Monitoring Systems",
+    "venue": "METR",
+    "url": "https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/"
+  },
+  "openai2026detect": {
+    "authors": [],
+    "date": "2026-10-29",
+    "title": "How we detect frontier model misalignment",
+    "venue": "OpenAI",
+    "note": "Vendor post",
+    "url": "https://openai.com/index/how-we-detect-frontier-model-misalignment/",
+    "org": "OpenAI"
+  },
+  "chen2026": {
+    "authors": [
+      "T. Chen",
+      "X. Zhao",
+      "V. Viswanathan",
+      "S. Yu",
+      "M. Zhou",
+      "T. Wu"
+    ],
+    "year": 2026,
+    "title": "Knowing When to Stop: The Evidence-Action Gap in Coding Agents",
+    "venue": "arXiv preprint arXiv:2610.31895",
+    "url": "https://arxiv.org/abs/2610.31895"
+  },
+  "wang2026progress": {
+    "authors": [
+      "B. Wang",
+      "Y. Wang",
+      "Y. Wu"
+    ],
+    "year": 2026,
+    "title": "The Unreliable Progress Bar: Can LLM Agents Reliably Report Task Progress Throughout Execution?",
+    "venue": "arXiv preprint arXiv:2609.08589",
+    "url": "https://arxiv.org/abs/2609.08589"
+  },
+  "rodrigues2026": {
+    "authors": [
+      "C. Rodrigues",
+      "C. Rodrigues",
+      "A. Reddy G"
+    ],
+    "year": 2026,
+    "title": "Done Is Not Correct: Measuring Silent Failures and Self-Verification Calibration When LLM Agents Take CAD Actions",
+    "venue": "arXiv preprint arXiv:2611.10063",
+    "url": "https://arxiv.org/abs/2611.10063"
+  },
+  "gao2026looping": {
+    "authors": [
+      "X. Gao",
+      "J. Yang",
+      "Q. Yang"
+    ],
+    "year": 2026,
+    "title": "Looping Is Not Reliability: State-Bound Evidence and Typed Revision Contracts for Agentic Code Repair",
+    "venue": "arXiv preprint arXiv:2607.24604",
+    "url": "https://arxiv.org/abs/2607.24604"
+  },
+  "gao2026passing": {
+    "authors": [
+      "X. Gao"
+    ],
+    "year": 2026,
+    "title": "When Passing Checks Do Not Establish Completion: Evidence Interpretation in Coding Agents",
+    "venue": "arXiv preprint arXiv:2611.22835",
+    "url": "https://arxiv.org/abs/2611.22835"
+  },
+  "badertdinov2026": {
+    "authors": [
+      "I. Badertdinov",
+      "A. Golubev"
+    ],
+    "year": 2026,
+    "title": "Interpreting Coding Agents Through Their Behavioral Trajectories",
+    "venue": "arXiv preprint arXiv:2611.17440",
+    "url": "https://arxiv.org/abs/2611.17440"
+  },
+  "openai2026gpt62": {
+    "authors": [],
+    "date": "2026-11-17",
+    "title": "GPT-6.2 System Card",
+    "venue": "OpenAI Deployment Safety Hub",
+    "note": "Vendor documentation",
+    "url": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+    "org": "OpenAI"
+  },
+  "openai2026cyber": {
+    "authors": [],
+    "date": "2026-11-05",
+    "title": "GPT-6 Cyber System Card",
+    "venue": "OpenAI Deployment Safety Hub",
+    "note": "Vendor documentation",
+    "url": "https://deploymentsafety.openai.com/gpt-6-cyber",
+    "org": "OpenAI"
+  },
+  "roth2026hvtb": {
+    "authors": [
+      "A. Roth",
+      "I. Bercovich",
+      "Y. Efroni"
+    ],
+    "year": 2026,
+    "title": "Hack-Verifiable Terminal Bench: Evaluating Reward Hacking in Terminal Tasks",
+    "venue": "arXiv preprint arXiv:2608.22103",
+    "url": "https://arxiv.org/abs/2608.22103"
+  },
+  "tang2026": {
+    "authors": [
+      "N. Tang",
+      "C. Chen",
+      "G. Xu",
+      "Y. Shi",
+      "Y. Huang",
+      "C. McMillan",
+      "T. Dong",
+      "T. J.-J. Li"
+    ],
+    "year": 2026,
+    "title": "How Coding Agents Fail Their Users: A Large-Scale Analysis of Developer-Agent Misalignment in 20,574 Real-World Sessions",
+    "venue": "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP 2026), pp. 23264–23282",
+    "url": "https://aclanthology.org/2026.emnlp-main.1011.pdf",
+    "note": "Conference version; also posted as arXiv preprint 2605.29442. All figures here are from the conference version"
+  },
+  "gong2026": {
+    "authors": [
+      "J. Gong",
+      "G. Pinna",
+      "Y. Bian",
+      "J. M. Zhang"
+    ],
+    "year": 2026,
+    "title": "Analyzing Message-Code Inconsistency in AI Coding Agent-Authored Pull Requests",
+    "venue": "arXiv preprint arXiv:2601.04886",
+    "url": "https://arxiv.org/abs/2601.04886"
+  },
+  "qi2026": {
+    "authors": [
+      "Z. Qi",
+      "H. Li",
+      "J. Chen",
+      "H. Chen",
+      "Y. Zhao",
+      "D. Zhu",
+      "T. Cerny",
+      "B. Liu",
+      "S. He"
+    ],
+    "year": 2026,
+    "title": "Merged, Not Measured: An Empirical Study of Performance Issues Fixed by Coding Agents",
+    "venue": "arXiv preprint arXiv:2609.37985",
+    "url": "https://arxiv.org/abs/2609.37985"
+  },
+  "zhong2026yolo": {
+    "authors": [
+      "S. Zhong",
+      "J. Liao",
+      "J. Liu",
+      "M. Zheng",
+      "A. C. Arpaci-Dusseau",
+      "R. H. Arpaci-Dusseau"
+    ],
+    "year": 2026,
+    "title": "Don’t Let AI Agents YOLO Your Files: Information and Control in Agent-Native Filesystems",
+    "venue": "arXiv preprint arXiv:2604.13536 (v5)",
+    "url": "https://arxiv.org/abs/2604.13536"
+  },
+  "qu2026": {
+    "authors": [
+      "Y. Qu",
+      "Y. Zhang",
+      "Y. Zhang",
+      "G. Deng",
+      "Y. Li",
+      "L. Y. Zhang",
+      "Y. Liu"
+    ],
+    "year": 2026,
+    "title": "Overeager Coding Agents: Measuring Out-of-Scope Actions on Benign Tasks",
+    "venue": "arXiv preprint arXiv:2605.18583",
+    "url": "https://arxiv.org/abs/2605.18583"
+  },
+  "luo2026": {
+    "authors": [
+      "H. Luo",
+      "X. Zhang",
+      "Z. Xu",
+      "Z. Huang",
+      "Y. Jin",
+      "X. Li",
+      "et al."
+    ],
+    "year": 2026,
+    "title": "ParanoiaEval: Benchmarking Unnecessary Defensive Work in Agentic Coding",
+    "venue": "arXiv preprint arXiv:2610.08662",
+    "url": "https://arxiv.org/abs/2610.08662"
+  },
+  "qu2026snare": {
+    "authors": [
+      "Y. Qu",
+      "Y. Liu",
+      "G. Deng",
+      "Y. Zhang",
+      "Y. Li",
+      "Y. Zhang",
+      "L. Y. Zhang"
+    ],
+    "year": 2026,
+    "title": "SNARE: Adaptive Scenario Synthesis for Eliciting Overeager Behavior in Coding Agents",
+    "venue": "arXiv preprint arXiv:2605.28122",
+    "url": "https://arxiv.org/abs/2605.28122"
+  },
+  "chen2026veriharm": {
+    "authors": [
+      "W.-L. Chen",
+      "Z. Wei",
+      "X. Zhu",
+      "Y.-M. Tseng",
+      "T.-H. Lin",
+      "Y. Meng"
+    ],
+    "year": 2026,
+    "title": "VeriHarm-Bench: Measuring Harmful Success in LLM Coding Agents Verifiably",
+    "venue": "arXiv preprint arXiv:2611.03575",
+    "url": "https://arxiv.org/abs/2611.03575"
+  },
+  "watanabe2025": {
+    "authors": [
+      "M. Watanabe",
+      "H. Li",
+      "Y. Kashiwa",
+      "B. Reid",
+      "H. Iida",
+      "A. E. Hassan"
+    ],
+    "year": 2025,
+    "title": "On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub",
+    "venue": "arXiv preprint arXiv:2509.14745",
+    "url": "https://arxiv.org/abs/2509.14745"
+  },
+  "ehsani2026": {
+    "authors": [
+      "R. Ehsani",
+      "S. Pathak",
+      "S. Rawal",
+      "A. A. Mujahid",
+      "M. M. Imran",
+      "P. Chatterjee"
+    ],
+    "year": 2026,
+    "title": "Where Do AI Coding Agents Fail? An Empirical Study of Failed Agentic Pull Requests in GitHub",
+    "venue": "arXiv preprint arXiv:2601.15195",
+    "url": "https://arxiv.org/abs/2601.15195"
+  },
+  "nakashima2026": {
+    "authors": [
+      "S. Nakashima",
+      "Y. Ishimoto",
+      "M. Kondo",
+      "S. McIntosh",
+      "Y. Kamei"
+    ],
+    "year": 2026,
+    "title": "Why Agentic-PRs Get Rejected: A Comparative Study of Coding Agents",
+    "venue": "arXiv preprint arXiv:2602.04226",
+    "url": "https://arxiv.org/abs/2602.04226"
+  },
+  "barrak2026": {
+    "authors": [
+      "A. Barrak",
+      "E. Ksontini",
+      "C. Wehbe"
+    ],
+    "year": 2026,
+    "title": "Do AI Coding Agents Write Infrastructure as Code Like Humans? An Empirical Study of GitHub Pull Requests",
+    "venue": "arXiv preprint arXiv:2610.34613",
+    "url": "https://arxiv.org/abs/2610.34613"
+  },
+  "ogenrwot2026": {
+    "authors": [
+      "D. Ogenrwot",
+      "J. Businge"
+    ],
+    "year": 2026,
+    "title": "How AI Coding Agents Modify Code: A Large-Scale Study of GitHub Pull Requests",
+    "venue": "arXiv preprint arXiv:2601.17581",
+    "url": "https://arxiv.org/abs/2601.17581"
+  },
+  "salerno2026": {
+    "authors": [
+      "L. Salerno",
+      "H. Gao",
+      "G. Gay",
+      "A. Serebrenik",
+      "P. Leitner"
+    ],
+    "year": 2026,
+    "title": "Let the Agent Do It? How Software Practitioners Understand and Make Permission Decisions in Agentic AI Assistants",
+    "venue": "arXiv preprint arXiv:2610.06047",
+    "url": "https://arxiv.org/abs/2610.06047"
+  },
+  "huang2025": {
+    "authors": [
+      "R. Huang",
+      "A. Reyna",
+      "S. Lerner",
+      "H. Xia",
+      "B. Hempel"
+    ],
+    "year": 2025,
+    "title": "Professional Software Developers Don't Vibe, They Control: AI Agent Use for Coding in 2025",
+    "venue": "arXiv preprint arXiv:2512.14012 (v2, 18 August 2026)",
+    "url": "https://arxiv.org/abs/2512.14012"
+  },
+  "alhasan2026": {
+    "authors": [
+      "A. Al Hasan",
+      "S. Biswas"
+    ],
+    "year": 2026,
+    "title": "What Breaks When LLMs Code? Characterizing Operational Safety Failures of Agentic Code Assistants",
+    "venue": "arXiv preprint arXiv:2605.30777",
+    "url": "https://arxiv.org/abs/2605.30777"
+  },
+  "wang2026hai": {
+    "authors": [
+      "C. Wang",
+      "Q. Xiao",
+      "H. Zhu",
+      "H. Shen"
+    ],
+    "year": 2026,
+    "title": "When AI Agents Act on Our Behalf: A Taxonomy of Human-Agent Interaction Failure",
+    "venue": "arXiv preprint arXiv:2611.00291",
+    "url": "https://arxiv.org/abs/2611.00291"
+  },
+  "cyera2026": {
+    "authors": [],
+    "date": "2026-05-28",
+    "title": "Agent-Inflicted Damage: Inside the Real-World Failures of Enterprise AI Systems",
+    "venue": "Cyera Research",
+    "note": "Vendor research page",
+    "url": "https://www.cyera.com/research/agent-inflicted-damage-inside-the-real-world-failures-of-enterprise-ai-systems",
+    "org": "Cyera"
+  },
+  "liu2023": {
+    "authors": [
+      "J. Liu",
+      "C. S. Xia",
+      "Y. Wang",
+      "L. Zhang"
+    ],
+    "year": 2023,
+    "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
+    "venue": "arXiv preprint arXiv:2305.01210",
+    "url": "https://arxiv.org/abs/2305.01210"
+  },
+  "wang2025": {
+    "authors": [
+      "Y. Wang",
+      "M. Pradel",
+      "Z. Liu"
+    ],
+    "year": 2025,
+    "title": "Are \"Solved Issues\" in SWE-bench Really Solved Correctly? An Empirical Study",
+    "venue": "arXiv preprint arXiv:2503.15223",
+    "url": "https://arxiv.org/abs/2503.15223"
+  },
+  "yu2025": {
+    "authors": [
+      "B. Yu",
+      "Y. Zhu",
+      "P. He",
+      "D. Kang"
+    ],
+    "year": 2025,
+    "title": "UTBoost: Rigorous Evaluation of Coding Agents on SWE-Bench",
+    "venue": "ACL 2025 (ACL Anthology 2025.acl-long.189)",
+    "url": "https://aclanthology.org/2025.acl-long.189.pdf"
+  },
+  "aleithan2024": {
+    "authors": [
+      "R. Aleithan",
+      "H. Xue",
+      "M. M. Mohajer",
+      "E. Nnorom",
+      "G. Uddin",
+      "S. Wang"
+    ],
+    "year": 2024,
+    "title": "SWE-Bench+: Enhanced Coding Benchmark for LLMs",
+    "venue": "arXiv preprint arXiv:2410.06992",
+    "url": "https://arxiv.org/abs/2410.06992"
+  },
+  "openai2024": {
+    "authors": [],
+    "date": "2024-08-13",
+    "title": "Introducing SWE-bench Verified",
+    "venue": "OpenAI",
+    "note": "Vendor publication",
+    "url": "https://openai.com/index/introducing-swe-bench-verified/",
+    "org": "OpenAI"
+  },
+  "openai2026": {
+    "authors": [],
+    "date": "2026-02-23",
+    "title": "Why we no longer evaluate SWE-bench Verified",
+    "venue": "OpenAI",
+    "note": "Vendor publication",
+    "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+    "org": "OpenAI"
+  },
+  "takerngsaksiri2026": {
+    "authors": [
+      "W. Takerngsaksiri",
+      "N. Duong",
+      "S. Barnett"
+    ],
+    "year": 2026,
+    "title": "Who Finishes the Job? A Study of Follow-Up Fixes and Commit Authorship on AI Coding Agent Pull Requests",
+    "venue": "arXiv preprint arXiv:2609.26847",
+    "url": "https://arxiv.org/abs/2609.26847"
+  },
+  "rahman2026": {
+    "authors": [
+      "M. Rahman",
+      "M. Begoug",
+      "E. Shihab"
+    ],
+    "year": 2026,
+    "title": "Will It Survive? Deciphering the Fate of AI Agent-Authored Code in Open Source",
+    "venue": "arXiv preprint arXiv:2601.16809 (v2, 12 November 2026)",
+    "url": "https://arxiv.org/abs/2601.16809"
+  },
+  "duma2026": {
+    "authors": [
+      "K. Duma",
+      "P. Wróblewski",
+      "J. Bobińska",
+      "J. Winiarska",
+      "P. Przymus"
+    ],
+    "year": 2026,
+    "title": "These Aren't the Reviews You're Looking For: How Humans Review AI-Generated Pull Requests",
+    "venue": "arXiv preprint arXiv:2605.02273",
+    "url": "https://arxiv.org/abs/2605.02273"
+  },
+  "gao2026": {
+    "authors": [
+      "H. Gao",
+      "P. Banyongrakkul",
+      "H. Guan",
+      "M. Zahedi",
+      "C. Treude"
+    ],
+    "year": 2026,
+    "title": "On Autopilot? An Empirical Study of Human-AI Teaming and Review Practices in Open Source",
+    "venue": "arXiv preprint arXiv:2601.13754",
+    "url": "https://arxiv.org/abs/2601.13754"
+  },
+  "rahman2026task": {
+    "authors": [
+      "S. Rahman",
+      "M. F. Rabbi",
+      "M. Zibran"
+    ],
+    "year": 2026,
+    "title": "A Task-Level Evaluation of AI Agents in Open-Source Projects",
+    "venue": "arXiv preprint arXiv:2602.02345",
+    "url": "https://arxiv.org/abs/2602.02345"
+  },
+  "hasan2026": {
+    "authors": [
+      "S. M. M. Hasan",
+      "M. F. Rabbi",
+      "M. Zibran"
+    ],
+    "year": 2026,
+    "title": "The Quiet Contributions: Insights into AI-Generated Silent Pull Requests",
+    "venue": "arXiv preprint arXiv:2601.21102",
+    "url": "https://arxiv.org/abs/2601.21102"
+  },
+  "he2026": {
+    "authors": [
+      "H. He",
+      "S. Agarwal",
+      "Y. Denisov-Blanch",
+      "P. Azaletskiy",
+      "S. Koyejo",
+      "B. Vasilescu"
+    ],
+    "year": 2026,
+    "title": "AI Writes Faster Than Humans Can Review: A Longitudinal Study of an Enterprise 2x Mandate",
+    "venue": "arXiv preprint arXiv:2607.01904",
+    "url": "https://arxiv.org/abs/2607.01904"
+  },
+  "sun2025": {
+    "authors": [
+      "K. Sun",
+      "H. Kuang",
+      "S. Baltes",
+      "X. Zhou",
+      "H. Zhang",
+      "X. Ma",
+      "G. Rong",
+      "D. Shao",
+      "C. Treude"
+    ],
+    "year": 2025,
+    "title": "Does AI Code Review Lead to Code Changes? A Case Study of GitHub Actions",
+    "venue": "arXiv preprint arXiv:2508.18771",
+    "url": "https://arxiv.org/abs/2508.18771"
+  },
+  "cihan2024": {
+    "authors": [
+      "U. Cihan",
+      "V. Haratian",
+      "A. İçöz",
+      "M. K. Gül",
+      "Ö. Devran",
+      "E. F. Bayendur",
+      "B. M. Uçar",
+      "E. Tüzün"
+    ],
+    "year": 2024,
+    "title": "Automated Code Review In Practice",
+    "venue": "arXiv preprint arXiv:2412.18531",
+    "url": "https://arxiv.org/abs/2412.18531"
+  },
+  "tantithamthavorn2026": {
+    "authors": [
+      "K. Tantithamthavorn",
+      "Y. Zou",
+      "A. Wong",
+      "M. Gupta",
+      "Z. Wang",
+      "M. Buller",
+      "R. Jiang",
+      "M. Watson",
+      "M. Jeong",
+      "et al."
+    ],
+    "year": 2026,
+    "title": "RovoDev Code Reviewer: A Large-Scale Online Evaluation of LLM-based Code Review Automation at Atlassian",
+    "venue": "arXiv preprint arXiv:2601.01129",
+    "url": "https://arxiv.org/abs/2601.01129"
+  },
+  "zhong2026": {
+    "authors": [
+      "S. Zhong",
+      "S. Noei",
+      "Y. Zou",
+      "B. Adams"
+    ],
+    "year": 2026,
+    "title": "Human-AI Synergy in Agentic Code Review",
+    "venue": "arXiv preprint arXiv:2603.15911",
+    "url": "https://arxiv.org/abs/2603.15911"
+  },
+  "tran2026": {
+    "authors": [
+      "M. Tran",
+      "F. Lewis",
+      "K. Yang",
+      "S. Thakur",
+      "A. Kini",
+      "A. Patil",
+      "M. Hashemi",
+      "P. Ranganathan"
+    ],
+    "year": 2026,
+    "title": "Characterizing the Quality Profile of AI-Generated C++ in Production",
+    "venue": "arXiv preprint arXiv:2608.06640",
+    "url": "https://arxiv.org/abs/2608.06640"
+  },
+  "hill2026": {
+    "authors": [
+      "B. Hill"
+    ],
+    "date": "2026-10-05",
+    "title": "Specification Artifacts in Open-Source Pull Request Workflows Do Not Reduce Defects: An Empirical Test of Spec-Driven Development Claims",
+    "venue": "20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026), LIPIcs vol. 394, pp. 84:1–84:20, Schloss Dagstuhl",
+    "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.84"
+  },
+  "kim2026": {
+    "authors": [
+      "G. Kim",
+      "H. Gwon",
+      "J. Kim",
+      "K. Shim",
+      "S. Lee"
+    ],
+    "year": 2026,
+    "title": "RealSWE: A Compositional Evaluation of Coding Agents under Realistic User Requests",
+    "venue": "arXiv preprint arXiv:2608.27831",
+    "url": "https://arxiv.org/abs/2608.27831"
+  },
+  "vijayvargiya2025": {
+    "authors": [
+      "S. Vijayvargiya",
+      "X. Zhou",
+      "A. Yerukola",
+      "M. Sap",
+      "G. Neubig"
+    ],
+    "year": 2025,
+    "title": "Ambig-SWE: Interactive Agents to Overcome Underspecificity in Software Engineering",
+    "venue": "arXiv preprint arXiv:2502.13069",
+    "url": "https://arxiv.org/abs/2502.13069"
+  },
+  "zhu2026": {
+    "authors": [
+      "H. Zhu",
+      "G. Xu",
+      "Z. Yang",
+      "J. Wang",
+      "Q. Zhang"
+    ],
+    "year": 2026,
+    "title": "Precedent or Intent? What Coding Agents Follow When Evolving Existing Code",
+    "venue": "arXiv preprint arXiv:2610.38244",
+    "url": "https://arxiv.org/abs/2610.38244"
+  },
+  "feng2026": {
+    "authors": [
+      "J. Feng",
+      "A. Wu",
+      "C. Gao",
+      "Y. Wang",
+      "S. Lu",
+      "Z. Hu"
+    ],
+    "year": 2026,
+    "title": "Benchmarking Coding Agents under Evolving Requirements",
+    "venue": "arXiv preprint arXiv:2610.35488",
+    "url": "https://arxiv.org/abs/2610.35488"
+  },
+  "alonso2026": {
+    "authors": [
+      "P. Alonso",
+      "S. Yovine",
+      "V. A. Braberman"
+    ],
+    "year": 2026,
+    "title": "TDAD: Test-Driven Agentic Development - Reducing Code Regressions in AI Coding Agents via Graph-Based Impact Analysis",
+    "venue": "arXiv preprint arXiv:2603.17973",
+    "url": "https://arxiv.org/abs/2603.17973"
+  },
+  "dillon2026": {
+    "authors": [
+      "D. Dillon",
+      "K. Varanasi"
+    ],
+    "year": 2026,
+    "title": "Context-Augmented Code Generation: How Product Context Improves AI Coding Agent Decision Compliance by 49%",
+    "venue": "arXiv preprint arXiv:2605.08112",
+    "url": "https://arxiv.org/abs/2605.08112"
+  },
+  "truong2026": {
+    "authors": [
+      "H. D. Truong",
+      "R. Goh",
+      "T. Le-Cong",
+      "Y. Huo"
+    ],
+    "year": 2026,
+    "title": "Correct Code, Broken Contributions? SWE-CC: Benchmarking Repository Policy Compliance for Coding Agents",
+    "venue": "arXiv preprint arXiv:2610.06193",
+    "url": "https://arxiv.org/abs/2610.06193"
+  },
+  "dautovi2026": {
+    "authors": [
+      "G. Dautovi",
+      "J. J. Wu"
+    ],
+    "year": 2026,
+    "title": "VeeReview: Measuring Build-Verify Pairs in Agent-Authored Pull Requests from a V-Model Perspective",
+    "venue": "arXiv preprint arXiv:2610.29143",
+    "url": "https://arxiv.org/abs/2610.29143"
+  },
+  "davidovich2026": {
+    "authors": [
+      "D. Davidovich",
+      "Y. Amar",
+      "H. Rozencwajg",
+      "O. Hiltch"
+    ],
+    "year": 2026,
+    "title": "Permission Denied: Policy-Graded Evaluation of Coding Agents in Hardened Environments",
+    "venue": "arXiv preprint arXiv:2608.02670",
+    "url": "https://arxiv.org/abs/2608.02670"
+  },
+  "singh2026forensics": {
+    "authors": [
+      "A. Singh",
+      "G. Kroiz",
+      "S. Rajamanoharan",
+      "N. Nanda"
+    ],
+    "year": 2026,
+    "title": "Model Forensics: Investigating Whether Concerning Behavior Reflects Misalignment",
+    "venue": "arXiv preprint arXiv:2606.26071",
+    "url": "https://arxiv.org/abs/2606.26071"
+  },
+  "cartagena2026": {
+    "authors": [
+      "A. Cartagena",
+      "A. Teixeira"
+    ],
+    "year": 2026,
+    "title": "Mind the GAP: Text Safety Does Not Transfer to Tool-Call Safety in LLM Agents",
+    "venue": "arXiv preprint arXiv:2602.16943",
+    "url": "https://arxiv.org/abs/2602.16943"
+  },
+  "github-2026-03-18-configure-copilot-coding-agent": {
+    "authors": [],
+    "title": "Configure Copilot coding agent's validation tools",
+    "venue": "GitHub Changelog",
+    "date": "2026-03-18",
+    "note": "Changelog",
+    "accessed": "16 November 2026",
+    "url": "https://github.blog/changelog/2026-03-18-configure-copilot-coding-agents-validation-tools/",
+    "org": "GitHub"
+  },
+  "github-risks-and-mitigations": {
+    "authors": [],
+    "title": "Risks and mitigations for GitHub Copilot cloud agent",
+    "venue": "GitHub Docs",
+    "date": "2026-09-23",
+    "note": "Vendor documentation; dated by the last commit to the source file on or before 16 November 2026 (github/docs/content/copilot/concepts/agents/cloud-agent/risks-and-mitigations.md, fc2c908)",
+    "accessed": "16 November 2026",
+    "url": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations",
+    "org": "GitHub"
+  },
+  "developers-meet-jules-sharpest-critic-and-most-v": {
+    "authors": [
+      "K. Korevec",
+      "M. Hassen",
+      "Y. Zhang"
+    ],
+    "title": "Meet Jules' sharpest critic and most valuable ally",
+    "venue": "Google Developers Blog",
+    "date": "2025-08-12",
+    "note": "Vendor blog post",
+    "accessed": "16 November 2026",
+    "url": "https://developers.googleblog.com/en/meet-jules-sharpest-critic-and-most-valuable-ally/"
+  },
+  "jules-changelog": {
+    "authors": [],
+    "title": "Changelog",
+    "venue": "Jules (Google)",
+    "date": "2026-10-29",
+    "note": "Changelog; date of the latest entry when saved",
+    "accessed": "16 November 2026",
+    "url": "https://jules.google/docs/changelog/",
+    "org": "Google"
+  },
+  "openai-introducing-codex": {
+    "authors": [],
+    "title": "Introducing Codex",
+    "venue": "OpenAI",
+    "date": "2025-05-16 (updated 2025-06-03)",
+    "note": "Vendor blog post; author given as OpenAI",
+    "accessed": "16 November 2026",
+    "url": "https://openai.com/index/introducing-codex/",
+    "org": "OpenAI"
+  },
+  "cognition-testing-development": {
+    "authors": [
+      "Ido Pesok"
+    ],
+    "title": "Verifying Agentic Development at Scale",
+    "venue": "Cognition",
+    "date": "2026-05-29",
+    "note": "Vendor blog post",
+    "accessed": "16 November 2026",
+    "url": "https://cognition.ai/blog/testing-development"
+  },
+  "datadoghq-datadog-agent-console": {
+    "authors": [
+      "Amber Tunnell",
+      "Brianne Bujnowski",
+      "Tom Sobolik"
+    ],
+    "title": "Monitor agent adoption with Datadog Agent Console",
+    "venue": "Datadog",
+    "date": "2026-06-09",
+    "note": "Vendor blog post; publication date",
+    "accessed": "16 November 2026",
+    "url": "https://www.datadoghq.com/blog/datadog-agent-console.md"
+  },
+  "datadoghq-ai_agents_console": {
+    "authors": [],
+    "title": "Agent Console",
+    "venue": "Datadog",
+    "date": "2026-08-06",
+    "note": "Vendor documentation; dated by the last commit to the page source before access (DataDog/documentation/content/en/ai_agents_console/_index.md, 332464a)",
+    "accessed": "16 November 2026",
+    "url": "https://docs.datadoghq.com/ai_agents_console.md",
+    "org": "Datadog"
+  },
+  "raw-README-3": {
+    "authors": [],
+    "title": "Trajectory: Observe AI coding agents like production systems (README)",
+    "venue": "Datadog Labs (open source)",
+    "date": "2026-11-12",
+    "note": "Open-source project documentation; dated by the last commit to the source file on or before 16 November 2026 (datadog-labs/trajectory/README.md, 489a3d5)",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/datadog-labs/trajectory/main/README.md",
+    "org": "Datadog"
+  },
+  "ax2607-29516": {
+    "authors": [
+      "Chandra Maddila",
+      "Mashrur Rashik",
+      "Euna Mehnaz Khan",
+      "Smriti Jha",
+      "James Saindon",
+      "Nachi Nagappan",
+      "Peter C. Rigby"
+    ],
+    "year": 2026,
+    "title": "From Code Review to Code Critique: Intent, Drift, and Spotlight for AI-Generated Diffs at Scale",
+    "venue": "arXiv preprint arXiv:2607.29516v1",
+    "url": "https://arxiv.org/html/2607.29516v1"
+  },
+  "ax2602-17037": {
+    "authors": [
+      "Rahul Nanda",
+      "Chandra Maddila",
+      "Smriti Jha",
+      "Euna Mehnaz Khan",
+      "Matteo Paltenghi",
+      "Satish Chandra"
+    ],
+    "year": 2026,
+    "title": "Wink: Recovering from Misbehaviors in Coding Agents",
+    "venue": "arXiv preprint arXiv:2602.17037v2",
+    "url": "https://arxiv.org/pdf/2602.17037v2"
+  },
+  "engineering-feedback-loops-background-coding-age": {
+    "authors": [
+      "Max Charas",
+      "Marc Bruggmann"
+    ],
+    "title": "Background Coding Agents: Predictable Results Through Strong Feedback Loops (Honk, Part 3)",
+    "venue": "Spotify Engineering",
+    "date": "2025-12-09",
+    "note": "Engineering blog post (internal system)",
+    "accessed": "16 November 2026",
+    "url": "https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3"
+  },
+  "coderabbit-pr-validation": {
+    "authors": [],
+    "title": "PR validation using linked issues",
+    "venue": "CodeRabbit",
+    "date": "2026-11-12",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.coderabbit.ai/issues/pr-validation.md",
+    "org": "CodeRabbit"
+  },
+  "coderabbit-pre-merge-checks": {
+    "authors": [],
+    "title": "Built-in Pre-Merge Checks",
+    "venue": "CodeRabbit",
+    "date": "2026-11-13",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.coderabbit.ai/pr-reviews/pre-merge-checks.md",
+    "org": "CodeRabbit"
+  },
+  "greptile-jira-integration": {
+    "authors": [],
+    "title": "Jira Integration",
+    "venue": "Greptile",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://www.greptile.com/docs/jira-integration.md",
+    "org": "Greptile"
+  },
+  "raw-fetching_ticket_context": {
+    "authors": [],
+    "title": "Fetching Ticket Context for PRs",
+    "venue": "PR-Agent (open source)",
+    "date": "2026-11-16",
+    "note": "Open-source project documentation; dated by the last commit to the source file on or before 16 November 2026 (qodo-ai/pr-agent/docs/docs/core-abilities/fetching_ticket_context.md, 95cddc7)",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/qodo-ai/pr-agent/main/docs/docs/core-abilities/fetching_ticket_context.md",
+    "org": "Qodo"
+  },
+  "qodo-ticketing-integrations": {
+    "authors": [],
+    "title": "Use ticket context in code reviews",
+    "venue": "Qodo",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://docs.qodo.ai/install-and-configure/integrations/ticketing-integrations.md",
+    "org": "Qodo"
+  },
+  "bito-jira-integration": {
+    "authors": [],
+    "title": "Jira integration",
+    "venue": "Bito",
+    "date": "2026-02-14",
+    "note": "Vendor documentation; \"Last updated\" date shown on the page",
+    "accessed": "16 November 2026",
+    "url": "https://docs.bito.ai/ai-code-reviews-in-git/jira-integration",
+    "org": "Bito"
+  },
+  "raw-converge": {
+    "authors": [],
+    "title": "converge command template",
+    "venue": "GitHub Spec Kit (open source)",
+    "date": "2026-09-18",
+    "note": "Open-source project documentation; dated by the last commit to the source file on or before 16 November 2026 (github/spec-kit/templates/commands/converge.md, 68b94af)",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/converge.md",
+    "org": "GitHub"
+  },
+  "anthropic-claude-code-auto-mode": {
+    "authors": [],
+    "title": "How we built Claude Code auto mode",
+    "venue": "Anthropic",
+    "date": "2026-03-25",
+    "note": "Vendor engineering blog post",
+    "accessed": "16 November 2026",
+    "url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+    "org": "Anthropic"
+  },
+  "raw-README": {
+    "authors": [
+      "vzwjustin"
+    ],
+    "title": "KEEL: Local-first anti-drift companion for AI coding agents (README)",
+    "venue": "KEEL (open source)",
+    "date": "2026-03-25",
+    "note": "Open-source project documentation; dated by the last commit to the source file on or before 16 November 2026 (vzwjustin/KEEL/README.md, c5eb504)",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/vzwjustin/KEEL/main/README.md"
+  },
+  "cubic-issue-analysis": {
+    "authors": [],
+    "title": "Issue tracker integration",
+    "venue": "cubic",
+    "date": "2026-09-24",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.cubic.dev/ai-review/issue-analysis.md",
+    "org": "cubic"
+  },
+  "baz-llms-full": {
+    "authors": [],
+    "title": "Baz documentation (llms-full.txt)",
+    "venue": "Baz",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text; the saved text gives the pricing cited here as \"Effective November 3, 2026\"",
+    "accessed": "16 November 2026",
+    "url": "https://baz.ai/docs/llms-full.txt",
+    "org": "Baz"
+  },
+  "codeant-jira_compliance": {
+    "authors": [],
+    "title": "Jira Ticket Compliance",
+    "venue": "CodeAnt AI",
+    "date": "2026-07-02",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.codeant.ai/pull_request/jira_compliance.md",
+    "org": "CodeAnt AI"
+  },
+  "traycer-verification": {
+    "authors": [],
+    "title": "Verification",
+    "venue": "Traycer",
+    "date": "2026-06-24",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.traycer.ai/extension/tasks/verification.md",
+    "org": "Traycer"
+  },
+  "kiro-analyze-requirements": {
+    "authors": [],
+    "title": "Analyze Requirements",
+    "venue": "Kiro (Amazon)",
+    "date": "2026-09-02",
+    "note": "Vendor documentation; \"Page updated\" date",
+    "accessed": "16 November 2026",
+    "url": "https://kiro.dev/docs/specs/analyze-requirements/",
+    "org": "Amazon"
+  },
+  "raw-analyze": {
+    "authors": [],
+    "title": "analyze command template",
+    "venue": "GitHub Spec Kit (open source)",
+    "date": "2026-09-09",
+    "note": "Open-source project documentation; dated by the last commit to the source file on or before 16 November 2026 (github/spec-kit/templates/commands/analyze.md, b600576)",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/github/spec-kit/main/templates/commands/analyze.md",
+    "org": "GitHub"
+  },
+  "arize-observe-and-optimize-coding-agent-workflow": {
+    "authors": [],
+    "title": "Observe and Optimize Coding Agent Workflows",
+    "venue": "Arize",
+    "date": "2026-07-28",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://arize.com/docs/ax/cookbooks/improve/observe-and-optimize-coding-agent-workflows.md",
+    "org": "Arize AI"
+  },
+  "laminar-signals": {
+    "authors": [],
+    "title": "Signals",
+    "venue": "Laminar",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://laminar.sh/docs/signals.md",
+    "org": "Laminar"
+  },
+  "braintrust-CodingAgentInsights": {
+    "authors": [
+      "Max Kern"
+    ],
+    "title": "Improving coding agents with coding agent insights",
+    "venue": "Braintrust",
+    "date": "2026-08-19",
+    "note": "Vendor documentation; date contributed, as shown on the page",
+    "accessed": "16 November 2026",
+    "url": "https://www.braintrust.dev/docs/cookbook/recipes/CodingAgentInsights.md"
+  },
+  "transluce-introducing-docent": {
+    "authors": [
+      "K. Meng",
+      "V. Huang",
+      "J. Steinhardt",
+      "S. Schwettmann"
+    ],
+    "title": "Introducing Docent",
+    "venue": "Transluce",
+    "date": "2025-03-24",
+    "note": "Blog post",
+    "accessed": "16 November 2026",
+    "url": "https://transluce.org/introducing-docent"
+  },
+  "langchain-your-coding-agents-are-a-black-box-her": {
+    "authors": [],
+    "title": "How to Debug Coding Agents with LangSmith Traces",
+    "venue": "LangChain",
+    "date": "2026-07-14",
+    "note": "Vendor blog post",
+    "accessed": "16 November 2026",
+    "url": "https://langchain.com/blog/your-coding-agents-are-a-black-box-heres-how-to-crack-them-open",
+    "org": "LangChain"
+  },
+  "kiro-correctness": {
+    "authors": [],
+    "title": "Correctness",
+    "venue": "Kiro (Amazon)",
+    "date": "2026-08-04",
+    "note": "Vendor documentation; \"Page updated\" date",
+    "accessed": "16 November 2026",
+    "url": "https://kiro.dev/docs/specs/correctness/",
+    "org": "Amazon"
+  },
+  "sonarsource-quality-gates-for-ai-code": {
+    "authors": [],
+    "title": "Quality gates for AI code (SonarQube Server 2026.3)",
+    "venue": "Sonar Documentation",
+    "date": "2026-10-07",
+    "note": "Vendor documentation; \"Last updated\" date in the page",
+    "accessed": "16 November 2026",
+    "url": "https://docs.sonarsource.com/sonarqube-server/2026.3/quality-standards-administration/ai-code-assurance/quality-gates-for-ai-code",
+    "org": "Sonar"
+  },
+  "codeant-setup": {
+    "authors": [],
+    "title": "Quality Gates",
+    "venue": "CodeAnt AI",
+    "date": "2026-10-10",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.codeant.ai/pull_request/quality_gates/setup.md",
+    "org": "CodeAnt AI"
+  },
+  "devin-quick-review": {
+    "authors": [],
+    "title": "Quick Review",
+    "venue": "Devin Docs (Cognition)",
+    "date": "2026-11-12",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.devin.ai/desktop/quick-review.md",
+    "org": "Cognition"
+  },
+  "traycer-review-agent-changes": {
+    "authors": [],
+    "title": "Review agent changes",
+    "venue": "Traycer",
+    "date": "2026-10-01",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.traycer.ai/guides/review-agent-changes.md",
+    "org": "Traycer"
+  },
+  "github-5431": {
+    "authors": [
+      "infinitelyloopy-bt"
+    ],
+    "title": "[Feature]: Fresh eyes for the judging commands: the session that wrote the work should not judge it (issue #5431)",
+    "venue": "GitHub Spec Kit issue tracker",
+    "date": "2026-11-15",
+    "note": "Issue report; date opened",
+    "accessed": "16 November 2026",
+    "url": "https://github.com/github/spec-kit/issues/5431"
+  },
+  "ax2607-28587": {
+    "authors": [
+      "Manyi Wang",
+      "Junjielong Xu",
+      "Pinjia He"
+    ],
+    "year": 2026,
+    "title": "PAIChecker: Uncovering and Checking PR-Issue Misalignment in SWE-Bench-Like Benchmarks",
+    "venue": "arXiv preprint arXiv:2607.28587v2",
+    "url": "https://arxiv.org/html/2607.28587v2"
+  },
+  "ax2511-19875": {
+    "authors": [
+      "Qingyu Zhang",
+      "Puzhuo Liu",
+      "Peng Di",
+      "Chenxiong Qian"
+    ],
+    "year": 2025,
+    "title": "CodeFuse-CommitEval: Towards Benchmarking LLM's Power on Commit Message and Code Change Inconsistency Detection",
+    "venue": "arXiv preprint arXiv:2511.19875v1",
+    "url": "https://arxiv.org/pdf/2511.19875v1"
+  },
+  "ax2410-10934": {
+    "authors": [
+      "Mingchen Zhuge",
+      "Changsheng Zhao",
+      "Dylan R. Ashley",
+      "Wenyi Wang",
+      "Dmitrii Khizbullin",
+      "Yunyang Xiong",
+      "Zechun Liu",
+      "Ernie Chang",
+      "Raghuraman Krishnamoorthi",
+      "Yuandong Tian",
+      "Yangyang Shi",
+      "Vikas Chandra",
+      "Jürgen Schmidhuber"
+    ],
+    "year": 2024,
+    "title": "Agent-as-a-Judge: Evaluate Agents with Agents",
+    "venue": "arXiv preprint arXiv:2410.10934v2",
+    "url": "https://arxiv.org/pdf/2410.10934v2"
+  },
+  "ax2404-12576": {
+    "authors": [
+      "Sarah Santos",
+      "Travis Breaux",
+      "Thomas Norton",
+      "Sara Haghighi",
+      "Sepideh Ghanavati"
+    ],
+    "year": 2024,
+    "title": "Requirements Satisfiability with In-Context Learning",
+    "venue": "arXiv preprint arXiv:2404.12576v1",
+    "url": "https://arxiv.org/pdf/2404.12576v1"
+  },
+  "ax2610-18206": {
+    "authors": [
+      "Do Xuan Trong",
+      "Duc Anh Nguyen",
+      "Do Xuan Long",
+      "Ngoc-Hai Nguyen",
+      "Tongyao Zhu",
+      "Duy Dinh",
+      "Cayden Chik",
+      "Cuong Dang",
+      "Jiaying Wu",
+      "Xuan-Phi Nguyen",
+      "Vinh Van Nguyen",
+      "Kenji Kawaguchi",
+      "Shafiq Joty",
+      "Nancy F. Chen",
+      "Min-Yen Kan"
+    ],
+    "year": 2026,
+    "title": "SWE-MISBEHAVIOR: Benchmarking and Mitigating Boundary Violations in Software Coding Agents",
+    "venue": "arXiv preprint arXiv:2610.18206v1",
+    "url": "https://arxiv.org/html/2610.18206v1"
+  },
+  "ax2512-02393": {
+    "authors": [
+      "Shuyang Liu",
+      "Yang Chen",
+      "Rahul Krishna",
+      "Saurabh Sinha",
+      "Jatin Ganhotra",
+      "Reyhaneh Jabbarvand"
+    ],
+    "year": 2025,
+    "title": "Process-Centric Analysis of Agentic Software Systems",
+    "venue": "arXiv preprint arXiv:2512.02393v2",
+    "url": "https://arxiv.org/pdf/2512.02393v2"
+  },
+  "ax2606-09863": {
+    "authors": [
+      "Laksh Advani"
+    ],
+    "year": 2026,
+    "title": "From Confident Closing to Silent Failure: Characterizing False Success in LLM Agents",
+    "venue": "arXiv preprint arXiv:2606.09863v1",
+    "url": "https://arxiv.org/html/2606.09863v1"
+  },
+  "ax2609-20812": {
+    "authors": [
+      "Nolan Smyth",
+      "Yorguin-Jose Mantilla-Ramos",
+      "Pascal Jr Tikeng Notsawo",
+      "Saskia Helbling",
+      "Alberto Tosato",
+      "Mohamed Amine Merzouk",
+      "Nouha Dziri",
+      "Gauthier Gidel",
+      "Tommaso Tosato"
+    ],
+    "year": 2026,
+    "title": "Quantifying Overclaiming Propensity in Frontier LLM Agents",
+    "venue": "arXiv preprint arXiv:2609.20812v1",
+    "url": "https://arxiv.org/pdf/2609.20812v1"
+  },
+  "ax2607-06065": {
+    "authors": [
+      "Ruoyu Wang",
+      "Jierun Chen",
+      "Shaowei Wang",
+      "Chaofan Tao",
+      "Sidi Yang",
+      "Yuxin Jiang",
+      "Kim-Hui Yap",
+      "Lifeng Shang",
+      "Xiaohui Li",
+      "Haoli Bai"
+    ],
+    "year": 2026,
+    "title": "SWE-Review: Closing the Loop on Issue Resolution with Agentic Code Review",
+    "venue": "arXiv preprint arXiv:2607.06065v1",
+    "url": "https://arxiv.org/pdf/2607.06065v1"
+  },
+  "ax2610-34577": {
+    "authors": [
+      "Zhengxin Zhang",
+      "Erkang Zhu",
+      "Yin Lin",
+      "Claire Cardie",
+      "Bolin Ding",
+      "Jingren Zhou"
+    ],
+    "year": 2026,
+    "title": "Rethinking Verification in Agent Harnesses",
+    "venue": "arXiv preprint arXiv:2610.34577v1",
+    "url": "https://arxiv.org/pdf/2610.34577v1"
+  },
+  "ax2607-28815": {
+    "authors": [
+      "Yisen Xu",
+      "Chenglin Li",
+      "Zehao Wang",
+      "Jinqiu Yang",
+      "Tse-Hsun (Peter) Chen"
+    ],
+    "year": 2026,
+    "title": "Preventing Premature Commitment in Coding Agents with an Evidence-Conditioned Execution Layer",
+    "venue": "arXiv preprint arXiv:2607.28815v1",
+    "url": "https://arxiv.org/pdf/2607.28815v1"
+  },
+  "ax2608-23623": {
+    "authors": [
+      "Jason Liu"
+    ],
+    "year": 2026,
+    "title": "When May an Agent Stop? Evidence-Carrying Termination for Tool-Using LLMs",
+    "venue": "arXiv preprint arXiv:2608.23623v1",
+    "url": "https://arxiv.org/pdf/2608.23623v1"
+  },
+  "metr-gpt-5-report": {
+    "authors": [],
+    "title": "Details about METR's evaluation of OpenAI GPT-5",
+    "venue": "METR",
+    "date": "2025-08-07",
+    "note": "Evaluation report; author given as METR",
+    "accessed": "16 November 2026",
+    "url": "https://metr.org/evaluations/gpt-5-report/",
+    "org": "METR"
+  },
+  "metr-2025-10-14-malt-dataset-of-natural-and-prom": {
+    "authors": [
+      "Neev Parikh",
+      "Hjalmar Wijk"
+    ],
+    "title": "MALT: A Dataset of Natural and Prompted Behaviors That Threaten Eval Integrity",
+    "venue": "METR",
+    "date": "2025-10-14",
+    "note": "Blog post",
+    "accessed": "16 November 2026",
+    "url": "https://metr.org/blog/2025-10-14-malt-dataset-of-natural-and-prompted-behaviors/"
+  },
+  "ax2605-09684": {
+    "authors": [
+      "Monika Jotautaitė",
+      "Maria Angelica Martinez",
+      "Ollie Matthews",
+      "Tyler Tracy"
+    ],
+    "year": 2026,
+    "title": "MonitoringBench: Semi-Automated Red-Teaming for Agent Monitoring",
+    "venue": "arXiv preprint arXiv:2605.09684v1",
+    "url": "https://arxiv.org/pdf/2605.09684v1"
+  },
+  "ax2610-20941": {
+    "authors": [
+      "Gosha Kozhevnikov",
+      "Tyler Tracy"
+    ],
+    "year": 2026,
+    "title": "Screwtape: Adversarial Transcript Editing for Monitor Red-Teaming",
+    "venue": "arXiv preprint arXiv:2610.20941v1",
+    "url": "https://arxiv.org/pdf/2610.20941v1"
+  },
+  "ax2606-18168": {
+    "authors": [
+      "Dipayan Banik",
+      "Kowshik Chowdhury",
+      "Shazibul Islam Shamim"
+    ],
+    "year": 2026,
+    "title": "All Smoke, No Alarm: Oracle Signals in Agent-Authored Test Code",
+    "venue": "arXiv preprint arXiv:2606.18168v1",
+    "url": "https://arxiv.org/html/2606.18168v1"
+  },
+  "cs-fse_2014_just": {
+    "authors": [
+      "René Just",
+      "Darioush Jalali",
+      "Laura Inozemtseva",
+      "Michael D. Ernst",
+      "Reid Holmes",
+      "Gordon Fraser"
+    ],
+    "title": "Are Mutants a Valid Substitute for Real Faults in Software Testing?",
+    "venue": "Author copy (FSE 2014)",
+    "date": "2014",
+    "note": "Conference paper",
+    "accessed": "16 November 2026",
+    "url": "https://cs.ubc.ca/~rtholmes/papers/fse_2014_just.pdf"
+  },
+  "ax2607-22880": {
+    "authors": [
+      "Junda Zhao",
+      "Shurui Zhou",
+      "Eldan Cohen"
+    ],
+    "year": 2026,
+    "title": "Do Coverage and Mutation Scores of LLM-Generated Test Suites Correlate with Their Effectiveness? (Replicability Study)",
+    "venue": "arXiv preprint arXiv:2607.22880v1",
+    "url": "https://arxiv.org/html/2607.22880v1"
+  },
+  "ax2102-11378": {
+    "authors": [
+      "Goran Petrović",
+      "Marko Ivanković",
+      "Gordon Fraser",
+      "René Just"
+    ],
+    "year": 2021,
+    "title": "Practical Mutation Testing at Scale",
+    "venue": "arXiv preprint arXiv:2102.11378v1",
+    "url": "https://arxiv.org/pdf/2102.11378v1"
+  },
+  "ax2501-12862": {
+    "authors": [
+      "Christopher Foster",
+      "Abhishek Gulati",
+      "Mark Harman",
+      "Inna Harper",
+      "Ke Mao",
+      "Jillian Ritchey",
+      "Hervé Robert",
+      "Shubho Sengupta"
+    ],
+    "year": 2025,
+    "title": "Mutation-Guided LLM-based Test Generation at Meta",
+    "venue": "arXiv preprint arXiv:2501.12862v1",
+    "url": "https://arxiv.org/html/2501.12862v1"
+  },
+  "ax2604-16706": {
+    "authors": [
+      "Bhaskar Gurram"
+    ],
+    "year": 2026,
+    "title": "Measuring What Tool-Using LLM Agents Actually Do: Structured Validation, Causal Error Propagation, and Fabricated Tool Use",
+    "venue": "arXiv preprint arXiv:2604.16706v3",
+    "url": "https://arxiv.org/pdf/2604.16706v3"
+  },
+  "ax2610-13356": {
+    "authors": [
+      "Jiajun Hu",
+      "Chun Yong Chong"
+    ],
+    "year": 2026,
+    "title": "SWE-CRITIX: Post-Training Generalist Verifiers for Assessing Coding-Agent Trajectories",
+    "venue": "arXiv preprint arXiv:2610.13356v2",
+    "url": "https://arxiv.org/pdf/2610.13356v2"
+  },
+  "ax2608-23941": {
+    "authors": [
+      "Yuchen Han",
+      "Cheng Yan",
+      "Wuyang Zhang"
+    ],
+    "year": 2026,
+    "title": "More Rejective, Not More Discriminative: The Unit of Verification in Pre-Execution LLM Oversight",
+    "venue": "arXiv preprint arXiv:2608.23941v1",
+    "url": "https://arxiv.org/pdf/2608.23941v1"
+  },
+  "ax2609-12191": {
+    "authors": [
+      "Umesh Bodhwani",
+      "Thanh Tran",
+      "Kai Wei"
+    ],
+    "year": 2026,
+    "title": "GAUGE: When Not to Trust LLM-as-a-Judge in User-Simulated Evaluation of Task-Oriented Agents",
+    "venue": "arXiv preprint arXiv:2609.12191v1",
+    "url": "https://arxiv.org/pdf/2609.12191v1"
+  },
+  "ax2605-04785": {
+    "authors": [
+      "Chenglin Yang"
+    ],
+    "year": 2026,
+    "title": "AgentTrust: Runtime Safety Evaluation and Interception for AI Agent Tool Use",
+    "venue": "arXiv preprint arXiv:2605.04785v1",
+    "url": "https://arxiv.org/pdf/2605.04785v1"
+  },
+  "ax2605-29251": {
+    "authors": [
+      "Benlong Wu",
+      "Weiming Zhang",
+      "Kejiang Chen",
+      "Han Fang",
+      "Nenghai Yu"
+    ],
+    "year": 2026,
+    "title": "Provably Secure Agent Guardrail",
+    "venue": "arXiv preprint arXiv:2605.29251v1",
+    "url": "https://arxiv.org/pdf/2605.29251v1"
+  },
+  "ax2608-24777": {
+    "authors": [
+      "Zhijie Zheng",
+      "Yu Li",
+      "Chen Qian",
+      "Yuqian Fu",
+      "Yanwei Fu",
+      "Lu Sheng",
+      "Jing Shao",
+      "Dongrui Liu"
+    ],
+    "year": 2026,
+    "title": "StepGuard: Learning Step-Level Guardrails with Scalable Supervision and Safety–Utility Balancing",
+    "venue": "arXiv preprint arXiv:2608.24777v1",
+    "url": "https://arxiv.org/pdf/2608.24777v1"
+  },
+  "ax2603-25176": {
+    "authors": [
+      "Hieu Xuan Le",
+      "Benjamin Goh",
+      "Quy Anh Tang"
+    ],
+    "year": 2026,
+    "title": "Prompt Attack Detection with LLM-as-a-Judge and Mixture-of-Models",
+    "venue": "arXiv preprint arXiv:2603.25176v1",
+    "url": "https://arxiv.org/pdf/2603.25176v1"
+  },
+  "ax2610-40753": {
+    "authors": [
+      "Weiheng Wu",
+      "Junkai Chen",
+      "Zhensu Sun",
+      "Jieke Shi",
+      "Yunbo Lyu",
+      "David Lo"
+    ],
+    "year": 2026,
+    "title": "“Shall We Approve?” Consequence-Aware Approval for Autonomous Coding Agents",
+    "venue": "arXiv preprint arXiv:2610.40753v1",
+    "url": "https://arxiv.org/pdf/2610.40753v1"
+  },
+  "ax2610-17301": {
+    "authors": [
+      "Arya Fayyazi",
+      "Mehdi Kamal",
+      "Massoud Pedram"
+    ],
+    "year": 2026,
+    "title": "The Agent Knew: Internal States Forecast Unauthorized Actions and Stop Them, and the Lies That Follow",
+    "venue": "arXiv preprint arXiv:2610.17301v1",
+    "url": "https://arxiv.org/pdf/2610.17301v1"
+  },
+  "aidev-dataset": {
+    "authors": [
+      "H. Li",
+      "H. Zhang",
+      "A. E. Hassan"
+    ],
+    "year": 2025,
+    "title": "The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering",
+    "venue": "Dataset, Hugging Face hao-li/AIDev (CC BY 4.0)",
+    "note": "Dataset analysed by the authors; the accompanying paper is arXiv:2507.15003",
+    "accessed": "18 November 2026",
+    "url": "https://huggingface.co/datasets/hao-li/AIDev"
+  },
+  "code-hooks": {
+    "authors": [],
+    "title": "Hooks reference",
+    "venue": "Claude Code Docs (Anthropic)",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://code.claude.com/docs/en/hooks.md",
+    "org": "Anthropic"
+  },
+  "code-changelog": {
+    "authors": [],
+    "title": "Claude Code changelog",
+    "venue": "Claude Code Docs (Anthropic)",
+    "date": "2026-11-13",
+    "note": "Changelog; date of the latest entry when saved",
+    "accessed": "16 November 2026",
+    "url": "https://code.claude.com/docs/en/changelog.md",
+    "org": "Anthropic"
+  },
+  "code-monitoring-usage": {
+    "authors": [],
+    "title": "Monitoring",
+    "venue": "Claude Code Docs (Anthropic)",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://code.claude.com/docs/en/monitoring-usage.md",
+    "org": "Anthropic"
+  },
+  "learn-changelog": {
+    "authors": [],
+    "title": "ChatGPT & Codex changelog",
+    "venue": "OpenAI",
+    "date": "2026-11-13",
+    "note": "Changelog; date of the latest entry when saved",
+    "accessed": "16 November 2026",
+    "url": "https://learn.chatgpt.com/docs/changelog",
+    "org": "OpenAI"
+  },
+  "learn-hooks": {
+    "authors": [],
+    "title": "Hooks",
+    "venue": "OpenAI Codex documentation",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://learn.chatgpt.com/docs/hooks.md",
+    "org": "OpenAI"
+  },
+  "learn-app-server": {
+    "authors": [],
+    "title": "Codex App Server",
+    "venue": "OpenAI Codex documentation",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://learn.chatgpt.com/docs/app-server.md",
+    "org": "OpenAI"
+  },
+  "raw-hooks": {
+    "authors": [],
+    "title": "Configure agent hooks in VS Code (documentation source)",
+    "venue": "Microsoft vscode-docs repository",
+    "date": "approved 2026-11-11",
+    "note": "Vendor documentation",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/hooks.md",
+    "org": "Microsoft"
+  },
+  "devin-overview": {
+    "authors": [],
+    "title": "Hooks",
+    "venue": "Devin Docs (Cognition)",
+    "date": "2026-11-12",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.devin.ai/cli/extensibility/hooks/overview.md",
+    "org": "Cognition"
+  },
+  "factory-hooks": {
+    "authors": [],
+    "title": "Hooks",
+    "venue": "Factory documentation",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://docs.factory.com/harness/hooks.md",
+    "org": "Factory"
+  },
+  "aider-options": {
+    "authors": [],
+    "title": "Options reference",
+    "venue": "aider documentation",
+    "date": "2025-06-25",
+    "note": "Open-source project documentation; dated by the last commit to the page source before access (Aider-AI/aider/aider/website/docs/config/options.md, c48fea6)",
+    "accessed": "16 November 2026",
+    "url": "https://aider.chat/docs/config/options.html",
+    "org": "aider project"
+  },
+  "devin-controls": {
+    "authors": [],
+    "title": "Devin CLI Controls",
+    "venue": "Devin Docs (Cognition)",
+    "date": "2026-10-30",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.devin.ai/cli/enterprise/controls.md",
+    "org": "Cognition"
+  },
+  "cline-opentelemetry-events": {
+    "authors": [],
+    "title": "OpenTelemetry Events Reference",
+    "venue": "Cline documentation",
+    "date": "2026-10-07",
+    "note": "Vendor documentation; dated by the last commit to the page source before access (cline/cline/docs/enterprise-solutions/monitoring/opentelemetry-events.mdx, 5dea21a)",
+    "accessed": "16 November 2026",
+    "url": "https://docs.cline.bot/enterprise-solutions/monitoring/opentelemetry-events.md",
+    "org": "Cline"
+  },
+  "factory-index": {
+    "authors": [],
+    "title": "Telemetry & Analytics",
+    "venue": "Factory documentation",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://docs.factory.com/enterprise/telemetry/index.md",
+    "org": "Factory"
+  },
+  "langfuse-coding-agent-tracing": {
+    "authors": [],
+    "title": "Tracing coding agents: Claude Code, Codex, Copilot & more",
+    "venue": "Langfuse",
+    "date": "2026-10-08",
+    "note": "Vendor documentation; dated by the last commit to the page source before access (langfuse/langfuse-docs/content/resources/engineering/coding-agent-tracing.mdx, 6c4a7f1)",
+    "accessed": "16 November 2026",
+    "url": "https://langfuse.com/resources/engineering/coding-agent-tracing.md",
+    "org": "Langfuse"
+  },
+  "code-claude-code-on-the-web": {
+    "authors": [],
+    "title": "Use Claude Code in the cloud",
+    "venue": "Claude Code Docs (Anthropic)",
+    "date": "2026-11-13",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://code.claude.com/docs/en/claude-code-on-the-web.md",
+    "org": "Anthropic"
+  },
+  "cursor-hooks": {
+    "authors": [],
+    "title": "Hooks",
+    "venue": "Cursor",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://cursor.com/docs/hooks.md",
+    "org": "Cursor"
+  },
+  "cursor-endpoints": {
+    "authors": [],
+    "title": "Cloud Agents API",
+    "venue": "Cursor",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://cursor.com/docs/cloud-agent/api/endpoints.md",
+    "org": "Cursor"
+  },
+  "cursor-opentelemetry-export": {
+    "authors": [],
+    "title": "OpenTelemetry Export",
+    "venue": "Cursor",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page, in its sitemap, or in an archived copy that contains the cited text",
+    "accessed": "16 November 2026",
+    "url": "https://cursor.com/docs/enterprise/opentelemetry-export.md",
+    "org": "Cursor"
+  },
+  "raw-manage-ai-settings": {
+    "authors": [],
+    "title": "Manage AI settings in enterprise environments (documentation source)",
+    "venue": "Microsoft vscode-docs repository",
+    "date": "approved 2026-11-11",
+    "note": "Vendor documentation",
+    "accessed": "16 November 2026",
+    "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/enterprise/manage-ai-settings.md",
+    "org": "Microsoft"
+  },
+  "devin-plugins": {
+    "authors": [],
+    "title": "Devin plugins and the Customize page",
+    "venue": "Devin Docs (Cognition)",
+    "date": "2026-11-16",
+    "note": "Vendor documentation; last-modified date from the site's sitemap, earlier than the access date",
+    "accessed": "16 November 2026",
+    "url": "https://docs.devin.ai/product-guides/plugins.md",
+    "org": "Cognition"
+  },
+  "git-scm-githooks": {
+    "authors": [],
+    "title": "githooks Documentation",
+    "venue": "Git",
+    "date": "2026-04-20",
+    "note": "Project documentation; page last changed in Git 2.54.0",
+    "accessed": "16 November 2026",
+    "url": "https://git-scm.com/docs/githooks",
+    "org": "Git project"
+  },
+  "github-checks-runs": {
+    "authors": [],
+    "title": "REST API endpoints for check runs",
+    "venue": "GitHub Docs",
+    "date": "n.d.",
+    "note": "Vendor documentation; no date on the page",
+    "accessed": "16 November 2026",
+    "url": "https://docs.github.com/en/rest/checks/runs",
+    "org": "GitHub"
+  },
+  "github-about-protected-branches": {
+    "authors": [],
+    "title": "About protected branches",
+    "venue": "GitHub Docs",
+    "date": "2026-11-03",
+    "note": "Vendor documentation; dated by the last commit to the source file on or before 16 November 2026 (github/docs/content/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches.md, 1e6ab0e)",
+    "accessed": "16 November 2026",
+    "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+    "org": "GitHub"
+  },
+  "gitlab-status_checks": {
+    "authors": [],
+    "title": "External status checks",
+    "venue": "GitLab Docs",
+    "date": "2026-11-03",
+    "note": "Vendor documentation; dated by the last commit to the page source before access (gitlab-org/gitlab/doc/user/project/merge_requests/status_checks.md, ca32a06d)",
+    "accessed": "16 November 2026",
+    "url": "https://docs.gitlab.com/user/project/merge_requests/status_checks/",
+    "org": "GitLab"
+  },
+  "man7-inotify-7": {
+    "authors": [],
+    "title": "inotify(7) - Linux manual page",
+    "venue": "man7.org",
+    "date": "2026-02-14",
+    "note": "Manual page; Linux man-pages 6.19",
+    "accessed": "16 November 2026",
+    "url": "https://man7.org/linux/man-pages/man7/inotify.7.html",
+    "org": "Linux man-pages project"
+  },
+  "man7-fanotify-7": {
+    "authors": [],
+    "title": "fanotify(7) - Linux manual page",
+    "venue": "man7.org",
+    "date": "2026-02-14",
+    "note": "Manual page; Linux man-pages 6.19",
+    "accessed": "16 November 2026",
+    "url": "https://man7.org/linux/man-pages/man7/fanotify.7.html",
+    "org": "Linux man-pages project"
+  },
+  "code-vscode-api": {
+    "authors": [],
+    "title": "VS Code API",
+    "venue": "Visual Studio Code Extension API",
+    "date": "2025-11-07",
+    "note": "Vendor documentation; dated by the last commit to the page source before access (microsoft/vscode-docs/api/references/vscode-api.md, 1d156b6)",
+    "accessed": "16 November 2026",
+    "url": "https://code.visualstudio.com/api/references/vscode-api",
+    "org": "Microsoft"
+  }
+}
