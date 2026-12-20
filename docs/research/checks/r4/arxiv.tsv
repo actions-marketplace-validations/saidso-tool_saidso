@@ -1,0 +1,65 @@
+2410.06992	2024-10-09	SWE-Bench+: Enhanced Coding Benchmark for LLMs	Reem Aleithan, Haoran Xue, Mohammad Mahdi Mohajer, Elijah Nnorom, Gias Uddin, Song Wang
+2410.12468	2024-10-16	Evaluating Software Development Agents: Patch Patterns, Code Quality, and Issue Complexity in Real-World GitHub Scenarios	Zhi Chen, Lingxiao Jiang
+2502.13069	2025-02-18	Ambig-SWE: Interactive Agents to Overcome Underspecificity in Software Engineering	Sanidhya Vijayvargiya, Xuhui Zhou, Akhila Yerukola, Maarten Sap, Graham Neubig
+2503.15223	2025-03-19	Are "Solved Issues" in SWE-bench Really Solved Correctly? An Empirical Study	You Wang, Michael Pradel, Zhongxin Liu
+2507.09089	2025-07-12	Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity	Joel Becker, Nate Rush, Elizabeth Barnes, David Rein
+2507.10422	2025-07-14	Self-Admitted GenAI Usage in Open-Source Software	Tao Xiao, Youmei Fan, Fabio Calefato, Christoph Treude, Raula Gaikovina Kula, Hideaki Hata, et al.
+2507.15003	2025-07-20	The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering	Hao Li, Haoxiang Zhang, Ahmed E. Hassan
+2509.14745	2025-09-18	On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub	Miku Watanabe, Hao Li, Yutaro Kashiwa, Brittany Reid, Hajimu Iida, Ahmed E. Hassan
+2509.22237	2025-09-26	FeatBench: Towards More Realistic Evaluation of Feature-level Code Generation	Haorui Chen, Chengze Li, Jia Li
+2511.04427	2025-11-06	Speed at the Cost of Quality: How Cursor AI Increases Short-Term Velocity and Long-Term Complexity in Open-Source Projects	Hao He, Courtney Miller, Shyam Agarwal, Christian Kästner, Bogdan Vasilescu
+2511.04824	2025-11-06	Agentic Refactoring: An Empirical Study of AI Coding Agents	Kosei Horikawa, Hao Li, Yutaro Kashiwa, Bram Adams, Hajimu Iida, Ahmed E. Hassan
+2511.05459	2025-11-07	SWE-Compass: Towards Unified Evaluation of Agentic Coding Abilities for Large Language Models	Jingxuan Xu, Ken Deng, Weihao Li, Songwei Yu, Huaixi Tang, Haoyang Huang, et al.
+2512.14012	2025-12-16	Professional Software Developers Don't Vibe, They Control: AI Agent Use for Coding in 2025	Ruanqianqian Huang, Avery Reyna, Sorin Lerner, Haijun Xia, Brian Hempel
+2512.21426	2025-12-24	What Makes a GitHub Issue Ready for Copilot?	Mohammed Sayagh
+2601.04886	2026-01-08	Analyzing Message-Code Inconsistency in AI Coding Agent-Authored Pull Requests	Jingzhi Gong, Giovanni Pinna, Yixin Bian, Jie M. Zhang
+2601.13597	2026-01-20	AI IDEs or Autonomous Agents? Measuring the Impact of Coding Agents on Software Development	Shyam Agarwal, Hao He, Bogdan Vasilescu
+2601.15195	2026-01-21	Where Do AI Coding Agents Fail? An Empirical Study of Failed Agentic Pull Requests in GitHub	Ramtin Ehsani, Sakshi Pathak, Shriya Rawal, Abdullah Al Mujahid, Mia Mohammad Imran, Preetha Chatterjee
+2601.16809	2026-01-23	Will It Survive? Deciphering the Fate of AI Agent-Authored Code in Open Source	Musfiqur Rahman, Mahi Begoug, Emad Shihab
+2601.17581	2026-01-24	How AI Coding Agents Modify Code: A Large-Scale Study of GitHub Pull Requests	Daniel Ogenrwot, John Businge
+2601.18345	2026-01-26	Promises, Perils, and (Timely) Heuristics for Mining Coding Agent Activity	Romain Robbes, Théo Matricon, Thomas Degueule, Andre Hora, Stefano Zacchiroli
+2601.20109	2026-01-27	Beyond Bug Fixes: An Empirical Investigation of Post-Merge Code Quality Issues in Agent-Generated Pull Requests	Shamse Tasnim Cynthia, Al Muttakin, Banani Roy
+2602.00164	2026-01-29	Why Are AI Agent Involved Pull Requests (Fix-Related) Remain Unmerged? An Empirical Study	Khairul Alam, Saikat Mondal, Banani Roy
+2602.04226	2026-02-04	Why Agentic-PRs Get Rejected: A Comparative Study of Coding Agents	Sota Nakashima, Yuta Ishimoto, Masanari Kondo, Shane Mclntosh, Yasutaka Kamei
+2602.08915	2026-02-09	Comparing AI Coding Agents: A Task-Stratified Analysis of Pull Request Acceptance	Giovanni Pinna, Jingzhi Gong, David Williams, Federica Sarro
+2603.17973	2026-03-18	TDAD: Test-Driven Agentic Development - Reducing Code Regressions in AI Coding Agents via Graph-Based Impact Analysis	Pepe Alonso, Sergio Yovine, Victor A. Braberman
+2603.25764	2026-03-26	Confident and Wrong: Silent Semantic Failures in Coding Agents	Aman Mehta
+2603.26233	2026-03-27	Ask or Assume? Uncertainty-Aware Clarification-Seeking in Coding Agents	Nicholas Edwards, Sebastian Schuster
+2603.28592	2026-03-30	Debt Behind the AI Boom: A Large-Scale Empirical Study of AI-Generated Code in the Wild	Yue Liu, Ratnadira Widyasari, Yanjie Zhao, Ivana Clairine Irsan, Junkai Chen, David Lo
+2604.04978	2026-04-04	Measuring the Permission Gate: A Stress-Test Evaluation of Claude Code's Auto Mode	Zimo Ji, Zongjie Li, Pingchuan Ma, Wenyuan Jiang, Yudong Gao, Shuai Wang
+2604.09409	2026-04-10	Do AI Coding Agents Log Like Humans? An Empirical Study	Youssef Esseddiq Ouatiti, Mohammed Sayagh, Hao Li, Ahmed E. Hassan
+2605.08112	2026-04-27	Context-Augmented Code Generation: How Product Context Improves AI Coding Agent Decision Compliance by 49%	Drew Dillon, Kasyap Varanasi
+2605.18583	2026-05-18	Overeager Coding Agents: Measuring Out-of-Scope Actions on Benign Tasks	Yubin Qu, Ying Zhang, Yanjun Zhang, Gelei Deng, Yuekang Li, Leo Yu Zhang, et al.
+2605.21453	2026-05-20	Quality and Security Signals in AI-Generated Python Refactoring Pull Requests	Mohamed Almukhtar, Anwar Ghammam, Hua Ming
+2605.22534	2026-05-21	Why Are Agentic Pull Requests Merged or Rejected? An Empirical Study	Sien Reeve O. Peralta, Fumika Hoshi, Hironori Washizaki, Naoyasu Ubayashi, Inase Kondo, Yoshiki Higo, et al.
+2605.29442	2026-05-28	How Coding Agents Fail Their Users: A Large-Scale Analysis of Developer-Agent Misalignment in 20,574 Real-World Sessions	Ningzhi Tang, Chaoran Chen, Gelei Xu, Yiyu Shi, Yu Huang, Collin McMillan, et al.
+2606.13468	2026-06-11	Understanding the Rejection of Fixes Generated by Agentic Pull Requests -- Insights from the AIDev Dataset	Mahmoud Abujadallah, Ali Arabat, Mohammed Sayagh
+2606.17099	2026-06-14	Software Delegation Contracts: Measuring Reviewability in AI Coding-Agent Work	Vincent Schmalbach
+2607.01904	2026-07-02	AI Writes Faster Than Humans Can Review: A Longitudinal Study of an Enterprise 2x Mandate	Hao He, Shyam Agarwal, Yegor Denisov-Blanch, Pavel Azaletskiy, Sanmi Koyejo, Bogdan Vasilescu
+2607.09902	2026-07-10	Do These Violent Delights Have Violent Ends? Measuring the Post-Merge Fate of Agentic Code	Chunqiu Steven Xia, Courtney Miller
+2607.28587	2026-07-30	PAIChecker: Uncovering and Checking PR-Issue Misalignment in SWE-Bench-Like Benchmarks	Manyi Wang, Junjielong Xu, Pinjia He
+2607.28887	2026-07-30	To Add Is Machine, To Delete Is Human: Measuring and Mitigating Deletion Avoidance in LLM Code Editing	Amir M. Ebrahimi, Mohammed Mehedi Hasan, Aaditya Bhatia, Gopi Krishnan Rajbahadur, Ahmed E. Hassan
+2608.09072	2026-08-10	A Unified Issue Resolution Benchmark for Requirement Clarification, Planning, and Code Generation for Coding Agents	Xin Zhou, Chun Yong Chong, Kisub Kim, Yun Peng, Rui Shu, Zihan Wu, et al.
+2608.12355	2026-07-04	Humans are Missing from AI Coding Agent Research	Zora Z. Wang, John Yang, Kilian Lieret, Alexa Tartaglini, Valerie Chen, Yuxiang Wei, et al.
+2608.13292	2026-08-13	Refine After Generation: Toward Correct and Concise Patches in LLM-based Program Repair	Wenqiang Luo, Jacky Keung, Xiaoyu Shi, Yicheng Sun, Boyang Yang, Zhou Yang, et al.
+2608.27831	2026-08-28	RealSWE: A Compositional Evaluation of Coding Agents under Realistic User Requests	Gyuhyeong Kim, Hyojung Gwon, Jeonghyeon Kim, Kyuhong Shim, Sunjae Lee
+2609.01271	2026-09-01	Choosing Coding-Agent Benchmarks for Practice: Lessons from Task Demands and Agent Behaviour	Radin Shayanfar, Keheliya Gallaba, Ahmed E. Hassan
+2609.01481	2026-09-01	Harness-of-Harness: Multi-Day Autonomous Software Development with Continual Improvement	Haoyang Yan, Min-le Su, Hangfan Zhang, Zhanhao Li, Chen Zhang, Shao Zhang, et al.
+2609.04167	2026-09-03	SWE-Gate: Passing Functional Tests Is Not Enough for Software Engineering Agents	Xin He, Yanlin Wang, Mingwei Liu, Jiachi Chen, Hongyu Zhang, Guanbin Li
+2609.17598	2026-09-12	Not All Agents Are Equal: Code Quality and Post-Merge Maintenance Across Five Autonomous Coding Agents in the Wild	Obada Kraishan
+2609.26847	2026-09-22	Who Finishes the Job? A Study of Follow-Up Fixes and Commit Authorship on AI Coding Agent Pull Requests	Wannita Takerngsaksiri, Nhat Duong, Scott Barnett
+2609.37985	2026-09-29	Merged, Not Measured: An Empirical Study of Performance Issues Fixed by Coding Agents	Zhenyu Qi, Haotang Li, Jinfu Chen, Huashan Chen, Yutong Zhao, Derui Zhu, et al.
+2610.06047	2026-10-05	Let the Agent Do It? How Software Practitioners Understand and Make Permission Decisions in Agentic AI Assistants	Larissa Salerno, Haoyu Gao, Gregory Gay, Alexander Serebrenik, Philipp Leitner
+2610.06193	2026-10-05	Correct Code, Broken Contributions? SWE-CC: Benchmarking Repository Policy Compliance for Coding Agents	Hai Dang Truong, Rayner Goh, Thanh Le-Cong, Yintong Huo
+2610.07534	2026-10-06	The EPIC Framework for Spec-Driven Development	Bruno Claudino, Ruizhe Xing, Yuanhao Zuo, Tyler Menezes, Anita Sarma, Kostadin Damevski, et al.
+2610.08662	2026-10-06	ParanoiaEval: Benchmarking Unnecessary Defensive Work in Agentic Coding	Hanjun Luo, Xiucheng Zhang, Zhuoning Xu, Zhimu Huang, Yingbin Jin, Xinfeng Li, et al.
+2610.18206	2026-10-13	SWE-MISBEHAVIOR: Benchmarking and Mitigating Boundary Violations in Software Coding Agents	Do Xuan Trong, Duc Anh Nguyen, Do Xuan Long, Ngoc-Hai Nguyen, Tongyao Zhu, Duy Dinh, et al.
+2610.27381	2026-10-19	Documentation Drift in AI-Generated Pull Requests	Will De Michele, Kla Tantithamthavorn
+2610.29143	2026-10-21	VeeReview: Measuring Build-Verify Pairs in Agent-Authored Pull Requests from a V-Model Perspective	Gabriel Dautovi, Jie JW Wu
+2610.34098	2026-10-25	Securing Agent-Generated Code with Its Own Development History	Prateek Kumar Rajput, Shahzeb Khan, El-Hacen Diallo, Yewei Song, Jacques Klein, Tegawendé F. Bissyandé
+2610.34613	2026-10-25	Do AI Coding Agents Write Infrastructure as Code Like Humans? An Empirical Study of GitHub Pull Requests	Amine Barrak, Emna Ksontini, Charles Wehbe
+2610.35488	2026-10-26	Benchmarking Coding Agents under Evolving Requirements	Jia Feng, Alyssa Wu, Cuiyun Gao, Yunlong Wang, Songyuanyi Lu, Zhichao Hu
+2610.35942	2026-10-23	Counting the Bandages: On measuring the time that AI saves	Solomon Shalom Lijo
+2610.36254	2026-10-26	Instant Software Factories	Wenxin Jiang, Mikola Lysenko
+2610.38220	2026-10-28	Rubricon: Automated Rubric Generation and Refinement for LLM Evaluation and Training	Ulyana Tkachenko, Hui Wen Goh, Guram Gogia, Jonas Mueller
+2610.38244	2026-10-28	Precedent or Intent? What Coding Agents Follow When Evolving Existing Code	Haichao Zhu, Geyang Xu, Zhaorui Yang, Jiyuan Wang, Qian Zhang
