@@ -225,3 +225,36 @@ fn false_alarm_link_hides_paths_in_summary_and_detail() {
     assert!(url.contains("cd%20%3Cproject%3E%20%26%26%20git%20grep"), "{url}");
     assert!(url.contains("reads%20~%5C.saidso"), "title and summary redacted: {url}");
 }
+
+#[test]
+fn install_blocking_line_matches_the_settings() {
+    use crate::blocking_text;
+    use crate::store::Config;
+    let mut cfg = Config::default();
+    assert!(
+        blocking_text(&cfg).starts_with("off (report-only)"),
+        "{}",
+        blocking_text(&cfg)
+    );
+    cfg.block_rules = vec!["R4".into(), "F1".into()];
+    let on = blocking_text(&cfg);
+    assert!(on.starts_with("on for R4, F1;") && !on.contains("off"), "{on}");
+    cfg.muted = true;
+    let muted = blocking_text(&cfg);
+    assert!(
+        muted.contains("R4, F1") && muted.contains("muted") && muted.contains("saidso unmute"),
+        "{muted}"
+    );
+    cfg.block_rules.clear();
+    let muted_off = blocking_text(&cfg);
+    assert!(
+        muted_off.starts_with("off;") && muted_off.contains("findings are recorded"),
+        "{muted_off}"
+    );
+}
+
+#[test]
+fn installer_no_longer_prints_a_fixed_blocking_default() {
+    let src = include_str!("main.rs");
+    assert!(!src.contains(concat!("Blocking             : off", " by default")));
+}

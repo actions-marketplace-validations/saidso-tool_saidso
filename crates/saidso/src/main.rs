@@ -369,7 +369,7 @@ fn cmd_install(rest: &[String]) -> Result<(), String> {
         "  Next step            : {}",
         agent_install_notes(agents::Agent::Claude).0
     );
-    println!("  Blocking             : off by default; see `saidso block` to switch narrow rules on.");
+    println!("  Blocking             : {}", blocking_text(&cfg));
     Ok(())
 }
 
@@ -405,7 +405,7 @@ fn install_for_plugin(store: &Store, user_settings: &Path, copy_bin: bool) -> Re
              `/plugin install saidso@saidso`, and start a new session."
         );
     }
-    println!("  Blocking             : off by default; see `saidso block` to switch narrow rules on.");
+    println!("  Blocking             : {}", blocking_text(&cfg));
     Ok(())
 }
 
@@ -456,6 +456,23 @@ fn mode_text(cfg: &Config) -> String {
         "report-only".to_string()
     } else {
         format!("blocking: {}", cfg.block_rules.join(", "))
+    }
+}
+
+/// The installer's `Blocking` line: what is switched on now, not the default, so it never contradicts the
+/// header's mode.
+pub(crate) fn blocking_text(cfg: &Config) -> String {
+    let rules = cfg.block_rules.join(", ");
+    match (cfg.muted, cfg.block_rules.is_empty()) {
+        (false, true) => "off (report-only); see `saidso block` to switch narrow rules on.".to_string(),
+        (false, false) => format!("on for {rules}; see `saidso block` to change this."),
+        (true, true) => {
+            "off; saidso is muted (findings are recorded, with no warnings or blocks) until `saidso unmute`."
+                .to_string()
+        }
+        (true, false) => {
+            format!("set for {rules}, but saidso is muted, so nothing is blocked until `saidso unmute`.")
+        }
     }
 }
 
