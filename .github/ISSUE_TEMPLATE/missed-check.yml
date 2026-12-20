@@ -19,7 +19,7 @@ body:
     attributes:
       label: saidso version and OS
       description: "`saidso --version`"
-      placeholder: saidso 0.4.7 on linux
+      placeholder: saidso 0.4.8 on linux
     validations:
       required: true
   - type: dropdown
