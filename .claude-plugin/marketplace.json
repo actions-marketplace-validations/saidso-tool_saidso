@@ -1,0 +1,18 @@
+{
+  "name": "saidso",
+  "owner": {
+    "name": "saidso"
+  },
+  "metadata": {
+    "description": "saidso: watches AI coding agents while they work and reports when they cut corners."
+  },
+  "plugins": [
+    {
+      "name": "saidso",
+      "source": "./plugin",
+      "description": "Reports when Claude Code cuts corners: no tests after a code change, saying tests pass when they failed, skipped git hooks, changed tests, destructive commands. Report-only by default; runs locally.",
+      "version": "0.4.3",
+      "category": "productivity"
+    }
+  ]
+}

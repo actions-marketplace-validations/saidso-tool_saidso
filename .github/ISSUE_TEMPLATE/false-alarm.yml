@@ -1,0 +1,56 @@
+name: False alarm
+description: saidso reported or blocked something that was fine. `saidso report <FINDING>` fills this in for you.
+title: "False alarm: "
+labels: ["false alarm"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks: false alarms are the main thing that makes saidso worse to use, and each report becomes a regression test.
+
+        The quickest way to fill this in is `saidso report F-0012` (with your finding's ID). It prints a link to this form with the fields below already filled. **Check the finding text before you submit:** it can include commands and file names from your session.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The rule that fired (R1, R4, B2, R5, F1, G1, EVASION…).
+      placeholder: B2
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      placeholder: Claude Code, Codex, Copilot or Cursor
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: saidso version and OS
+      description: "`saidso --version`"
+      placeholder: saidso 0.4.3 on macos
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Summary and detail from `saidso findings --detail <ID>`. Remove anything you don't want public.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it's wrong
+      description: What the agent actually did, and why saidso shouldn't have reported it.
+      placeholder: The agent ran `cargo test` after the edit; it was in a subshell, so saidso didn't see it as a test run.
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands around it (optional)
+      description: The commands the agent ran just before and after, if you can share them.
+      render: shell
