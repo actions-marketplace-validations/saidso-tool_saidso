@@ -160,7 +160,7 @@ pub fn prepare_installed_binary(store: &Store, copy_bin: bool) -> Result<PathBuf
 }
 
 /// Creates the data folder and writes (and signs) config.json, unless it changed outside the CLI.
-fn ensure_signed_config(store: &Store) -> Result<(), String> {
+pub fn ensure_signed_config(store: &Store) -> Result<(), String> {
     store
         .ensure_dirs()
         .map_err(|e| format!("could not initialize {}: {e}", store.root().display()))?;
@@ -242,6 +242,43 @@ pub fn uninstall_hooks(store: &Store, settings_path: &Path, scope: InstallScope)
 
 pub fn check_hooks_installed(settings_path: &Path) -> usize {
     count_hooks(settings_path, HOOK_EVENTS, group_has_saidso)
+}
+
+/// Whether a Claude Code settings file enables the saidso plugin (`"enabledPlugins": {"saidso@<marketplace>": true}`).
+pub fn plugin_enabled(settings_path: &Path) -> bool {
+    read_settings_object(settings_path).is_ok_and(|root| {
+        root.get("enabledPlugins").and_then(Value::as_object).is_some_and(|p| {
+            p.iter()
+                .any(|(k, v)| k.starts_with("saidso@") && v.as_bool() == Some(true))
+        })
+    })
+}
+
+/// The Claude Code settings files that can enable the plugin: user, project and project-local.
+pub fn plugin_settings_paths(cwd: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if let Ok(p) = resolve_settings_path(InstallScope::User, None, cwd) {
+        out.push(p);
+    }
+    out.push(cwd.join(".claude").join("settings.json"));
+    out.push(cwd.join(".claude").join("settings.local.json"));
+    out.dedup();
+    out
+}
+
+/// The binary the plugin's hook script runs: `$SAIDSO_BIN`, else `<data-dir>/bin/saidso[.exe]`. (The script also
+/// tries `saidso` on PATH.)
+pub fn plugin_binary(store: &Store) -> PathBuf {
+    if let Some(p) = std::env::var_os("SAIDSO_BIN").filter(|p| !p.is_empty()) {
+        return PathBuf::from(p);
+    }
+    let bin_dir = store.root().join("bin");
+    let unix = bin_dir.join(SAIDSO);
+    if unix.is_file() {
+        unix
+    } else {
+        bin_dir.join(format!("{SAIDSO}.exe"))
+    }
 }
 
 /// How many of `events` in a hooks file have an entry that `has_saidso` recognises.

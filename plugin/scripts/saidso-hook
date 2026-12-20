@@ -1,0 +1,57 @@
+#!/bin/sh
+# saidso's hook for the Claude Code plugin: passes the event on stdin to the saidso binary.
+#
+# The plugin holds no binary. This script finds the one the installer puts in ~/.saidso/bin (or $SAIDSO_BIN, or
+# `saidso` on PATH). If saidso's hooks are already in Claude Code settings (from `saidso install`), it does
+# nothing, so each event is checked once. With no binary it tells the user how to install one at session start.
+#
+# Usage (from hooks.json): sh saidso-hook <EVENT>
+
+event="${1:-}"
+home="${HOME:-${USERPROFILE:-}}"
+
+# Read and drop the event, then exit 0: Claude Code goes on as if no hook ran.
+skip() {
+    cat >/dev/null 2>&1
+    exit 0
+}
+
+# A settings install already runs saidso for every event. Its hook command is a path ending in /saidso or
+# \saidso.exe, which the plugin's own entries ("saidso@saidso") never match.
+for f in \
+    "$home/.claude/settings.json" \
+    "${CLAUDE_PROJECT_DIR:-.}/.claude/settings.json" \
+    "${CLAUDE_PROJECT_DIR:-.}/.claude/settings.local.json" \
+    "/etc/claude-code/managed-settings.json" \
+    "/Library/Application Support/ClaudeCode/managed-settings.json" \
+    "${ProgramFiles:-C:/Program Files}/ClaudeCode/managed-settings.json"; do
+    if [ -f "$f" ] && grep -Eq '[/\\]saidso(\.exe)?"' "$f" 2>/dev/null; then
+        skip
+    fi
+done
+
+bin="${SAIDSO_BIN:-}"
+if [ -z "$bin" ]; then
+    for c in "$home/.saidso/bin/saidso" "$home/.saidso/bin/saidso.exe"; do
+        if [ -f "$c" ]; then
+            bin="$c"
+            break
+        fi
+    done
+fi
+if [ -z "$bin" ]; then
+    bin=$(command -v saidso 2>/dev/null || true)
+fi
+
+if [ -z "$bin" ]; then
+    if [ "$event" = "SessionStart" ]; then
+        cat >/dev/null 2>&1
+        cat <<'EOF'
+{"systemMessage": "saidso plugin: the saidso program isn't installed, so this session is not being checked. Install it without settings hooks (the plugin runs them), then start a new session. macOS/Linux: curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sh -s -- --no-hooks   Windows (PowerShell): $env:SAIDSO_INSTALL_ARGS = '--no-hooks'; irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex"}
+EOF
+        exit 0
+    fi
+    skip
+fi
+
+exec "$bin" hook

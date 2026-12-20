@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Install or setup problem
+    url: https://github.com/saidso-tool/saidso/blob/main/crates/saidso/README.md#5-minute-install
+    about: Run `saidso doctor` first; the install guide covers what its messages mean.

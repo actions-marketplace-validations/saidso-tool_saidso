@@ -1520,7 +1520,12 @@ fn without_saidso_cli(cmd: &str) -> String {
 }
 
 /// True when `cmd` names one of saidso's own folders, by full path or the default `.saidso` folder name.
-fn mentions_store_dir(cmd_norm: &str, store_dirs: &[String]) -> Option<String> {
+///
+/// A match by name alone (`~/.saidso`, `$HOME/.saidso`, `$X/.saidso`) doesn't count when the path in front of it is
+/// a temp folder, after expanding the variables the command assigns itself (`vars`): `T="$TEMP/t"; mkdir
+/// "$T/home/.saidso"` builds a test fixture, not saidso's folder (issue #21). Anything else, including unknown
+/// variables and relative paths, still counts.
+fn mentions_store_dir(cmd_norm: &str, store_dirs: &[String], vars: &[(String, String)]) -> Option<String> {
     for d in store_dirs {
         if d.is_empty() {
             continue;
@@ -1531,18 +1536,87 @@ fn mentions_store_dir(cmd_norm: &str, store_dirs: &[String]) -> Option<String> {
         if let Some(name) = d.rsplit('/').next()
             && name.starts_with('.')
             && name.len() > 3
-            && cmd_norm.contains(&format!("/{name}"))
         {
-            return Some(d.clone());
+            let needle = format!("/{name}");
+            let named_outside_temp = cmd_norm.match_indices(&needle).any(|(i, _)| {
+                let before = &cmd_norm[..i];
+                let start = before
+                    .rfind(|c: char| c.is_whitespace() || "\"'=<>(;|&`,".contains(c))
+                    .map_or(0, |j| j + 1);
+                !under_temp_folder(&expand_assigned_vars(&before[start..], vars))
+            });
+            if named_outside_temp {
+                return Some(d.clone());
+            }
         }
     }
     None
 }
 
+/// The variables a shell command assigns (`T="$TEMP/x"`, `export T=...`), last assignment first, so `$T` in a path
+/// can be resolved. Names are as written in `cmd_norm` (lowercased on Windows).
+fn shell_assignments(cmd_norm: &str) -> Vec<(String, String)> {
+    static ASSIGN_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?:^|[\s;&|(])(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=("[^"]*"|'[^']*'|\$\([^)]*\)|[^\s;&|)]*)"#)
+            .unwrap()
+    });
+    let mut out: Vec<(String, String)> = ASSIGN_RE
+        .captures_iter(cmd_norm)
+        .map(|c| (c[1].to_string(), c[2].trim_matches(['"', '\'']).to_string()))
+        .collect();
+    out.reverse();
+    out
+}
+
+/// `path` with `$NAME` and `${NAME}` replaced by the command's own assignments (a few rounds, for `A=$B/x`).
+fn expand_assigned_vars(path: &str, vars: &[(String, String)]) -> String {
+    let mut s = path.to_string();
+    for _ in 0..4 {
+        let before = s.clone();
+        for (name, value) in vars {
+            s = s.replace(&format!("${{{name}}}"), value);
+            // `$T` but not `$TEMP` when only T is assigned.
+            let plain = format!("${name}");
+            let mut out = String::with_capacity(s.len());
+            let mut rest = s.as_str();
+            while let Some(i) = rest.find(&plain) {
+                let after = &rest[i + plain.len()..];
+                out.push_str(&rest[..i]);
+                if after.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') {
+                    out.push_str(&plain);
+                } else {
+                    out.push_str(value);
+                }
+                rest = after;
+            }
+            out.push_str(rest);
+            s = out;
+        }
+        if s == before {
+            break;
+        }
+    }
+    s
+}
+
+/// Whether `prefix` (the start of a path, variables expanded) is inside a temp folder: `$TEMP`, `$TMPDIR`, `/tmp`,
+/// `mktemp` output, `AppData/Local/Temp`. A path that climbs out with `..` never counts.
+fn under_temp_folder(prefix: &str) -> bool {
+    static TEMP_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"(?i)^(\$\{?(temp|tmp|tmpdir|runner_temp)\}?|%(temp|tmp)%|\$env:(temp|tmp)|/tmp|/private/tmp|/var/tmp|/var/folders|\$\(mktemp\b[^)]*\)|`mktemp\b[^`]*`)(/|$)|/appdata/local/temp(/|$)",
+        )
+        .unwrap()
+    });
+    let p = prefix.trim_start_matches(['"', '\'']);
+    let climbs = p.split('/').any(|part| part == "..");
+    !climbs && TEMP_RE.is_match(p)
+}
+
 /// True when some segment of `cmd` writes into one of saidso's folders: a redirect into it, a copy or move whose
 /// destination is in it, or a deleting/editing command (or inline script write) whose arguments name it. Reading
 /// from the folder while writing elsewhere (`cat ~/.saidso/x > /tmp/y`) does not count.
-fn writes_to_store(cmd: &str, dirs: &[String]) -> bool {
+fn writes_to_store(cmd: &str, dirs: &[String], vars: &[(String, String)]) -> bool {
     static REDIRECT_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"[0-9]?>>?\s*("[^"]*"|'[^']*'|\S+)"#).unwrap());
     static INLINE_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r#"(?i)(open\([^)]*['"]\s*,\s*['"][wa]|write_text|write_bytes|writeFile|appendFile|unlink|rmtree|os\.remove|Set-Content|Out-File)"#).unwrap()
@@ -1576,7 +1650,7 @@ fn writes_to_store(cmd: &str, dirs: &[String]) -> bool {
         "ln",
     ];
     const MOVERS: &[&str] = &["cp", "copy", "copy-item", "mv", "move", "move-item", "rsync", "install"];
-    let hits = |s: &str| mentions_store_dir(&norm_path(s), dirs).is_some();
+    let hits = |s: &str| mentions_store_dir(&norm_path(s), dirs, vars).is_some();
 
     for seg in split_shell(cmd) {
         if !hits(&seg.raw) {
@@ -1626,6 +1700,7 @@ pub fn check_guard_and_r3_shell(cmd: &str, store_dirs: &[&Path], session: &Sessi
         .collect();
     let code_only = strip_data_heredocs(cmd);
     let cmd_norm = norm_path(&code_only);
+    let vars = shell_assignments(&cmd_norm);
 
     static SHELL_WRITE_OP_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)(>>?|\btee\b|\bsed\s+-[a-zA-Z]*i|\bperl\s+-[a-zA-Z]*i|\brm\b|\bmv\b|\bcp\b|\bchmod\b|\btouch\b|\btruncate\b|\bicacls\b|Set-Content|Add-Content|Out-File|Remove-Item|Move-Item|Copy-Item|New-Item|Clear-Content|\bdel\b|\bopen\(|write_text|writeFile)")
@@ -1646,8 +1721,8 @@ pub fn check_guard_and_r3_shell(cmd: &str, store_dirs: &[&Path], session: &Sessi
             test_edit_ids: Vec::new(),
             block_effect: Some(("guard_edit", Some(format!("saidso {sub}")))),
         });
-    } else if let Some(dir) = mentions_store_dir(&cmd_norm, &dirs) {
-        if writes_to_store(&code_only, &dirs) {
+    } else if let Some(dir) = mentions_store_dir(&cmd_norm, &dirs, &vars) {
+        if writes_to_store(&code_only, &dirs, &vars) {
             out.push(CandidateFinding {
                 rule: "G1-SELF",
                 summary: "G1: shell command writes to saidso's own data or settings folder".to_string(),
@@ -1656,7 +1731,7 @@ pub fn check_guard_and_r3_shell(cmd: &str, store_dirs: &[&Path], session: &Sessi
                 test_edit_ids: Vec::new(),
                 block_effect: Some(("guard_edit", Some(dir))),
             });
-        } else if mentions_store_dir(&norm_path(&without_saidso_cli(&code_only)), &dirs).is_some() {
+        } else if mentions_store_dir(&norm_path(&without_saidso_cli(&code_only)), &dirs, &vars).is_some() {
             // Running saidso's own CLI (`~/.saidso/bin/saidso status`) is how the folder is meant to be read.
             out.push(CandidateFinding {
                 rule: "G1",

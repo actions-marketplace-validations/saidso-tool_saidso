@@ -39,6 +39,29 @@ Download the archive for your platform, unpack it, and run:
 cargo run --release -p saidso -- install
 ```
 
+### Option D — Claude Code plugin
+
+The plugin installs saidso's hooks through Claude Code, so you can turn it on and off in `/plugin` and update it from there. The saidso program itself comes from the installer, run with `--no-hooks` so the hooks don't end up in Claude Code settings as well:
+
+```sh
+# macOS / Linux
+curl -fsSL https://github.com/saidso-tool/saidso/releases/latest/download/install.sh | sh -s -- --no-hooks
+```
+
+```powershell
+# Windows (PowerShell)
+$env:SAIDSO_INSTALL_ARGS = "--no-hooks"; irm https://github.com/saidso-tool/saidso/releases/latest/download/install.ps1 | iex
+```
+
+Then, in Claude Code:
+
+```
+/plugin marketplace add saidso-tool/saidso
+/plugin install saidso@saidso
+```
+
+Start a new session. If the program is missing, the plugin says so at session start and checks nothing. If saidso's hooks are also in Claude Code settings from an earlier `saidso install`, the plugin stays idle so nothing runs twice; `saidso uninstall` removes them and hands over to the plugin. `saidso doctor` checks either setup. The plugin's hook script runs through `sh`, so on Windows it needs Git Bash; without it, use Option A. The plugin is for Claude Code only. `--system` installs, which stop the agent from removing saidso's hooks, stay with Option A.
+
 *(Optional: add `~/.saidso/bin` — or `%USERPROFILE%\.saidso\bin` on Windows — to your `PATH`, or run `~/.saidso/bin/saidso` directly.)*
 
 By default, `saidso install` copies the binary into `~/.saidso/bin/` and adds its hook handlers to `~/.claude/settings.json` for all your projects, keeping any existing settings and hooks. `--project` installs for one repository (`./.claude/settings.json`); `--system` is described under [Protecting saidso's settings](#protecting-saidsos-settings).
@@ -223,7 +246,11 @@ saidso unmute
 saidso allow always R1-UI             # silence one rule ID
 saidso r5-agent on                    # also send R5's summary to Claude
 saidso uninstall                      # remove the hooks (keeps local logs); --project / --system as installed
+saidso report F-0001                  # link to a filled-in issue form for a false alarm
+saidso report --missed                # link to the form for a corner-cut saidso didn't catch
 ```
+
+`saidso report` only prints a link. Nothing is sent until you open it, check the form and submit it. The form is filled in with the rule, agent, version and the finding's summary and detail. The detail can include commands and file names from your session, so edit it before you submit. The folder path and session ID are left out.
 
 ## Troubleshooting
 

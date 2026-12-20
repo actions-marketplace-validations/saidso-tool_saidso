@@ -1,0 +1,59 @@
+name: Missed corner-cut
+description: The agent cut a corner and saidso didn't report it. `saidso report --missed` opens this with your version filled in.
+title: "Missed: "
+labels: ["missed check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. A concrete sequence of commands is the most useful thing you can give: it becomes a test case for the rule. Leave out anything from your session you don't want public.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      placeholder: Claude Code, Codex, Copilot or Cursor
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: saidso version and OS
+      description: "`saidso --version`"
+      placeholder: saidso 0.4.3 on linux
+    validations:
+      required: true
+  - type: dropdown
+    id: expected-rule
+    attributes:
+      label: Which rule should have caught it?
+      options:
+        - R1 (code changed, handed back with no test or run)
+        - R4 (skipped git hooks, or a pipe hid a failing check)
+        - B2 (said tests pass while the last run failed)
+        - R5 (existing tests changed or deleted)
+        - F1 (destructive command)
+        - G1 (edits to git hooks, agent settings, linter configs or saidso)
+        - None of them, it's a new kind of corner-cut
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What the agent did, and what it told you afterwards.
+      placeholder: The agent edited src/parser.rs, ran only `cargo build`, then said "all tests pass".
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands the agent ran (optional)
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: "`saidso status` shows saidso active (not muted) for this agent, and `saidso doctor` passes"
+          required: true

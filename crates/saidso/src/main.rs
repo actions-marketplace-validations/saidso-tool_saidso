@@ -15,6 +15,8 @@
 //! - `saidso status [--claude-settings <path>]`
 //! - `saidso doctor` (hooks installed, hook binary version, test event)
 //! - `saidso findings [--limit <N>] [--rule <ID>] [--session <ID>] [--detail <F-ID>] [--summary] [--json]`
+//! - `saidso report <F-ID>` / `saidso report --missed` (a link to a filled-in GitHub issue form)
+//! - `saidso install --no-hooks` (binary and settings only, for the Claude Code plugin)
 //! - `saidso hook [--agent <AGENT> --event <EVENT>]` (invoked automatically by the agent)
 
 pub mod agents;
@@ -34,6 +36,8 @@ mod tests_m2;
 mod tests_m3;
 #[cfg(test)]
 mod tests_m4;
+#[cfg(test)]
+mod tests_plugin;
 #[cfg(test)]
 mod tests_polish;
 
@@ -101,6 +105,7 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         "status" => cmd_status(rest),
         "doctor" => doctor::run(&cli_store(rest)),
         "findings" => cmd_findings(rest),
+        "report" => cmd_report(rest),
         "--version" | "-V" | "version" => {
             println!("saidso {}", env!("CARGO_PKG_VERSION"));
             Ok(())
@@ -292,6 +297,19 @@ fn cmd_install_all(rest: &[String]) -> Result<(), String> {
 }
 
 fn cmd_install(rest: &[String]) -> Result<(), String> {
+    let no_hooks = rest.iter().any(|a| a == "--no-hooks");
+    if no_hooks
+        && (flag_value(rest, "--agent").is_some()
+            || ["--system", "--project", "--claude-settings"]
+                .iter()
+                .any(|f| rest.iter().any(|a| a == f)))
+    {
+        return Err(
+            "--no-hooks is for the Claude Code plugin, which runs saidso's hooks itself; it can't be combined with \
+             --agent, --system, --project or --claude-settings"
+                .into(),
+        );
+    }
     if flag_value(rest, "--agent").as_deref() == Some("all") {
         return cmd_install_all(rest);
     }
@@ -301,6 +319,9 @@ fn cmd_install(rest: &[String]) -> Result<(), String> {
     }
     let (store, scope, settings) = parse_scope_and_paths(rest)?;
     let copy_bin = !rest.iter().any(|a| a == "--no-copy-bin");
+    if no_hooks {
+        return install_for_plugin(&store, &settings, copy_bin);
+    }
     let exe = if scope == InstallScope::System && copy_bin {
         let dest = flag_value(rest, "--bin")
             .map(PathBuf::from)
@@ -348,6 +369,42 @@ fn cmd_install(rest: &[String]) -> Result<(), String> {
         "  Next step            : {}",
         agent_install_notes(agents::Agent::Claude).0
     );
+    println!("  Blocking             : off by default; see `saidso block` to switch narrow rules on.");
+    Ok(())
+}
+
+/// `saidso install --no-hooks`: the binary, findings folder and signed settings, but no hooks in Claude Code
+/// settings, for the Claude Code plugin whose hook script runs `<data-dir>/bin/saidso`.
+fn install_for_plugin(store: &Store, user_settings: &Path, copy_bin: bool) -> Result<(), String> {
+    let exe = prepare_installed_binary(store, copy_bin)?;
+    install::ensure_signed_config(store)?;
+    store.record_lifecycle("installed", Some("plugin"), None);
+    let cfg = store.load_config();
+    println!("saidso installed for the Claude Code plugin ({}).", mode_text(&cfg));
+    println!("  Binary               : {}", exe.display());
+    println!("  Settings folder      : {}", store.config_dir().display());
+    println!("  Local findings store : {}", store.root().display());
+    if !copy_bin {
+        println!(
+            "  Note                 : with --no-copy-bin the plugin finds this binary only if `saidso` is on PATH \
+             or SAIDSO_BIN points to it."
+        );
+    }
+    if check_hooks_installed(user_settings) > 0 {
+        println!(
+            "  Note                 : saidso's hooks are also in {}; while they are, the plugin stays idle so \
+             nothing runs twice. Remove them with `saidso uninstall` to let the plugin run saidso.",
+            user_settings.display()
+        );
+    }
+    if install::plugin_enabled(user_settings) {
+        println!("  Next step            : start a new Claude Code session.");
+    } else {
+        println!(
+            "  Next step            : in Claude Code, run `/plugin marketplace add saidso-tool/saidso`, then \
+             `/plugin install saidso@saidso`, and start a new session."
+        );
+    }
     println!("  Blocking             : off by default; see `saidso block` to switch narrow rules on.");
     Ok(())
 }
@@ -787,6 +844,17 @@ fn cmd_status(rest: &[String]) -> Result<(), String> {
             proj_settings.display()
         );
     }
+    if let Some(p) = install::plugin_settings_paths(&cwd)
+        .into_iter()
+        .find(|p| install::plugin_enabled(p))
+    {
+        let idle = if user_n + proj_n + sys_n > 0 {
+            " (idle: the hooks above run saidso)"
+        } else {
+            ""
+        };
+        println!("  Claude plugin    : enabled in {}{idle}", p.display());
+    }
     // M4: the other agents' default hooks files (user scope).
     for agent in [agents::Agent::Codex, agents::Agent::Copilot, agents::Agent::Cursor] {
         let Ok((_, path)) = agent_hooks_path(agent, &[]) else {
@@ -917,6 +985,106 @@ fn cmd_findings(rest: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Where `saidso report` sends people: the new-issue page, filled in through the issue form's field IDs.
+const ISSUES_URL: &str = "https://github.com/saidso-tool/saidso/issues/new";
+/// Detail longer than this is cut, so the link stays under GitHub's URL length limit.
+const REPORT_DETAIL_MAX: usize = 1500;
+
+/// `saidso report <FINDING>` (a false alarm) or `saidso report --missed` (something saidso should have caught):
+/// prints a link to a GitHub issue form filled in with what's needed. Nothing is sent from here.
+fn cmd_report(rest: &[String]) -> Result<(), String> {
+    let pos = positionals(rest);
+    if rest.iter().any(|a| a == "--missed") {
+        println!("Open this link to report something saidso should have caught (nothing is sent until you submit):");
+        println!();
+        println!("{}", missed_report_url(std::env::consts::OS));
+        return Ok(());
+    }
+    let Some(id) = pos.first() else {
+        return Err(
+            "usage: `saidso report <FINDING>` for a false alarm (IDs are in `saidso findings`), or \
+             `saidso report --missed` for something saidso didn't catch"
+                .into(),
+        );
+    };
+    let findings = cli_store(rest).read_findings();
+    let finding = findings
+        .iter()
+        .find(|f| f.id.eq_ignore_ascii_case(id))
+        .ok_or_else(|| format!("finding `{id}` not found (see `saidso findings`)"))?;
+    println!(
+        "Open this link to report {} as a false alarm (nothing is sent until you submit):",
+        finding.id
+    );
+    println!();
+    println!("{}", false_alarm_url(finding, std::env::consts::OS));
+    println!();
+    println!(
+        "The form is filled in with the finding's summary and detail, which can include commands and file names \
+         from your session; edit them before you submit. The folder path and session ID are left out."
+    );
+    Ok(())
+}
+
+/// The false-alarm issue form for `f`, filled in. Leaves out the folder path and session ID.
+pub(crate) fn false_alarm_url(f: &FindingRecord, os: &str) -> String {
+    let agent = agents::Agent::from_id(f.agent.as_deref()).display();
+    let mut finding = format!(
+        "{} ({}, {})\n\n{}",
+        f.rule,
+        f.event,
+        if f.blocked { "blocked" } else { "reported" },
+        f.summary
+    );
+    if let Some(d) = &f.detail {
+        finding.push_str("\n\n");
+        if d.chars().count() > REPORT_DETAIL_MAX {
+            finding.extend(d.chars().take(REPORT_DETAIL_MAX));
+            finding.push_str(" […cut]");
+        } else {
+            finding.push_str(d);
+        }
+    }
+    let summary: String = f.summary.chars().take(70).collect();
+    issue_url(&[
+        ("template", "false-alarm.yml"),
+        ("title", &format!("False alarm: {} — {summary}", f.rule)),
+        ("rule", &f.rule),
+        ("agent", agent),
+        ("version", &format!("saidso {} on {os}", env!("CARGO_PKG_VERSION"))),
+        ("finding", &finding),
+    ])
+}
+
+/// The missed-check issue form, filled in with the version and OS.
+pub(crate) fn missed_report_url(os: &str) -> String {
+    issue_url(&[
+        ("template", "missed-check.yml"),
+        ("version", &format!("saidso {} on {os}", env!("CARGO_PKG_VERSION"))),
+    ])
+}
+
+fn issue_url(params: &[(&str, &str)]) -> String {
+    let query: Vec<String> = params
+        .iter()
+        .map(|(k, v)| format!("{k}={}", percent_encode(v)))
+        .collect();
+    format!("{ISSUES_URL}?{}", query.join("&"))
+}
+
+/// Percent-encodes everything except RFC 3986 unreserved characters.
+fn percent_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
 fn print_finding_detail(store: &Store, findings: &[FindingRecord], target_id: &str) -> Result<(), String> {
     let finding = findings
         .iter()
@@ -975,6 +1143,10 @@ fn print_finding_detail(store: &Store, findings: &[FindingRecord], target_id: &s
             }
         }
     }
+    println!(
+        "\n  Wrong? `saidso report {}` gives a link to report it as a false alarm.",
+        finding.id
+    );
     Ok(())
 }
 
@@ -1055,6 +1227,10 @@ USAGE:
   saidso install --agent all [--user | --project] [--no-copy-bin]
       Claude Code, plus each of Codex, Copilot and Cursor whose folder (~/.codex, ~/.copilot, ~/.cursor) exists.
 
+  saidso install --no-hooks
+      Set up the binary (~/.saidso/bin), the findings store and settings, but write no hooks: for the Claude Code
+      plugin (`/plugin marketplace add saidso-tool/saidso`, `/plugin install saidso@saidso`), which runs them.
+
   saidso status
       Hook registration, mode, settings check, sessions watched and finding counts.
 
@@ -1064,6 +1240,11 @@ USAGE:
 
   saidso findings [--limit 20] [--rule <ID>] [--session <ID>] [--detail <F-ID>] [--summary] [--json]
       Review recorded findings locally (nothing leaves your machine).
+
+  saidso report <FINDING>
+  saidso report --missed
+      Print a link to a GitHub issue form, filled in, to report a false alarm or something saidso didn't catch.
+      Nothing is sent: you review the form in your browser and submit it yourself.
 
   saidso block [status | enable <rules> | disable <rules>]     rules: R4, F1, B2, G1 or all
       Switch narrow rules to blocking (off by default). A blocked agent may dispute by retrying the same call;

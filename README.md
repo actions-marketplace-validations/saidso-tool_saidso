@@ -43,6 +43,8 @@ $env:SAIDSO_INSTALL_ARGS = "--agent all"; irm https://github.com/saidso-tool/sai
 
 Then start a new agent session and give it a task. Release binaries, building from source, and team or locked-down installs are covered in the [install guide](crates/saidso/README.md#5-minute-install).
 
+Claude Code users can also install saidso as a plugin (`/plugin marketplace add saidso-tool/saidso`, then `/plugin install saidso@saidso`) and turn it on and off from `/plugin`. The plugin still needs the saidso program, installed with the script above plus `--no-hooks`; see [Option D](crates/saidso/README.md#option-d--claude-code-plugin).
+
 ## Use it
 
 ```sh

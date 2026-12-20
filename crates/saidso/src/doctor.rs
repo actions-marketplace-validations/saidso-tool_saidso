@@ -112,6 +112,7 @@ pub(crate) fn run(store: &Store) -> Result<(), String> {
     let mut checked: Vec<String> = Vec::new();
     let mut installed_any = false;
     let mut codex_installed = false;
+    let mut claude_settings_hooks = false;
     for loc in locations(&cwd) {
         let n = install::check_agent_hooks_installed(loc.agent, &loc.path);
         if n == 0 {
@@ -119,6 +120,7 @@ pub(crate) fn run(store: &Store) -> Result<(), String> {
         }
         installed_any = true;
         codex_installed |= loc.agent == Agent::Codex;
+        claude_settings_hooks |= loc.agent == Agent::Claude;
         let total = install::agent_hook_events(loc.agent).len();
         let where_ = format!("{}: {n}/{total} events in {}", loc.label, loc.path.display());
         if n < total {
@@ -132,6 +134,35 @@ pub(crate) fn run(store: &Store) -> Result<(), String> {
             }
             checked.push(bin.clone());
             check_binary(&mut r, Path::new(&bin), cli_version, &loc.fix);
+        }
+    }
+
+    // The Claude Code plugin: its hook script runs <data-dir>/bin/saidso, unless saidso's hooks are also in settings.
+    if let Some(settings) = install::plugin_settings_paths(&cwd)
+        .into_iter()
+        .find(|p| install::plugin_enabled(p))
+    {
+        installed_any = true;
+        if claude_settings_hooks {
+            r.note(&format!(
+                "the saidso Claude Code plugin is enabled in {}, but stays idle while saidso's hooks are in Claude \
+                 Code settings (checked above), so nothing runs twice",
+                settings.display()
+            ));
+        } else {
+            r.ok(&format!("Claude Code plugin: enabled in {}", settings.display()));
+            let bin = install::plugin_binary(store);
+            if checked.contains(&bin.to_string_lossy().to_string()) {
+                // Already checked through another agent's hooks.
+            } else if bin.is_file() {
+                check_binary(&mut r, &bin, cli_version, "the installer with --no-hooks");
+            } else {
+                r.fail(&format!(
+                    "the plugin's hook script can't find the saidso binary at {}; run the installer with \
+                     --no-hooks (see the README), or set SAIDSO_BIN",
+                    bin.display()
+                ));
+            }
         }
     }
 
