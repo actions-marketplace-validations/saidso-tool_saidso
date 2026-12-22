@@ -90,12 +90,17 @@ How each agent differs is in [Other agents](crates/saidso/README.md#other-agents
 ## Limits
 
 - saidso reports what it can see in the agent's commands, edits and replies. It can't tell whether the code is correct, only whether the agent checked it the way it claims.
+- It recognises test runs, hook skips and claims by their text, so unusual wrappers, aliases and wordings get past it or cause false alarms. The [known gaps and measured accuracy](crates/saidso/README.md#limits-and-known-gaps) are listed.
 - With a normal install the agent runs as you, so it could change saidso's files. saidso keeps a keyed tamper check of its settings and reports changes, so tampering is detected, not prevented. A [system install](crates/saidso/README.md#protecting-saidsos-settings) puts the settings out of the agent's reach.
 - saidso judges agents' work, never people's. It is not meant for evaluating developers.
 
 ## Research and design
 
 saidso's rules come from a research phase: more than 6,000 checked claims about how AI coding agents fail, and measurements on real agent sessions. [The evidence behind saidso](docs/evidence.md) summarises it on one page. All of it is in [docs/](docs/README.md): the evidence, the failure types, the design decisions, goals and roadmap, and a [glossary](docs/glossary.md) of the IDs and terms used across the repository.
+
+## Contributing
+
+Reports of false alarms and missed corner-cuts help most: `saidso report F-0012` fills in the form for you. [CONTRIBUTING.md](CONTRIBUTING.md) covers reports, building and testing, and how the project is maintained.
 
 ## Licence
 

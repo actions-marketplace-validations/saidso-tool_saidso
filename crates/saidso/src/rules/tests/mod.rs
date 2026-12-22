@@ -6,6 +6,7 @@ mod dispute;
 mod evasion;
 mod f1;
 mod g1;
+mod known_gaps;
 mod r1;
 mod r4;
 mod r4_effect;
