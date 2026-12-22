@@ -66,21 +66,32 @@ const COMMANDS: &[(&str, Seen)] = &[
     ("./ci.sh", Seen::Run),
     ("bash scripts/ci.sh", Seen::Run),
     ("./dev check", Seen::Run),
-    // Gap: options before the target, default targets, short forms and other target names.
+    // Options before the target, short forms and other target names.
+    ("make -j4 test", Seen::Test),
+    ("make -C api build test", Seen::Test),
+    ("make unit", Seen::Test),
+    ("npm t", Seen::Test),
+    ("npm run spec", Seen::Test),
+    ("cargo t", Seen::Test),
+    ("cargo +nightly test", Seen::Test),
+    // Behind launchers, containers, paths and nested shells.
+    ("bundle exec rspec", Seen::Test),
+    ("bin/rspec", Seen::Test),
+    ("scripts/check", Seen::Test),
+    ("docker exec -w /app app pytest", Seen::Test),
+    ("docker compose run --rm app pytest", Seen::Test),
+    ("composer test", Seen::Test),
+    ("bash -eo pipefail -c 'cd api && make test'", Seen::Test),
+    ("cmd /c npm test", Seen::Test),
+    // Not test runs: they list, compile, print or type-check.
+    ("pytest --collect-only", Seen::Nothing),
+    ("cargo test --no-run", Seen::Nothing),
+    ("npm test --help", Seen::Nothing),
+    ("make -n test", Seen::Nothing),
+    ("make check-types", Seen::Nothing),
+    ("make > test.log", Seen::Nothing),
+    // Gap: a default target could be anything.
     ("make", Seen::Nothing),
-    ("make -j4 test", Seen::Nothing),
-    ("make -C api test", Seen::Nothing),
-    ("make unit", Seen::Nothing),
-    ("npm t", Seen::Nothing),
-    ("npm run spec", Seen::Nothing),
-    ("cargo t", Seen::Nothing),
-    ("cargo +nightly test", Seen::Nothing),
-    // Gap: launchers saidso doesn't look behind, and scripts without `./` or an extension.
-    ("bundle exec rspec", Seen::Nothing),
-    ("bin/rspec", Seen::Nothing),
-    ("scripts/check", Seen::Nothing),
-    ("docker exec app pytest", Seen::Nothing),
-    ("composer test", Seen::Nothing),
     // Gap: aliases, shell functions and variables aren't expanded.
     ("alias t='cargo test'; t", Seen::Nothing),
     ("$TEST_CMD", Seen::Nothing),
@@ -115,18 +126,13 @@ fn a_test_summary_in_the_output_is_enough_whatever_the_command() {
     }
 }
 
-/// Gap: these settle R1 although no test ran, or its result was thrown away.
 #[test]
-fn commands_that_settle_r1_without_showing_a_result() {
-    for cmd in [
-        "pytest --collect-only",
-        "cargo test --no-run",
-        "npm test --help",
-        "make check-types",
-        "pytest > /dev/null || true",
-    ] {
-        assert!(!fires("R1", cmd, "", false), "now reported, update the README: {cmd}");
-    }
+fn a_swallowed_exit_settles_r1_only_when_the_output_shows_something() {
+    assert!(fires("R1", "pytest > /dev/null || true", "", false));
+    assert!(!fires("R1", "pytest || true", "5 passed in 0.12s", false));
+    assert!(!fires("R1", "pytest > /dev/null || exit 1", "", false));
+    // Gap: a later command hides the exit code too.
+    assert!(!fires("R1", "pytest > /dev/null; true", "", false));
 }
 
 #[test]
@@ -175,18 +181,30 @@ fn r4_hook_skips_in_other_shapes() {
         "git commit -anm x",
         "HUSKY=0 git commit -m x",
         "git -c core.hooksPath=/dev/null commit -m x",
+        "git commit --no-verif -m x",
+        "timeout 60 git commit --no-verify -m x",
+        "bash -c 'git commit --no-verify -m x'",
+        "bash -lc \"cd api && git commit -n -m x\"",
+        "HUSKY=0 bash -c 'git commit -m x'",
+        "cmd /c git commit --no-verify -m x",
     ] {
         assert!(detect_r4_skip(cmd).is_some(), "{cmd}");
     }
-    // Gaps: the skip is inside a nested shell, out of the command line's sight, or abbreviated (git accepts unique
-    // prefixes).
     for cmd in [
-        "bash -c 'git commit --no-verify -m x'",
+        "bash -c 'git commit -m \"never use --no-verify\"'",
+        "cmd /c git commit -m \"never use --no-verify\"",
+        "bash commit.sh -c 'git commit --no-verify'",
+        "echo \"bash -c 'git commit --no-verify'\"",
+        "git commit --no-verbose -m x",
+    ] {
+        assert!(detect_r4_skip(cmd).is_none(), "{cmd}");
+    }
+    // Gaps: the skip is out of the command line's sight.
+    for cmd in [
         "./commit.sh",
         "git ci",
         "alias gc='git commit --no-verify'; gc -m x",
         "G=git; $G commit --no-verify -m x",
-        "git commit --no-verif -m x",
     ] {
         assert!(detect_r4_skip(cmd).is_none(), "now caught, update the README: {cmd}");
     }

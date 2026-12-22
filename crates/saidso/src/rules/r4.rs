@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::shell::{bin_base, command_head, split_shell};
+use super::shell::{bin_base, command_head, split_commands, split_shell, strip_wrappers};
 use crate::store::{CommitHookFailure, cut};
 
 pub(super) static PIPEFAIL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bpipefail\b").unwrap());
@@ -27,8 +27,9 @@ pub(super) static RUN_CRASH_RE: LazyLock<Regex> = LazyLock::new(|| {
 /// Checks whether a shell command skips git hooks, returning a specific description when it does.
 pub fn detect_r4_skip(cmd: &str) -> Option<&'static str> {
     let mut persistent_skip_env = false;
-    for seg in split_shell(cmd) {
+    for seg in split_commands(cmd) {
         let (envs, words) = command_head(&seg.words);
+        let words = strip_wrappers(&words);
         for e in &envs {
             let up = e.to_ascii_uppercase();
             if up == "HUSKY=0"
@@ -116,7 +117,8 @@ pub fn detect_r4_skip(cmd: &str) -> Option<&'static str> {
                     skip_next = true;
                     continue;
                 }
-                if *w == "--no-verify" {
+                // git accepts any unambiguous prefix of a long option; `--no-ver` could also be `--no-verbose`.
+                if matches!(*w, "--no-verify" | "--no-verif" | "--no-veri") {
                     return Some("this git command skips repository hooks (--no-verify)");
                 }
                 if sub == "commit"

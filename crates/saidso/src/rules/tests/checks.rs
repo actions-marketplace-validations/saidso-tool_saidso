@@ -15,6 +15,21 @@ fn arguments_that_mention_tests_or_paths_are_not_checks() {
         "grep -n missing tests/test_app.py",
         "git add tests/test_app.py",
         "cat > run_tests.sh <<EOF\npytest -q\nEOF",
+        "bash -c 'cat tests/test_app.py'",
+        "ls bin/test",
+        "docker build -t test .",
+        "docker run --name test postgres",
+        "docker exec app ls tests/test_app.py",
+        "docker logs test",
+        "make -C test build",
+        "make TARGET=test build",
+        "make unit-docs",
+        "cargo tree",
+        "cargo +nightly test --no-run",
+        "npm run units-convert",
+        "npm install -w test",
+        "bundle exec rake db:migrate",
+        "composer require phpunit/phpunit",
     ] {
         let s = analyze_command_execution(cmd, "", Exit::Ok, &[]);
         assert!(!s.is_test_cmd, "{cmd} counted as a test");

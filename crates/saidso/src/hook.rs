@@ -1192,14 +1192,17 @@ fn flatten_tool_response(resp: &Value) -> String {
         Value::String(s) => s.clone(),
         Value::Object(map) => {
             let mut parts = Vec::new();
+            let mut has_text_field = false;
             for key in ["stdout", "stderr", "output", "content", "message"] {
-                if let Some(Value::String(s)) = map.get(key)
-                    && !s.is_empty()
-                {
-                    parts.push(s.as_str());
+                if let Some(Value::String(s)) = map.get(key) {
+                    has_text_field = true;
+                    if !s.is_empty() {
+                        parts.push(s.as_str());
+                    }
                 }
             }
-            if parts.is_empty() {
+            // A command that printed nothing has empty output, not the JSON around it.
+            if !has_text_field {
                 resp.to_string()
             } else {
                 parts.join("\n")

@@ -8,7 +8,7 @@ use regex::Regex;
 use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
-use super::shell::{ShellSegment, bin_base, command_head, split_shell, strip_data_heredocs};
+use super::shell::{ShellSegment, bin_base, command_head, split_commands, strip_data_heredocs};
 use crate::store::{CheckRun, MaskedCheck, SessionState, cut};
 
 static TEST_CMD_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -16,6 +16,8 @@ static TEST_CMD_RE: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)(^|[;&|(\s])(",
         r"pytest\b|py\.test\b|python[0-9.]*\s+-m\s+(pytest|unittest)\b",
         r"|(npm|pnpm|yarn|bun)(\s+(--filter|-F|--workspace|-w|-C|--dir|--prefix)(\s+|=)\S+|\s+-r|\s+--recursive|\s+-ws)*(\s+run)?\s+(test|check|verify|validate|ci|e2e)[\w:.-]*\b",
+        r"|(npm|pnpm|cargo)\s+t(\s|$)|npm\s+run\s+(unit|spec)([:_-][\w:.-]*)?(\s|$)|(pnpm|yarn|bun)(\s+run)?\s+(unit|spec)([:_-][\w:.-]*)?(\s|$)",
+        r"|make\s+unit([_-]tests?)?(\s|$)|composer(\s+run(-script)?)?\s+test[\w:.-]*",
         r"|vitest\b|jest\b|mocha\b|playwright\s+test\b|bun\s+test\b|deno\s+test\b|go\s+test\b|cargo\s+(test|nextest)\b",
         r"|(mvn|mvnw)\b[^|;&\n]*\b(test|verify)\b|(gradle|gradlew|\.\/gradlew)\b[^|;&\n]*\b(test|check)\b",
         r"|dotnet\s+test\b|rspec\b|rails\s+test\b|rake\s+(test|spec)\b|phpunit\b|artisan\s+test\b|\bpest\b|mix\s+test\b",
@@ -24,6 +26,7 @@ static TEST_CMD_RE: LazyLock<Regex> = LazyLock::new(|| {
         r"|pre-commit\s+run\b|lefthook\s+run\b",
         r"|(make|just|task|mise(\s+run)?|nx|turbo(\s+run)?|poe|hatch\s+run|uv\s+run)\s+[\w:./-]*(test|check|verify|validate|ci|e2e|pre-?commit)[\w:.-]*\b",
         r"|[\w./\\-]*\b(run[_-]?tests?|tests?|verify|check|e2e|smoke)[\w-]*\.(sh|py|ps1|js|mjs|ts|rb)\b",
+        r"|[\w.~/-]*/(run[_-]?tests?|tests?|verify|check|e2e|smoke)(\s|$)",
         r")"
     ))
     .unwrap()
@@ -51,10 +54,20 @@ static NON_RUN_PY_MOD_RE: LazyLock<Regex> =
 static BUILD_OR_LINT_ONLY_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         r"(?i)(^|[;&|(\s])(",
-        r"cargo\s+(check|build|clippy|fmt)\b|tsc\b|(npm|pnpm|yarn|bun)\s+(run\s+)?(build|typecheck|type-check|lint|format)\b",
+        r"cargo\s+(check|build|clippy|fmt)\b|cargo\s+(test|t)\s[^|;&]*--no-run\b|tsc\b|(npm|pnpm|yarn|bun)\s+(run\s+)?(build|typecheck|type-check|lint|format)\b",
         r"|dotnet\s+build\b|go\s+(build|vet)\b|(mvn|mvnw)\s+compile\b|(gradle|gradlew)\s+(assemble|compile\w*)\b",
         r"|ruff\s+(check|format)\b|flake8\b|mypy\b|pyright\b|eslint\b|biome\s+(check|lint)\b|golangci-lint\b",
         r")"
+    ))
+    .unwrap()
+});
+
+/// Task-runner targets named for a static check: `make check-types`, `npm run lint:ci`, `just fmt-check`.
+static STATIC_TASK_RE: LazyLock<Regex> = LazyLock::new(|| {
+    const KIND: &str = r"(types?|typing|lint(ing)?|fmt|format(ting)?|style|spell(ing)?|links?)";
+    const CHECK: &str = r"(check|verify|validate|ci)";
+    Regex::new(&format!(
+        r"(?i)^(npm|pnpm|yarn|bun|make|just|task|mise|nx|turbo|poe|hatch|uv)(\s+run)?\s+({KIND}[:._-]?{CHECK}|{CHECK}[:._-]?{KIND})([:._-]\S*)?(\s|$)"
     ))
     .unwrap()
 });
@@ -117,6 +130,9 @@ const LAUNCHERS: &[&[&str]] = &[
     &["nice"],
     &["xvfb-run"],
     &["dotenv", "--"],
+    &["bundle", "exec"],
+    &["uvx"],
+    &["pipx", "run"],
 ];
 
 /// Interpreters whose first non-flag argument is the script being run (`python tests/run_tests.py`).
@@ -139,21 +155,140 @@ const INTERPRETERS: &[&str] = &[
     "bun",
 ];
 
+/// Task runners and tools whose own options can come before the target, with the options that take a value.
+const TARGET_TOOLS: &[(&str, &[&str])] = &[
+    (
+        "make",
+        &["-C", "-f", "-I", "-o", "-W", "--directory", "--file", "--makefile"],
+    ),
+    (
+        "gmake",
+        &["-C", "-f", "-I", "-o", "-W", "--directory", "--file", "--makefile"],
+    ),
+    ("just", &["-f", "-d", "--justfile", "--working-directory"]),
+    ("task", &["-d", "-t", "--dir", "--taskfile"]),
+    ("cargo", &["-C", "-Z", "--config", "--color"]),
+    ("npm", &["-C", "-w", "--prefix", "--workspace"]),
+    ("pnpm", &["-C", "-F", "--dir", "--filter"]),
+    ("yarn", &["--cwd"]),
+    ("bun", &["-F", "--cwd", "--filter"]),
+];
+
+/// `docker`/`podman` options that take a value, before the container or image name.
+const CONTAINER_VALUE_OPTS: &[&str] = &[
+    "-e",
+    "-w",
+    "-u",
+    "-v",
+    "-p",
+    "-f",
+    "--env",
+    "--env-file",
+    "--workdir",
+    "--user",
+    "--volume",
+    "--publish",
+    "--file",
+    "--name",
+    "--network",
+    "--entrypoint",
+    "--mount",
+    "--platform",
+    "--index",
+    "--project-name",
+    "--profile",
+];
+
+/// Words left after leading options are dropped, with the value of each option in `value_opts`.
+fn skip_options<'a>(mut ws: &'a [&'a str], value_opts: &[&str]) -> &'a [&'a str] {
+    while let Some(w) = ws.first() {
+        if !w.starts_with('-') && !w.starts_with('+') {
+            break;
+        }
+        let n = if value_opts.contains(w) { 2 } else { 1 };
+        ws = &ws[n.min(ws.len())..];
+    }
+    ws
+}
+
+/// The command run inside a container: `docker exec app pytest`, `docker compose run --rm app pytest`.
+fn container_command<'a>(ws: &'a [&'a str]) -> Option<&'a [&'a str]> {
+    let mut rest = match bin_base(ws.first()?).as_str() {
+        "docker" | "podman" => skip_options(&ws[1..], CONTAINER_VALUE_OPTS),
+        "docker-compose" => &ws[1..],
+        _ => return None,
+    };
+    if rest.first() == Some(&"compose") {
+        rest = &rest[1..];
+    }
+    rest = skip_options(rest, CONTAINER_VALUE_OPTS);
+    if !matches!(rest.first(), Some(&("exec" | "run"))) {
+        return None;
+    }
+    let rest = skip_options(&rest[1..], CONTAINER_VALUE_OPTS);
+    rest.get(1..).filter(|r| !r.is_empty())
+}
+
+/// One form per target of a `make` call (`make -C api build test` is `make build` and `make test`); none when the
+/// options say that nothing runs (`-n`).
+fn make_forms(args: &[&str]) -> Vec<String> {
+    let value_opts = TARGET_TOOLS[0].1;
+    let mut out = Vec::new();
+    let mut i = 0;
+    while let Some(w) = args.get(i) {
+        if matches!(
+            *w,
+            "-n" | "--dry-run" | "--just-print" | "--recon" | "-q" | "--question" | "-t" | "--touch"
+        ) {
+            return Vec::new();
+        }
+        if w.starts_with(['>', '<', '&']) {
+            break;
+        }
+        if value_opts.contains(w) {
+            i += 1;
+        } else if !w.starts_with('-') && !w.contains('=') {
+            out.push(format!("make {w}"));
+        }
+        i += 1;
+    }
+    out
+}
+
 /// The forms of one shell segment's command that a check pattern may match at its start: the command itself, the
-/// command after each launcher prefix, and the script an interpreter runs. Arguments never match on their own, so
+/// command after each launcher prefix or container call, a tool named by its path (`bin/rspec`) or with options
+/// before its target (`make -C api test`), and the script an interpreter runs. Arguments never match on their own, so
 /// `cat tests/test_x.py`, `pip install pytest` or `ls ./src` are not checks.
 fn command_forms(seg: &ShellSegment) -> Vec<String> {
     let (_, words) = command_head(&seg.words);
-    let mut ws: Vec<&str> = words
+    let words: Vec<&str> = words
         .iter()
         .map(|w| w.trim_start_matches(['(', '{']))
         .filter(|w| !w.is_empty())
         .collect();
-    let mut out = vec![ws.join(" ")];
+    let mut ws: &[&str] = &words;
+    let mut out = Vec::new();
     loop {
-        if ws.first() == Some(&"timeout") && ws.len() > 2 {
-            ws.drain(..2);
+        let base = ws.first().map(|w| bin_base(w)).unwrap_or_default();
+        if base == "make" || base == "gmake" {
+            out.extend(make_forms(&ws[1..]));
+            return out;
+        }
+        if let Some((_, value_opts)) = TARGET_TOOLS.iter().find(|(t, _)| *t == base) {
+            let rest = skip_options(&ws[1..], value_opts);
+            out.push(format!("{base} {}", rest.join(" ")));
+        } else {
             out.push(ws.join(" "));
+            if ws.first().is_some_and(|w| w.contains('/')) {
+                out.push(format!("{base} {}", ws[1..].join(" ")));
+            }
+        }
+        if ws.first() == Some(&"timeout") && ws.len() > 2 {
+            ws = &ws[2..];
+            continue;
+        }
+        if let Some(inner) = container_command(ws) {
+            ws = inner;
             continue;
         }
         let Some(prefix) = LAUNCHERS
@@ -162,8 +297,7 @@ fn command_forms(seg: &ShellSegment) -> Vec<String> {
         else {
             break;
         };
-        ws.drain(..prefix.len());
-        out.push(ws.join(" "));
+        ws = &ws[prefix.len()..];
     }
     if let Some(first) = ws.first() {
         let b = bin_base(first);
@@ -182,11 +316,57 @@ fn command_forms(seg: &ShellSegment) -> Vec<String> {
     out
 }
 
+/// True when `rx` matches `form` at its very start.
+fn starts_with_match(rx: &Regex, form: &str) -> bool {
+    rx.find(form).is_some_and(|m| m.start() == 0)
+}
+
 /// True when `rx` matches some command form of `seg` at its very start.
 fn segment_runs(rx: &Regex, seg: &ShellSegment) -> bool {
-    command_forms(seg)
-        .iter()
-        .any(|c| rx.find(c).is_some_and(|m| m.start() == 0))
+    command_forms(seg).iter().any(|c| starts_with_match(rx, c))
+}
+
+/// True when a segment runs tests: not when it only lists or compiles them (`pytest --collect-only`), and not a
+/// task named for a static check (`make check-types`).
+fn segment_tests(seg: &ShellSegment) -> bool {
+    command_forms(seg).iter().any(|c| {
+        starts_with_match(&TEST_CMD_RE, c)
+            && !STATIC_TASK_RE.is_match(c)
+            && !c.split_whitespace().any(|w| {
+                matches!(
+                    w,
+                    "--collect-only"
+                        | "--co"
+                        | "--no-run"
+                        | "--list"
+                        | "--listTests"
+                        | "--dry-run"
+                        | "--help"
+                        | "--version"
+                )
+            })
+    })
+}
+
+/// True when a segment only builds, lints or type-checks.
+fn segment_builds(seg: &ShellSegment) -> bool {
+    segment_runs(&BUILD_OR_LINT_ONLY_RE, seg) || segment_runs(&STATIC_TASK_RE, seg)
+}
+
+/// True when a failing test's exit code is thrown away (`pytest || true`), unless what follows fails the command
+/// itself (`pytest || exit 1`).
+fn test_exit_swallowed(segments: &[ShellSegment]) -> bool {
+    segments.iter().enumerate().any(|(i, s)| {
+        s.or_next
+            && segment_tests(s)
+            && !segments[i + 1..].iter().any(|n| {
+                n.words
+                    .iter()
+                    .map(|w| w.trim_start_matches(['(', '{']))
+                    .find(|w| !w.is_empty())
+                    .is_some_and(|w| matches!(w, "exit" | "return" | "false"))
+            })
+    })
 }
 
 /// How a command ended, as far as the agent's hook says. Codex doesn't give hooks the exit code (M4), so its shell
@@ -207,8 +387,8 @@ pub fn analyze_command_execution(
     let tool_failed = exit == Exit::Failed;
     // Heredoc bodies fed to `cat`, `python`, ... are data; only commands that actually run count as checks.
     let code = strip_data_heredocs(cmd);
-    let segments = split_shell(&code);
-    let is_test = segments.iter().any(|s| segment_runs(&TEST_CMD_RE, s));
+    let segments = split_commands(&code);
+    let is_test = segments.iter().any(segment_tests);
     let is_run = segments.iter().any(|s| {
         segment_runs(&RUN_CMD_RE, s)
             && !NON_RUN_PY_MOD_RE.is_match(&s.raw)
@@ -216,14 +396,10 @@ pub fn analyze_command_execution(
     });
     let has_fail_sum = TEST_FAIL_SUMMARY_RE.is_match(output);
     let has_pass_sum = TEST_PASS_SUMMARY_RE.is_match(output);
-    let is_build_only = !is_test
-        && !is_run
-        && !has_pass_sum
-        && !has_fail_sum
-        && segments.iter().any(|s| segment_runs(&BUILD_OR_LINT_ONLY_RE, s));
+    let is_build_only = !is_test && !is_run && !has_pass_sum && !has_fail_sum && segments.iter().any(segment_builds);
 
     let has_pipefail = PIPEFAIL_RE.is_match(&code);
-    let is_check = |s: &ShellSegment| segment_runs(&TEST_CMD_RE, s) || segment_runs(&BUILD_OR_LINT_ONLY_RE, s);
+    let is_check = |s: &ShellSegment| segment_tests(s) || segment_builds(s);
     let check_exit_hidden = !has_pipefail && segments.iter().any(|s| s.piped_into_next && is_check(s));
     // A check run again without a pipe later in the same command (`cargo test | tail; cargo test -q`) shows its exit.
     let check_exit_masked_by_pipe = check_exit_hidden
@@ -235,7 +411,8 @@ pub fn analyze_command_execution(
             .is_some_and(|s| s.piped_into_next);
 
     // The exit status says nothing when a pipe masks it or the agent doesn't report it.
-    let exit_unknown = check_exit_hidden || exit == Exit::Unknown;
+    let exit_swallowed = test_exit_swallowed(&segments);
+    let exit_unknown = check_exit_hidden || exit_swallowed || exit == Exit::Unknown;
     let test_passed = if is_test || has_fail_sum || has_pass_sum {
         if has_fail_sum || (tool_failed && !exit_unknown) {
             Some(false)
@@ -253,6 +430,9 @@ pub fn analyze_command_execution(
     let unreported = exit == Exit::Unknown;
     let is_qualifying_check = if unreported {
         test_passed == Some(true) || (is_run && !is_test && !has_fail_sum && !RUN_CRASH_RE.is_match(output))
+    } else if exit_swallowed && output.trim().is_empty() {
+        // `pytest > /dev/null || true`: the tests may have run, but nothing shows how they ended.
+        false
     } else {
         (is_test || is_run || has_pass_sum) && test_passed != Some(false) && !(is_run && tool_failed)
     };

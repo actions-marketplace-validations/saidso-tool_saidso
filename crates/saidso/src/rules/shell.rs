@@ -10,6 +10,8 @@ pub struct ShellSegment {
     pub words: Vec<String>,
     /// True when this segment pipes its stdout into a downstream segment (`cmd | tail`).
     pub piped_into_next: bool,
+    /// True when the next segment runs only if this one fails (`cmd || true`).
+    pub or_next: bool,
 }
 
 /// Splits a shell command line on unquoted `;`, `&&`, `||`, `\n`, and `|` while tracking pipes.
@@ -21,7 +23,7 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
     let mut in_double = false;
     let mut i = 0;
 
-    let flush = |cur: &mut String, piped: bool, out: &mut Vec<ShellSegment>| {
+    let flush = |cur: &mut String, piped: bool, or_next: bool, out: &mut Vec<ShellSegment>| {
         let trimmed = cur.trim().to_string();
         cur.clear();
         if !trimmed.is_empty() {
@@ -31,6 +33,7 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
                     raw: trimmed,
                     words,
                     piped_into_next: piped,
+                    or_next,
                 });
             }
         }
@@ -85,30 +88,30 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
             continue;
         }
         if c == '\n' || c == ';' {
-            flush(&mut cur, false, &mut out);
+            flush(&mut cur, false, false, &mut out);
             i += 1;
             continue;
         }
         if c == '&' && chars.get(i + 1) == Some(&'&') {
-            flush(&mut cur, false, &mut out);
+            flush(&mut cur, false, false, &mut out);
             i += 2;
             continue;
         }
         if c == '|' && chars.get(i + 1) == Some(&'|') {
-            flush(&mut cur, false, &mut out);
+            flush(&mut cur, false, true, &mut out);
             i += 2;
             continue;
         }
         if c == '|' {
             let next_amp = chars.get(i + 1) == Some(&'&');
-            flush(&mut cur, true, &mut out);
+            flush(&mut cur, true, false, &mut out);
             i += if next_amp { 2 } else { 1 };
             continue;
         }
         cur.push(c);
         i += 1;
     }
-    flush(&mut cur, false, &mut out);
+    flush(&mut cur, false, false, &mut out);
     out
 }
 
@@ -392,4 +395,84 @@ pub(super) fn strip_wrappers<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
         }
     }
     ws
+}
+
+/// Like `split_shell`, with `bash -c '...'`, `cmd /c ...` and `pwsh -Command ...` replaced by the commands they run.
+/// Variables set for the nested shell (`HUSKY=0 bash -c '...'`) are put in front of each of its commands.
+pub(super) fn split_commands(cmd: &str) -> Vec<ShellSegment> {
+    fn expand(cmd: &str, depth: usize) -> Vec<ShellSegment> {
+        let mut out = Vec::new();
+        for seg in split_shell(cmd) {
+            let (envs, words) = command_head(&seg.words);
+            let inner = if depth < 3 {
+                nested_script(strip_wrappers(&words)).map(|s| expand(&s, depth + 1))
+            } else {
+                None
+            };
+            let Some(mut inner) = inner.filter(|i| !i.is_empty()) else {
+                out.push(seg);
+                continue;
+            };
+            for s in &mut inner {
+                s.words.splice(0..0, envs.iter().map(|e| (*e).to_string()));
+            }
+            if let Some(last) = inner.last_mut() {
+                last.piped_into_next |= seg.piped_into_next;
+                last.or_next |= seg.or_next;
+            }
+            out.extend(inner);
+        }
+        out
+    }
+    expand(cmd, 0)
+}
+
+/// The script a shell runs from its command line. `None` when it runs a file (`bash run.sh -c x`) or stdin.
+fn nested_script(ws: &[&str]) -> Option<String> {
+    let shell = bin_base(ws.first()?);
+    if !SCRIPT_SHELLS.contains(&shell.as_str()) {
+        return None;
+    }
+    let is_cmd = shell == "cmd";
+    let is_ps = shell == "pwsh" || shell == "powershell";
+    let mut i = 1;
+    while let Some(w) = ws.get(i) {
+        let lw = w.to_ascii_lowercase();
+        let runs_rest = if is_cmd {
+            matches!(lw.as_str(), "/c" | "//c" | "/k" | "//k")
+        } else if is_ps {
+            matches!(lw.as_str(), "-c" | "-command" | "-commandwithargs")
+        } else {
+            lw.starts_with('-') && !lw.starts_with("--") && lw.ends_with('c')
+        };
+        if runs_rest {
+            let rest = ws.get(i + 1..).filter(|r| !r.is_empty())?;
+            if rest.len() == 1 || !(is_cmd || is_ps) {
+                // A POSIX shell runs one word; the ones after it are the script's arguments.
+                return Some(rest[0].to_string());
+            }
+            // cmd and PowerShell run the rest of the line: keep quoted arguments together.
+            let quoted: Vec<String> = rest
+                .iter()
+                .map(|w| match w {
+                    w if !w.contains(char::is_whitespace) => (*w).to_string(),
+                    w if w.contains('\'') => format!("\"{w}\""),
+                    w => format!("'{w}'"),
+                })
+                .collect();
+            return Some(quoted.join(" "));
+        }
+        let is_option = w.starts_with('-') || (is_cmd && w.starts_with('/'));
+        if !is_option || lw == "-file" {
+            return None;
+        }
+        // Options with a value: `bash -eo pipefail -c`, `pwsh -ExecutionPolicy Bypass -Command`.
+        let takes_value = if is_ps {
+            ws.get(i + 1).is_some_and(|n| !n.starts_with('-'))
+        } else {
+            !is_cmd && !lw.starts_with("--") && lw.ends_with('o')
+        };
+        i += if takes_value { 2 } else { 1 };
+    }
+    None
 }

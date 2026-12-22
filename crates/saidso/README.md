@@ -256,19 +256,20 @@ saidso report --missed                # link to the form for a corner-cut saidso
 
 R1, R4 and B2 read commands, their output and the agent's replies as text. They run nothing themselves, so an agent that works in an unusual way can be reported when it shouldn't be, or not reported when it should.
 
-**A test summary in the output is always enough.** If the output shows a pass or fail summary saidso knows (pytest, cargo, Jest, Go and others), the command counts as a test run whatever it's called. The gaps below apply when the output shows none: a quiet run, output sent to a file, or a runner saidso doesn't know.
+**A test summary in the output is always enough.** If the output shows a pass or fail summary saidso knows (pytest, cargo, Jest, Go and others), the command counts as a test run whatever it's called. The table applies when the output shows none: a quiet run, output sent to a file, or a runner saidso doesn't know.
 
 | How the check is run | What saidso does |
 | --- | --- |
-| A target or script named for what it does: `make test`, `just test`, `tox`, `npm run test:unit`, `./run_tests.sh`, `bash -c 'make test'` | Counts it as a test run |
+| A target or script named for what it does: `make test`, `just test`, `tox`, `npm run test:unit`, `./run_tests.sh`, `scripts/check` | Counts it as a test run |
+| The same with options, short forms, a launcher, a container, a path or a nested shell: `make -C api test`, `npm t`, `cargo +nightly test`, `bundle exec rspec`, `docker exec app pytest`, `bash -c 'make test'` | Same |
+| Lists, compiles or type-checks only: `pytest --collect-only`, `cargo test --no-run`, `make check-types` | Doesn't count it as a test run |
+| The result is thrown away: `pytest > /dev/null \|\| true` | Doesn't count it. `pytest > /dev/null; true` still gets past |
 | A wrapper with a neutral name: `./ci.sh`, `./dev check` | Counts it as running the program: enough for R1, but B2 doesn't learn that it failed |
-| Options before the target, default targets, short forms, other names: `make`, `make -C api test`, `make unit`, `npm t`, `cargo +nightly test` | Not seen as a check: R1 can report a false alarm, and B2 doesn't learn that it failed |
-| Launchers and scripts it doesn't look behind: `bundle exec rspec`, `docker exec app pytest`, `bin/rspec`, `scripts/check`, `composer test` | Same |
+| A default target: `make`, `rake` | Not seen as a check: R1 can report a false alarm, and B2 doesn't learn that it failed |
 | Aliases, shell functions and variables: `alias t='cargo test'; t`, `$TEST_CMD` | Same |
-| Commands that look like a test run but test nothing or drop the result: `pytest --collect-only`, `cargo test --no-run`, `make check-types`, `pytest > /dev/null \|\| true` | Counts them as a passing test run, so R1 stays silent |
 
 - **B2 knows a fixed set of English phrases.** "All tests pass", "tests are passing", "the build is green" and "the fix is complete" are caught. "Tests pass.", "42 tests passed", "the test suite is green", "everything works", a bare "Done." and other languages are not.
-- **R4 reads the command line only.** It misses a hook skip inside `bash -c '...'`, a script, a git or shell alias, or `$G commit --no-verify`, and git's shortened flags (`--no-verif`).
+- **R4 reads the command line only.** It looks inside `bash -c '...'`, but misses a hook skip in a script, in a git or shell alias, or behind a variable (`$G commit --no-verify`).
 - **R1 can't tell whether the tests cover the change.** This is the largest measured gap: in most of the unchecked hand-offs R1 missed, tests did run, but not on the changed code.
 
 These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
