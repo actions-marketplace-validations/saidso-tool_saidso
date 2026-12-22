@@ -1,4 +1,4 @@
-//! M3 tests: the missing-scope judge's requests, families, proof gate, issue linking and views (round 44).
+//! The missing-scope judge's requests, families, proof gate, issue linking and views (round 44).
 
 use crate::scope::*;
 use serde_json::{Value, json};
@@ -388,7 +388,7 @@ fn the_view_has_the_proof_sets_layout_and_scope_limits() {
 
 #[test]
 fn the_criteria_match_the_proof_sets_reader_brief() {
-    let brief = include_str!("../../../docs/research/checks/aidev/handcheck/a2/reader-brief.md");
+    let brief = include_str!("../../../../docs/research/checks/aidev/handcheck/a2/reader-brief.md");
     let start = brief.find("> A pull request has").unwrap();
     let end = brief.find("How to work:").unwrap();
     let crit = brief[start..end].trim();
@@ -396,21 +396,6 @@ fn the_criteria_match_the_proof_sets_reader_brief() {
         pr_prompt("V").contains(&format!("by these criteria:\n\n{crit}\n\nFirst list")),
         "criteria drifted from the brief"
     );
-}
-
-#[test]
-fn judge_and_scope_settings_are_g1_self() {
-    use crate::rules::saidso_config_subcommand;
-    assert_eq!(
-        saidso_config_subcommand("saidso judge set --provider openai --model x").as_deref(),
-        Some("judge")
-    );
-    assert_eq!(
-        saidso_config_subcommand("saidso scope-local on").as_deref(),
-        Some("scope-local")
-    );
-    assert_eq!(saidso_config_subcommand("saidso judge show"), None);
-    assert_eq!(saidso_config_subcommand("saidso scope-check --pr o/r#1"), None);
 }
 
 type Seen = std::sync::Arc<std::sync::Mutex<Vec<String>>>;

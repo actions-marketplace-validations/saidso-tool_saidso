@@ -33,6 +33,8 @@ mod r4;
 mod r4_effect;
 mod r5;
 mod shell;
+#[cfg(test)]
+mod tests;
 
 pub use b2::evaluate_b2_done_contradiction;
 pub use checks::{Exit, analyze_command_execution, apply_post_command_state, is_browser_verification_tool};
