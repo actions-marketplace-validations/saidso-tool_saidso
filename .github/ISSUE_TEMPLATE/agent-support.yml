@@ -1,0 +1,49 @@
+name: Agent support
+description: Tell us how saidso works with Codex, Copilot, Cursor or another agent, good or bad.
+title: "Agent support: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports that everything works are welcome too: Copilot and Cursor support was built from their hook docs and hasn't been tried against the products yet.
+
+        This form is public. Remove anything from your session you don't want to share.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: Cursor 2.0.0, or Copilot CLI with its version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: saidso version and OS
+      description: "`saidso --version`"
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked?
+      description: Tick what you saw work. Leave the rest empty and describe it below.
+      options:
+        - label: "`saidso install --agent …` and `saidso doctor` ran without problems"
+        - label: "The hooks ran: `Sessions watched` in `saidso status` went up"
+        - label: A finding was recorded (`saidso findings`)
+        - label: The finding's message reached you or the agent
+        - label: A blocked command was stopped (after `saidso block enable`)
+        - label: "`saidso allow once F-…` let the blocked command through"
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what saidso or the agent did instead. For an agent saidso doesn't support yet, link its hook documentation.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `saidso doctor` (optional)
+      render: text
