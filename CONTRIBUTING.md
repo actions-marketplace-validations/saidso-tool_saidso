@@ -25,6 +25,8 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 
 CI runs the same checks on every pull request, with the tests on Linux, macOS and Windows. On Linux it tests the whole workspace, including the research tools, which takes longer to build.
 
+saidso also runs on this repository: CI installs the build from your pull request and checks that its hook reports and blocks, and [saidso.yml](.github/workflows/saidso.yml) runs the released missing-scope check on agents' pull requests. That check is report-only, and is skipped on pull requests from forks.
+
 ## Where things are
 
 | Path | What it holds |
