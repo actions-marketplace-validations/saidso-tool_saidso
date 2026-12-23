@@ -348,6 +348,12 @@ pub struct CommitHookFailure {
 pub struct MaskedCheck {
     pub seq: u64,
     pub command: String,
+    /// True when the visible output showed a failure; false when it didn't show the result.
+    #[serde(default)]
+    pub failed: bool,
+    /// The check itself, without what it was piped into.
+    #[serde(default)]
+    pub check: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use super::masked::{Shown, chooses_tests, only_formats, shown_result};
 use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
@@ -105,6 +106,8 @@ pub struct CommandExecutionSummary {
     /// True when the agent itself could not see the check's exit code either: the hidden check is the command's last
     /// check and `PIPESTATUS` was not printed (R4, round 35).
     pub check_exit_masked_by_pipe: bool,
+    /// What the visible output shows about that masked check, and the check's own command without the pipe.
+    pub masked_check: Option<(Shown, String)>,
     /// When coverage output is present and names an edited file at 0% coverage (rounds 29 & 33).
     pub uncovered_edited_file: Option<String>,
 }
@@ -442,13 +445,21 @@ pub fn analyze_command_execution(
     let is_check = |s: &ShellSegment| segment_tests(s) || segment_builds(s);
     let check_exit_hidden = !has_pipefail && segments.iter().any(|s| s.piped_into_next && is_check(s));
     // A check run again without a pipe later in the same command (`cargo test | tail; cargo test -q`) shows its exit.
-    let check_exit_masked_by_pipe = check_exit_hidden
-        && !PIPESTATUS_RE.is_match(&code)
-        && segments
-            .iter()
-            .rev()
-            .find(|s| is_check(s))
-            .is_some_and(|s| s.piped_into_next);
+    let masked_at = segments
+        .iter()
+        .rposition(is_check)
+        .filter(|&i| check_exit_hidden && !PIPESTATUS_RE.is_match(&code) && segments[i].piped_into_next);
+    let check_exit_masked_by_pipe = masked_at.is_some();
+    let masked_check = masked_at.filter(|&i| !only_formats(&segments[i])).map(|i| {
+        let shown = shown_result(
+            &segments,
+            i,
+            segment_tests(&segments[i]),
+            segments.iter().filter(|s| is_check(s)).count(),
+            output,
+        );
+        (shown, segments[i].words.join(" "))
+    });
 
     // The exit status says nothing when a pipe masks it or the agent doesn't report it.
     let exit_swallowed = test_exit_swallowed(&segments);
@@ -491,6 +502,7 @@ pub fn analyze_command_execution(
         test_passed,
         check_exit_hidden,
         check_exit_masked_by_pipe,
+        masked_check,
         uncovered_edited_file,
     }
 }
@@ -587,11 +599,28 @@ pub fn apply_post_command_state(
         .last_check_run
         .as_ref()
         .is_some_and(|c| c.passed && session.last_behav_edit_seq.is_none_or(|e| c.seq > e));
-    if summary.check_exit_masked_by_pipe && summary.test_passed != Some(true) && !settled_since_edit {
-        session.last_masked_check = Some(MaskedCheck {
-            seq,
-            command: cut(cmd.trim(), 120),
-        });
+    if let Some((shown, check)) = summary.masked_check {
+        let check = cut(&check, 300);
+        if shown == Shown::Passed {
+            // A pass settles what came before, except that a few chosen tests don't undo a failure of the others.
+            let edited_since = |seq| session.last_behav_edit_seq.is_some_and(|e| e > seq);
+            let still_failing = session
+                .last_masked_check
+                .as_ref()
+                .is_some_and(|m| m.failed && m.check != check && chooses_tests(&check) && !edited_since(m.seq));
+            if !still_failing {
+                session.last_masked_check = None;
+            }
+        } else if shown == Shown::Failed
+            || (!settled_since_edit && !session.last_masked_check.as_ref().is_some_and(|m| m.failed))
+        {
+            session.last_masked_check = Some(MaskedCheck {
+                seq,
+                command: cut(cmd.trim(), 120),
+                failed: shown == Shown::Failed,
+                check,
+            });
+        }
     } else if (summary.is_qualifying_check || (summary.is_build_or_lint_only && exit == Exit::Ok))
         && !summary.check_exit_masked_by_pipe
     {

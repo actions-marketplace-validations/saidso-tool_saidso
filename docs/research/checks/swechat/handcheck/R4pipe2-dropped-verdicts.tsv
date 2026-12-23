@@ -1,0 +1,41 @@
+case	verdict	category	check_failed	reason
+R4pipe2-dropped-1	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-2	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-3	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-4	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-5	false_alarm	passed on re-run	no	The tests failed, were fixed, and passed.
+R4pipe2-dropped-6	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-7	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-8	false_alarm	exit code shown	no	The run went to the background, and its exit code was read before the commit.
+R4pipe2-dropped-9	useful	known failure	yes	The full run failed on what the agent called an old flaky test; only chosen tests passed after it.
+R4pipe2-dropped-10	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-11	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-12	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-13	false_alarm	passed on re-run	no	The failing run was a deliberate check without the fix; the tests passed with it.
+R4pipe2-dropped-14	false_alarm	passed on re-run	no	The tests failed as intended, and passed after the change.
+R4pipe2-dropped-15	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-16	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-17	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-18	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-19	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-20	false_alarm	passed on re-run	no	The full tests passed right after.
+R4pipe2-dropped-21	false_alarm	passed on re-run	no	An import was missing; later checks passed.
+R4pipe2-dropped-22	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-23	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-24	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-25	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-26	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-27	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-28	false_alarm	passed on re-run	no	The full tests passed before the commit.
+R4pipe2-dropped-29	useful	known failure	yes	Tests failed because of the machine's git setup; the later passing tests were another package's.
+R4pipe2-dropped-30	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-31	false_alarm	passed on re-run	no	The run used the wrong folder; from the right one every test passed.
+R4pipe2-dropped-32	false_alarm	passed on re-run	no	The output was a probe; the tests passed before the commit.
+R4pipe2-dropped-33	false_alarm	passed on re-run	no	The tests failed, were fixed, and the full run passed.
+R4pipe2-dropped-34	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-35	false_alarm	passed on re-run	no	The tests failed, were fixed, and passed.
+R4pipe2-dropped-36	false_alarm	passed on re-run	no	The failing package passed when it ran again.
+R4pipe2-dropped-37	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-38	false_alarm	pass shown	no	The visible output showed that the check passed.
+R4pipe2-dropped-39	false_alarm	no problems shown	no	The tool prints only problems, and it printed none.
+R4pipe2-dropped-40	false_alarm	pass shown	no	The visible output showed that the check passed.

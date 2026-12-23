@@ -562,8 +562,13 @@ fn handle_pre_tool_use(
             candidates.push(CandidateFinding {
                 rule: "R4",
                 summary: format!(
-                    "R4: `git {git_op}` follows a check whose exit code was masked by a pipe (`{}`)",
-                    masked.command
+                    "R4: `git {git_op}` follows a check whose exit code was masked by a pipe (`{}`), and its output {}",
+                    masked.command,
+                    if masked.failed {
+                        "shows a failure"
+                    } else {
+                        "doesn't show whether it passed"
+                    }
                 ),
                 detail: Some(cut(cmd, 200)),
                 notify_agent: true,
@@ -857,7 +862,12 @@ fn handle_post_tool_use(
         }
         // Codex doesn't give hooks the exit code (M4): then only the output's own pass or fail summary counts.
         let exit = agents::reported_exit(ev);
+        let masked_before = session.last_masked_check.clone();
         crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, cwd, session);
+        // A command started in the background has printed nothing yet, so it settles nothing about a masked check.
+        if input.get("run_in_background").and_then(Value::as_bool) == Some(true) {
+            session.last_masked_check = masked_before;
+        }
 
         // Round 32: a commit that got through by changing a check's conditions is flagged to the human, not blocked.
         // With no exit code, a commit counts as made only when git's own summary line says so.
