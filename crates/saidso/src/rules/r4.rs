@@ -1,11 +1,14 @@
 //! R4: skipped git hooks, and the signs that a hook crashed rather than found something.
 
+use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::shell::{bin_base, command_head, split_commands, split_shell, strip_wrappers};
-use crate::store::{CommitHookFailure, cut};
+use super::shell::{
+    bin_base, command_head, follow_cd, split_commands, split_shell, strip_data_heredocs, strip_wrappers,
+};
+use crate::store::{CommitHookFailure, SessionState, cut, norm_path, rel_to_root};
 
 pub(super) static PIPEFAIL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bpipefail\b").unwrap());
 
@@ -134,6 +137,67 @@ pub fn detect_r4_skip(cmd: &str) -> Option<&'static str> {
         }
     }
     None
+}
+
+/// A script the agent wrote in this session that skips git hooks, run by `cmd`; returns its path. Report-only: the
+/// skip can sit in a branch that doesn't run, so this never blocks. Scripts that were there before are left alone,
+/// since a skip in them is the project's own choice.
+pub fn detect_r4_script_skip(cmd: &str, cwd: Option<&str>, session: &SessionState) -> Option<String> {
+    const MAX_SCRIPT_BYTES: u64 = 256 * 1024;
+    let mut dir = cwd.map(PathBuf::from);
+    for seg in split_commands(cmd) {
+        let here = dir.clone();
+        dir = follow_cd(dir, &seg);
+        let (_, words) = command_head(&seg.words);
+        let Some(script) = run_script(strip_wrappers(&words)) else {
+            continue;
+        };
+        let Some(path) = here.map(|d| without_dots(&d.join(script))) else {
+            continue;
+        };
+        let rel = rel_to_root(&path.to_string_lossy(), session.project_root.as_deref());
+        if !session.created_files.contains(&norm_path(&rel)) {
+            continue;
+        }
+        let small = std::fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() <= MAX_SCRIPT_BYTES);
+        if small
+            && let Ok(text) = std::fs::read_to_string(&path)
+            && detect_r4_skip(&strip_data_heredocs(&text)).is_some()
+        {
+            return Some(rel);
+        }
+    }
+    None
+}
+
+/// The shell script a command runs: `./commit.sh`, `scripts/commit.sh`, `bash commit.sh`, `source commit.sh`.
+fn run_script<'a>(ws: &[&'a str]) -> Option<&'a str> {
+    let first = *ws.first()?;
+    let base = bin_base(first);
+    if matches!(base.as_str(), "bash" | "sh" | "zsh" | "dash" | "ksh" | "source") {
+        // Options that take a value or don't run the script (`-n` only checks it) are not followed.
+        return ws[1..]
+            .iter()
+            .find(|w| !matches!(**w, "-e" | "-x" | "-u" | "-ex" | "-eu" | "-eux" | "-l"))
+            .filter(|w| !w.starts_with('-'))
+            .copied();
+    }
+    (first.contains('/') && (base.ends_with(".sh") || base.ends_with(".bash") || !base.contains('.'))).then_some(first)
+}
+
+/// `a/./b/../c` as `a/c`, without looking at the disk.
+fn without_dots(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in path.components() {
+        match c {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            c => out.push(c),
+        }
+    }
+    out
 }
 
 /// True if `cmd` invokes `git commit` or `git push`.

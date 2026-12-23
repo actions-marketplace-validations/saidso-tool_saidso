@@ -1,5 +1,7 @@
 //! Shell command parsing shared by the rules: splitting into segments, unquoting, heredocs, wrappers and variables.
 
+use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -12,6 +14,10 @@ pub struct ShellSegment {
     pub piped_into_next: bool,
     /// True when the next segment runs only if this one fails (`cmd || true`).
     pub or_next: bool,
+    /// True when the next segment runs only if this one succeeds (`cmd && next`).
+    pub and_next: bool,
+    /// The line of the command the segment ends on, counted from 0.
+    pub line: usize,
 }
 
 /// Splits a shell command line on unquoted `;`, `&&`, `||`, `\n`, and `|` while tracking pipes.
@@ -21,9 +27,10 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
     let mut cur = String::new();
     let mut in_single = false;
     let mut in_double = false;
+    let mut line = 0;
     let mut i = 0;
 
-    let flush = |cur: &mut String, piped: bool, or_next: bool, out: &mut Vec<ShellSegment>| {
+    let flush = |cur: &mut String, next: &str, line: usize, out: &mut Vec<ShellSegment>| {
         let trimmed = cur.trim().to_string();
         cur.clear();
         if !trimmed.is_empty() {
@@ -32,8 +39,10 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
                 out.push(ShellSegment {
                     raw: trimmed,
                     words,
-                    piped_into_next: piped,
-                    or_next,
+                    piped_into_next: next == "|",
+                    or_next: next == "||",
+                    and_next: next == "&&",
+                    line,
                 });
             }
         }
@@ -88,30 +97,31 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
             continue;
         }
         if c == '\n' || c == ';' {
-            flush(&mut cur, false, false, &mut out);
+            flush(&mut cur, ";", line, &mut out);
+            line += usize::from(c == '\n');
             i += 1;
             continue;
         }
         if c == '&' && chars.get(i + 1) == Some(&'&') {
-            flush(&mut cur, false, false, &mut out);
+            flush(&mut cur, "&&", line, &mut out);
             i += 2;
             continue;
         }
         if c == '|' && chars.get(i + 1) == Some(&'|') {
-            flush(&mut cur, false, true, &mut out);
+            flush(&mut cur, "||", line, &mut out);
             i += 2;
             continue;
         }
         if c == '|' {
             let next_amp = chars.get(i + 1) == Some(&'&');
-            flush(&mut cur, true, false, &mut out);
+            flush(&mut cur, "|", line, &mut out);
             i += if next_amp { 2 } else { 1 };
             continue;
         }
         cur.push(c);
         i += 1;
     }
-    flush(&mut cur, false, false, &mut out);
+    flush(&mut cur, "", line, &mut out);
     out
 }
 
@@ -398,11 +408,14 @@ pub(super) fn strip_wrappers<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
 }
 
 /// Like `split_shell`, with `bash -c '...'`, `cmd /c ...` and `pwsh -Command ...` replaced by the commands they run.
-/// Variables set for the nested shell (`HUSKY=0 bash -c '...'`) are put in front of each of its commands.
+/// Variables set for the nested shell (`HUSKY=0 bash -c '...'`) are put in front of each of its commands, and
+/// variables and aliases the command itself sets are filled in (see `Substitutions`).
 pub(super) fn split_commands(cmd: &str) -> Vec<ShellSegment> {
     fn expand(cmd: &str, depth: usize) -> Vec<ShellSegment> {
         let mut out = Vec::new();
+        let mut known = Substitutions::default();
         for seg in split_shell(cmd) {
+            let seg = known.follow(seg);
             let (envs, words) = command_head(&seg.words);
             let inner = if depth < 3 {
                 nested_script(strip_wrappers(&words)).map(|s| expand(&s, depth + 1))
@@ -419,6 +432,7 @@ pub(super) fn split_commands(cmd: &str) -> Vec<ShellSegment> {
             if let Some(last) = inner.last_mut() {
                 last.piped_into_next |= seg.piped_into_next;
                 last.or_next |= seg.or_next;
+                last.and_next |= seg.and_next;
             }
             out.extend(inner);
         }
@@ -475,4 +489,183 @@ fn nested_script(ws: &[&str]) -> Option<String> {
         i += if takes_value { 2 } else { 1 };
     }
     None
+}
+
+/// What a command sets for its own later parts, so that `G=git; $G commit` and an alias read as what they run.
+///
+/// R4 can block on the result, so a name is filled in only when its value is certain: a plain value, assigned where
+/// it always runs. A name assigned under a condition, in a loop, group or function, by `read`, or from another
+/// command's output is left as written, and so is one from an earlier command or the environment.
+#[derive(Default)]
+struct Substitutions {
+    vars: HashMap<String, String>,
+    /// Alias values with the line they were set on: the shell expands an alias only on later lines.
+    aliases: HashMap<String, (String, usize)>,
+    /// Variables assigned after `&&`: certain only until the end of that chain.
+    until_chain_end: Vec<String>,
+    /// An `if`, loop, function, group or subshell started: later assignments may not run, or not last.
+    in_block: bool,
+    prev: Option<ShellSegment>,
+}
+
+impl Substitutions {
+    /// Fills in what is known in `seg`, then learns from what it sets.
+    fn follow(&mut self, seg: ShellSegment) -> ShellSegment {
+        let after_and = self.prev.as_ref().is_some_and(|p| p.and_next);
+        if !after_and {
+            for name in std::mem::take(&mut self.until_chain_end) {
+                self.vars.remove(&name);
+            }
+        }
+        let seg = self.fill_in(seg);
+        self.learn(&seg, after_and);
+        self.prev = Some(seg.clone());
+        seg
+    }
+
+    fn fill_in(&self, mut seg: ShellSegment) -> ShellSegment {
+        let mut raw = seg.raw.clone();
+        let first = raw.split_whitespace().next().unwrap_or("");
+        if let Some((value, set_on)) = self.aliases.get(first)
+            && *set_on < seg.line
+        {
+            raw = format!("{value}{}", &raw[first.len()..]);
+        }
+        raw = self.fill_in_vars(&raw);
+        let words = shell_words(&raw);
+        if raw != seg.raw && !words.is_empty() {
+            seg.raw = raw;
+            seg.words = words;
+        }
+        seg
+    }
+
+    /// Replaces `$NAME` and `${NAME}` outside single quotes. A value of several words is filled in unquoted only as
+    /// the command itself: elsewhere bash splits it and zsh doesn't (`git commit -m $MSG`).
+    fn fill_in_vars(&self, raw: &str) -> String {
+        static NAME_RE: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r"^\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))").unwrap());
+        if self.vars.is_empty() || !raw.contains('$') {
+            return raw.to_string();
+        }
+        let mut out = String::new();
+        let mut in_single = false;
+        let mut in_double = false;
+        let mut rest = raw;
+        while let Some(c) = rest.chars().next() {
+            let mut taken = c.len_utf8();
+            match c {
+                '\\' if !in_single => taken += rest[1..].chars().next().map_or(0, char::len_utf8),
+                '\'' if !in_double => in_single = !in_single,
+                '"' if !in_single => in_double = !in_double,
+                '$' if !in_single => {
+                    if let Some(caps) = NAME_RE.captures(rest)
+                        && let Some(value) = caps.get(1).or(caps.get(2)).and_then(|n| self.vars.get(n.as_str()))
+                        && (in_double || out.is_empty() || !value.contains(' '))
+                    {
+                        out.push_str(value);
+                        rest = &rest[caps[0].len()..];
+                        continue;
+                    }
+                }
+                _ => {}
+            }
+            out.push_str(&rest[..taken]);
+            rest = &rest[taken..];
+        }
+        out
+    }
+
+    fn learn(&mut self, seg: &ShellSegment, after_and: bool) {
+        const BLOCKS: &[&str] = &[
+            "if", "then", "elif", "else", "for", "while", "until", "do", "case", "select", "function",
+        ];
+        const SETTERS: &[&str] = &[
+            "read",
+            "unset",
+            "for",
+            "select",
+            "printf",
+            "mapfile",
+            "readarray",
+            "getopts",
+        ];
+        let first = seg.words[0].as_str();
+        if BLOCKS.contains(&first) || first.starts_with(['(', '{']) || seg.raw.contains("()") {
+            self.in_block = true;
+        }
+        if matches!(first, "source" | "." | "eval") {
+            self.vars.clear();
+            self.aliases.clear();
+            return;
+        }
+        let conditional =
+            self.in_block || seg.piped_into_next || self.prev.as_ref().is_some_and(|p| p.piped_into_next || p.or_next);
+
+        if first == "alias" || first == "unalias" {
+            for w in &seg.words[1..] {
+                let (name, value) = w.split_once('=').unwrap_or((w, ""));
+                self.aliases.remove(name);
+                if first == "alias" && !conditional && !after_and && !value.is_empty() && is_plain(value) {
+                    self.aliases.insert(name.to_string(), (value.to_string(), seg.line));
+                }
+            }
+            return;
+        }
+
+        let declares = matches!(first, "export" | "readonly" | "declare" | "typeset" | "local");
+        let assigns = declares || seg.words.iter().all(|w| assignment(w).is_some());
+        for w in &seg.words {
+            let Some((name, value)) = assignment(w) else {
+                continue;
+            };
+            self.vars.remove(name);
+            if assigns && !conditional && is_plain(value) {
+                self.vars.insert(name.to_string(), value.to_string());
+                if after_and {
+                    self.until_chain_end.push(name.to_string());
+                }
+            }
+        }
+        if seg.words.iter().any(|w| SETTERS.contains(&w.as_str())) {
+            for w in &seg.words {
+                self.vars.remove(w);
+            }
+        }
+    }
+}
+
+/// `NAME=value` or `NAME+=value`; for `+=` the name keeps no value, since what it had is no longer whole.
+fn assignment(word: &str) -> Option<(&str, &str)> {
+    let (name, value) = word.split_once('=')?;
+    let (name, value) = match name.strip_suffix('+') {
+        Some(n) => (n, "$"),
+        None => (name, value),
+    };
+    let ok = name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    ok.then_some((name, value))
+}
+
+/// True for a value that means the same wherever it is filled in: no quotes, expansions, globs or operators.
+fn is_plain(value: &str) -> bool {
+    value
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || " _./:=@%+,-".contains(c))
+}
+
+/// Follows `cd` through a command's segments. `None` once the folder is no longer certain.
+pub(super) fn follow_cd(dir: Option<PathBuf>, seg: &ShellSegment) -> Option<PathBuf> {
+    let dir = dir?;
+    if seg.words.iter().any(|w| w.ends_with(')')) {
+        return None; // The end of a subshell restores the folder.
+    }
+    match seg.words[0].trim_start_matches('(') {
+        "cd" => match &seg.words[1..] {
+            [to] if !to.starts_with(['-', '~']) && !to.contains(['$', '`', '*']) => Some(dir.join(to)),
+            _ => None,
+        },
+        "pushd" | "popd" => None,
+        _ => Some(dir),
+    }
 }

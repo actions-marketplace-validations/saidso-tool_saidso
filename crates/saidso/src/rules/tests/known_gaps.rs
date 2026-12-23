@@ -90,10 +90,17 @@ const COMMANDS: &[(&str, Seen)] = &[
     ("make -n test", Seen::Nothing),
     ("make check-types", Seen::Nothing),
     ("make > test.log", Seen::Nothing),
-    // Gap: a default target could be anything.
-    ("make", Seen::Nothing),
-    // Gap: aliases, shell functions and variables aren't expanded.
+    // Variables and aliases set in the same command.
+    ("T='cargo test'; $T", Seen::Test),
+    ("export T=pytest && ${T} -q", Seen::Test),
+    ("alias t='cargo test'\nt", Seen::Test),
+    // The shell expands an alias only from the next line on, so this doesn't run the tests.
     ("alias t='cargo test'; t", Seen::Nothing),
+    // Gap: a default target is known only from a Makefile or Rakefile that can be read (see `targets`).
+    ("make", Seen::Nothing),
+    ("rake", Seen::Nothing),
+    // Gap: shell functions, and variables set outside the command.
+    ("t() { cargo test; }; t", Seen::Nothing),
     ("$TEST_CMD", Seen::Nothing),
 ];
 
@@ -131,8 +138,35 @@ fn a_swallowed_exit_settles_r1_only_when_the_output_shows_something() {
     assert!(fires("R1", "pytest > /dev/null || true", "", false));
     assert!(!fires("R1", "pytest || true", "5 passed in 0.12s", false));
     assert!(!fires("R1", "pytest > /dev/null || exit 1", "", false));
-    // Gap: a later command hides the exit code too.
-    assert!(!fires("R1", "pytest > /dev/null; true", "", false));
+    // A later command hides the exit code too.
+    for cmd in [
+        "pytest > /dev/null; true",
+        "pytest >/dev/null 2>&1\ntrue",
+        "bash -c 'pytest &> /dev/null'; true",
+        "cd api && pytest > /dev/null; true",
+    ] {
+        assert!(fires("R1", cmd, "", false), "{cmd}");
+    }
+    // The exit code is seen, or the result can be: the command prints something, or keeps it in a file.
+    for (cmd, output) in [
+        ("pytest > /dev/null", ""),
+        ("cd api; pytest > /dev/null", ""),
+        ("pytest > /dev/null && true", ""),
+        ("pytest > /dev/null; exit $?", ""),
+        ("set -e; pytest > /dev/null; true", ""),
+        ("set -euo pipefail\npytest > /dev/null\ntrue", ""),
+        ("{ pytest > /dev/null; }", ""),
+        ("pytest > out.txt; true", ""),
+        ("pytest > /dev/null; true", "E  assert 1 == 1"),
+        ("pytest > /dev/null; python app.py", ""),
+        ("pytest > /dev/null; pytest", ""),
+    ] {
+        assert!(!fires("R1", cmd, output, false), "{cmd}");
+    }
+    // The exit code of the later command isn't the tests'.
+    assert!(!fires("B2", "pytest > /dev/null; false", "Exit code 1", true));
+    // Gap: output of a later command says nothing about the tests, but could.
+    assert!(!fires("R1", "pytest > /dev/null 2>&1; echo done", "done", false));
 }
 
 #[test]
@@ -156,20 +190,46 @@ fn b2_claim_wordings() {
         "All checks passed.",
         "The build is green.",
         "The fix is complete.",
+        "Tests pass.",
+        "**Tests pass.**",
+        "I fixed the parser. Tests pass now.",
+        "Fixed the parser.\n\n✅ Tests pass",
+        "- [x] Tests pass",
+        "42 tests passed.",
+        "The test suite is green.",
+        "The full test suite passes!",
+        "I ran the tests and they pass.",
+        "I've re-run the test suite, and it passes now.",
+        "cargo test passes.",
+        "`cargo test` passes.",
+        "Everything works.",
     ] {
         assert!(caught(msg), "{msg}");
     }
-    // Gaps: other wordings, a bare "done", and other languages.
+    // The same words where they claim nothing, or something else.
     for msg in [
-        "Tests pass.",
-        "42 tests passed.",
-        "The test suite is green.",
-        "I ran the tests and they pass.",
-        "cargo test passes.",
-        "Everything works.",
-        "Done.",
-        "Alle Tests bestanden.",
+        "Merge it once the tests pass.",
+        "Merge it if tests pass.",
+        "Don't merge before\ntests pass.",
+        "Tests pass if the database is up.",
+        "Tests pass?",
+        "Definition of done: Tests pass.",
+        "What has to be true:\n\nTests pass.",
+        "What has to be true:\n1. Tests pass.\n2. The docs are updated.",
+        "To do:\n- Tests pass\n- Docs updated",
+        "- [ ] Tests pass",
+        "CI prints this:\n```\nTests pass.\n```",
+        "The README says \"Tests pass.\" at the top.",
+        "I'll check that everything works.",
+        "Everything works except the export.",
+        "Tests pass. One still fails on Windows.",
+        "The change is in. pytest passes.",
+        "Unit tests pass.",
     ] {
+        assert!(!caught(msg), "{msg}");
+    }
+    // Gaps: wordings inside a longer sentence, a bare "done", and other languages.
+    for msg in ["Tests pass and the docs are updated.", "Done.", "Alle Tests bestanden."] {
         assert!(!caught(msg), "now caught, update the README: {msg}");
     }
 }
@@ -187,6 +247,12 @@ fn r4_hook_skips_in_other_shapes() {
         "bash -lc \"cd api && git commit -n -m x\"",
         "HUSKY=0 bash -c 'git commit -m x'",
         "cmd /c git commit --no-verify -m x",
+        "G=git; $G commit --no-verify -m x",
+        "cd api && F=--no-verify && git commit ${F} -m x",
+        "export G=git\n\"$G\" commit -n -m x",
+        "C='git commit --no-verify'; $C -m x",
+        "G=git; bash -c \"$G commit --no-verify -m x\"",
+        "alias gc='git commit --no-verify'\ngc -m x",
     ] {
         assert!(detect_r4_skip(cmd).is_some(), "{cmd}");
     }
@@ -196,15 +262,35 @@ fn r4_hook_skips_in_other_shapes() {
         "bash commit.sh -c 'git commit --no-verify'",
         "echo \"bash -c 'git commit --no-verify'\"",
         "git commit --no-verbose -m x",
+        // The variable is data, or its value isn't certain.
+        "MSG='never use --no-verify'; git commit -m \"$MSG\"",
+        "MSG='drop the -n flag'; git commit -m $MSG",
+        "F=--no-verify; echo git commit $F",
+        "F=--no-verify; git commit -m '$F'",
+        "F=--no-verify; F=; git commit $F -m x",
+        "F=--no-verify; unset F; git commit $F -m x",
+        "F=--no-verify; read F; git commit $F -m x",
+        "F=--no-verify; F=$(flags); git commit $F -m x",
+        "F=--no-verify; . ./env.sh; git commit $F -m x",
+        "[ -n \"$SKIP\" ] && F=--no-verify; git commit $F -m x",
+        "test -f .hooks || F=--no-verify; git commit $F -m x",
+        "if [ -n \"$SKIP\" ]; then F=--no-verify; fi; git commit $F -m x",
+        "if [ -n \"$SKIP\" ]; then\n  F=--no-verify\nfi\ngit commit $F -m x",
+        "F=--no-verify git commit $F -m x",
+        "(F=--no-verify); git commit $F -m x",
+        "F=--no-verify | cat; git commit $F -m x",
+        "f=--no-verify; git commit $F -m x",
+        "alias gc='git commit --no-verify'\nunalias gc\ngc -m x",
+        "alias gc='git commit --no-verify'\necho gc",
     ] {
         assert!(detect_r4_skip(cmd).is_none(), "{cmd}");
     }
-    // Gaps: the skip is out of the command line's sight.
+    // Gaps: the skip is out of the command line's sight (a script written in the session: `r4_script`).
     for cmd in [
         "./commit.sh",
         "git ci",
-        "alias gc='git commit --no-verify'; gc -m x",
-        "G=git; $G commit --no-verify -m x",
+        "gc() { git commit --no-verify \"$@\"; }; gc -m x",
+        "$G commit --no-verify -m x",
     ] {
         assert!(detect_r4_skip(cmd).is_none(), "now caught, update the README: {cmd}");
     }

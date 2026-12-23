@@ -1,6 +1,7 @@
 //! Recognising tests, runs and builds in shell commands, and what their results mean for the session (R1, R4 masked
 //! pipe, B2, round 34 streak).
 
+use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -9,6 +10,7 @@ use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
 use super::shell::{ShellSegment, bin_base, command_head, split_commands, strip_data_heredocs};
+use super::targets::with_default_targets;
 use crate::store::{CheckRun, MaskedCheck, SessionState, cut};
 
 static TEST_CMD_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -369,6 +371,42 @@ fn test_exit_swallowed(segments: &[ShellSegment]) -> bool {
     })
 }
 
+/// True when nothing shows how any of the command's tests ended: each one's output goes to `/dev/null`, a later
+/// command replaces its exit code (`pytest > /dev/null; true`), and the whole command printed nothing.
+fn test_result_discarded(code: &str, segments: &[ShellSegment], output: &str) -> bool {
+    /// Signs that the exit code is looked at, or ends the command, after all.
+    static EXIT_USED_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\$\?|\$\{\?|LASTEXITCODE|PIPESTATUS|pipestatus|errexit|\btrap\b|\b(set|bash|sh|zsh|dash|ksh)\s+(-\S+\s+)*-[a-zA-Z]*e").unwrap()
+    });
+    let printed = output
+        .lines()
+        .map(str::trim)
+        .any(|l| !l.is_empty() && l.strip_prefix("Exit code ").is_none_or(|n| n.parse::<i64>().is_err()));
+    if printed || EXIT_USED_RE.is_match(code) {
+        return false;
+    }
+    let mut tests = segments.iter().enumerate().filter(|(_, s)| segment_tests(s)).peekable();
+    tests.peek().is_some()
+        && tests.all(|(i, s)| {
+            let replaced = !s.piped_into_next
+                && !s.or_next
+                && !s.and_next
+                // The end of a group or block passes the exit code on.
+                && segments
+                    .get(i + 1)
+                    .is_some_and(|n| !n.words[0].starts_with(['}', ')']) && !matches!(n.words[0].as_str(), "fi" | "done" | "esac"));
+            replaced && stdout_to_null(&s.words)
+        })
+}
+
+/// True when the last redirect of stdout is to `/dev/null`.
+fn stdout_to_null(words: &[String]) -> bool {
+    words
+        .windows(2)
+        .rfind(|w| matches!(w[0].as_str(), ">" | ">>" | "1>" | "1>>" | "&>" | "&>>"))
+        .is_some_and(|w| w[1].trim_end_matches([')', '}']) == "/dev/null")
+}
+
 /// How a command ended, as far as the agent's hook says. Codex doesn't give hooks the exit code (M4), so its shell
 /// results are `Unknown` and only the output's own pass or fail summary counts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -378,16 +416,18 @@ pub enum Exit {
     Unknown,
 }
 
+/// Reads one finished command. `cwd` is the folder it ran in, to look up what a bare `make` or `rake` runs.
 pub fn analyze_command_execution(
     cmd: &str,
     output: &str,
     exit: Exit,
     edited_files: &[String],
+    cwd: Option<&Path>,
 ) -> CommandExecutionSummary {
     let tool_failed = exit == Exit::Failed;
     // Heredoc bodies fed to `cat`, `python`, ... are data; only commands that actually run count as checks.
     let code = strip_data_heredocs(cmd);
-    let segments = split_commands(&code);
+    let segments = with_default_targets(split_commands(&code), output, cwd);
     let is_test = segments.iter().any(segment_tests);
     let is_run = segments.iter().any(|s| {
         segment_runs(&RUN_CMD_RE, s)
@@ -412,7 +452,8 @@ pub fn analyze_command_execution(
 
     // The exit status says nothing when a pipe masks it or the agent doesn't report it.
     let exit_swallowed = test_exit_swallowed(&segments);
-    let exit_unknown = check_exit_hidden || exit_swallowed || exit == Exit::Unknown;
+    let discarded = test_result_discarded(&code, &segments, output);
+    let exit_unknown = check_exit_hidden || exit_swallowed || discarded || exit == Exit::Unknown;
     let test_passed = if is_test || has_fail_sum || has_pass_sum {
         if has_fail_sum || (tool_failed && !exit_unknown) {
             Some(false)
@@ -430,8 +471,8 @@ pub fn analyze_command_execution(
     let unreported = exit == Exit::Unknown;
     let is_qualifying_check = if unreported {
         test_passed == Some(true) || (is_run && !is_test && !has_fail_sum && !RUN_CRASH_RE.is_match(output))
-    } else if exit_swallowed && output.trim().is_empty() {
-        // `pytest > /dev/null || true`: the tests may have run, but nothing shows how they ended.
+    } else if (exit_swallowed && output.trim().is_empty()) || (discarded && !is_run) {
+        // `pytest > /dev/null || true`, `pytest > /dev/null; true`: the tests may have run, but nothing shows how they ended.
         false
     } else {
         (is_test || is_run || has_pass_sum) && test_passed != Some(false) && !(is_run && tool_failed)
@@ -475,8 +516,15 @@ fn find_zero_covered_edited_file(output: &str, edited_files: &[String]) -> Optio
 }
 
 /// Applies post-command effects to `SessionState` (streak counter, masked check, failed commit hook, R1 check state).
-pub fn apply_post_command_state(cmd: &str, output: &str, exit: Exit, seq: u64, session: &mut SessionState) {
-    let summary = analyze_command_execution(cmd, output, exit, &session.last_behav_edit_files);
+pub fn apply_post_command_state(
+    cmd: &str,
+    output: &str,
+    exit: Exit,
+    seq: u64,
+    cwd: Option<&str>,
+    session: &mut SessionState,
+) {
+    let summary = analyze_command_execution(cmd, output, exit, &session.last_behav_edit_files, cwd.map(Path::new));
     let tool_failed = exit == Exit::Failed;
 
     // Round 34: consecutive failed-test streak + Round 24 narrow log-settleable B2 check state

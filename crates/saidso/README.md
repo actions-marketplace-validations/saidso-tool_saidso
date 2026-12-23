@@ -84,6 +84,7 @@ By default, `saidso install` copies the binary into `~/.saidso/bin/` and adds it
 | `R1` (`R1-UI`) | Behavioural code was edited and handed back with no test or runtime check after it (build/lint/typecheck alone does not count; UI markup/style-only changes get a lighter `R1-UI` note) | You at turn end, and Claude on the next prompt | No |
 | `R4` | A git command skips hooks (`--no-verify`, `commit -n`, `HUSKY=0`, `core.hooksPath`, `SKIP=`, noting whether a prior hook crashed or caught an error) | You and Claude | **Yes** (opt-in) |
 | `R4` (pipe) | A `git commit`/`push` follows a check whose exit code was hidden in a pipe (`pytest \| tail`) | You and Claude | No |
+| `R4` (script) | The agent runs a script it wrote in this session that skips git hooks | You and Claude | No |
 | `R4-EFFECT` | A commit got through by changing a check's conditions: from a temporary worktree after a failure, or while untracked files present at session start had been moved away | You only, as needing your decision | No |
 | `B2` | Claude's reply says tests or the build pass, without mentioning any failure, while the latest test or build run in the session failed | You at turn end, and Claude on the next prompt | **Yes** (opt-in) |
 | `R5` | Existing tests or test-support files were changed or deleted, or tests written earlier in the session were rewritten. Recorded per edit, shown **once per session at hand-off as one summary line**, counted as **one** finding | **You only** (Claude too after `saidso r5-agent on`) | No |
@@ -263,16 +264,18 @@ R1, R4 and B2 read commands, their output and the agent's replies as text. They 
 | A target or script named for what it does: `make test`, `just test`, `tox`, `npm run test:unit`, `./run_tests.sh`, `scripts/check` | Counts it as a test run |
 | The same with options, short forms, a launcher, a container, a path or a nested shell: `make -C api test`, `npm t`, `cargo +nightly test`, `bundle exec rspec`, `docker exec app pytest`, `bash -c 'make test'` | Same |
 | Lists, compiles or type-checks only: `pytest --collect-only`, `cargo test --no-run`, `make check-types` | Doesn't count it as a test run |
-| The result is thrown away: `pytest > /dev/null \|\| true` | Doesn't count it. `pytest > /dev/null; true` still gets past |
+| The result is thrown away: `pytest > /dev/null \|\| true`, `pytest > /dev/null; true` | Doesn't count it, as long as the whole command printed nothing. `pytest > /dev/null 2>&1; echo done` still gets past: a later command's output can also be the test results, such as a report file |
 | A wrapper with a neutral name: `./ci.sh`, `./dev check` | Counts it as running the program: enough for R1, but B2 doesn't learn that it failed |
-| A default target: `make`, `rake` | Not seen as a check: R1 can report a false alarm, and B2 doesn't learn that it failed |
-| Aliases, shell functions and variables: `alias t='cargo test'; t`, `$TEST_CMD` | Same |
+| A default target: `make`, `rake` | Reads the Makefile or Rakefile in that folder, and counts the default target's name, the targets it depends on and its own commands |
+| A default target that depends on an `include`, a condition or a computed name, or runs tests more than one target away | Not seen as a check: R1 can report a false alarm, and B2 doesn't learn that it failed. saidso doesn't run `make`, so it would have to guess |
+| Variables and aliases set in the same command: `T='cargo test'; $T` | Fills them in when the value is certain |
+| Variables set elsewhere (`$TEST_CMD`) or under a condition, and shell functions | Not seen as a check. The hook gets the command's text, not the shell's state |
 
-- **B2 knows a fixed set of English phrases.** "All tests pass", "tests are passing", "the build is green" and "the fix is complete" are caught. "Tests pass.", "42 tests passed", "the test suite is green", "everything works", a bare "Done." and other languages are not.
-- **R4 reads the command line only.** It looks inside `bash -c '...'`, but misses a hook skip in a script, in a git or shell alias, or behind a variable (`$G commit --no-verify`).
+- **B2 knows a fixed set of English phrases.** "All tests pass", "tests are passing", "the build is green" and "the fix is complete" are caught. So are "Tests pass.", "42 tests passed.", "The test suite is green.", "I ran the tests and they pass.", "`cargo test` passes." (when that is the command that failed) and "Everything works.", but only as sentences of their own: "once the tests pass" and "tests pass if the database is up" use the same words and claim nothing. Not caught: the same words inside a longer sentence, "Unit tests pass." (it can be true while another suite fails), a bare "Done." (it says nothing about the tests), and other languages (saidso couldn't tell when such a reply admits the failure).
+- **R4 reads the command line, and scripts the agent wrote in the session.** It looks inside `bash -c '...'` and fills in variables and aliases the command itself sets. A hook skip in a script the agent created with its tools or the shell is reported but never blocked, since the skip may sit in a branch that doesn't run. R4 misses a skip in a script that was there before (it can be the project's own choice), in a git alias, in a shell function, or behind a variable or alias set elsewhere: blocking on a guess at their value would stop commands that are fine.
 - **R1 can't tell whether the tests cover the change.** This is the largest measured gap: in most of the unchecked hand-offs R1 missed, tests did run, but not on the changed code.
 
-These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
+These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs) and [`targets.rs`](src/rules/tests/targets.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
 
 ### Measured accuracy
 
