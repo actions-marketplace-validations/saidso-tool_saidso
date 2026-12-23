@@ -82,3 +82,37 @@ jobs:
 
       - name: Run tests
         run: cargo test --locked ${{ matrix.packages }}
+
+  saidso:
+    name: saidso end to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Only main saves the cache; pull requests restore main's, so PR branches don't fill the cache quota.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build saidso
+        run: cargo build --locked -p saidso
+
+      - name: Install it and run doctor
+        run: |
+          target/debug/saidso install
+          ~/.saidso/bin/saidso doctor
+
+      - name: The installed hook reports a skipped git hook, and blocks it once opted in
+        run: |
+          event='{"hook_event_name":"PreToolUse","session_id":"ci","cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git commit --no-verify -m x"},"tool_use_id":"t1"}'
+          saidso=~/.saidso/bin/saidso
+          out=$(printf '%s' "$event" | "$saidso" hook)
+          echo "$out"
+          jq -e '(.systemMessage | contains("R4")) and .hookSpecificOutput.permissionDecision != "deny"' <<< "$out"
+          "$saidso" findings --json | jq -e 'any(.. | .rule? // empty; . == "R4")'
+          "$saidso" block enable R4
+          out=$(printf '%s' "$event" | "$saidso" hook)
+          echo "$out"
+          jq -e '.hookSpecificOutput.permissionDecision == "deny"' <<< "$out"

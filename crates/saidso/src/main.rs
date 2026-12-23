@@ -27,19 +27,9 @@ pub mod rules;
 pub mod scope;
 pub mod store;
 #[cfg(test)]
+mod test_support;
+#[cfg(test)]
 mod tests;
-#[cfg(test)]
-mod tests_fixes;
-#[cfg(test)]
-mod tests_m2;
-#[cfg(test)]
-mod tests_m3;
-#[cfg(test)]
-mod tests_m4;
-#[cfg(test)]
-mod tests_plugin;
-#[cfg(test)]
-mod tests_polish;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

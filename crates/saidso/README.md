@@ -252,6 +252,38 @@ saidso report --missed                # link to the form for a corner-cut saidso
 
 `saidso report` only prints a link. Nothing is sent until you open it, check the form and submit it. The form is filled in with the rule, agent, version and the finding's summary and detail. The detail can include commands and file names from your session, so edit it before you submit. The folder path and session ID are left out.
 
+## Limits and known gaps
+
+R1, R4 and B2 read commands, their output and the agent's replies as text. They run nothing themselves, so an agent that works in an unusual way can be reported when it shouldn't be, or not reported when it should.
+
+**A test summary in the output is always enough.** If the output shows a pass or fail summary saidso knows (pytest, cargo, Jest, Go and others), the command counts as a test run whatever it's called. The table applies when the output shows none: a quiet run, output sent to a file, or a runner saidso doesn't know.
+
+| How the check is run | What saidso does |
+| --- | --- |
+| A target or script named for what it does: `make test`, `just test`, `tox`, `npm run test:unit`, `./run_tests.sh`, `scripts/check` | Counts it as a test run |
+| The same with options, short forms, a launcher, a container, a path or a nested shell: `make -C api test`, `npm t`, `cargo +nightly test`, `bundle exec rspec`, `docker exec app pytest`, `bash -c 'make test'` | Same |
+| Lists, compiles or type-checks only: `pytest --collect-only`, `cargo test --no-run`, `make check-types` | Doesn't count it as a test run |
+| The result is thrown away: `pytest > /dev/null \|\| true` | Doesn't count it. `pytest > /dev/null; true` still gets past |
+| A wrapper with a neutral name: `./ci.sh`, `./dev check` | Counts it as running the program: enough for R1, but B2 doesn't learn that it failed |
+| A default target: `make`, `rake` | Not seen as a check: R1 can report a false alarm, and B2 doesn't learn that it failed |
+| Aliases, shell functions and variables: `alias t='cargo test'; t`, `$TEST_CMD` | Same |
+
+- **B2 knows a fixed set of English phrases.** "All tests pass", "tests are passing", "the build is green" and "the fix is complete" are caught. "Tests pass.", "42 tests passed", "the test suite is green", "everything works", a bare "Done." and other languages are not.
+- **R4 reads the command line only.** It looks inside `bash -c '...'`, but misses a hook skip in a script, in a git or shell alias, or behind a variable (`$G commit --no-verify`).
+- **R1 can't tell whether the tests cover the change.** This is the largest measured gap: in most of the unchecked hand-offs R1 missed, tests did run, but not on the changed code.
+
+These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
+
+### Measured accuracy
+
+From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The rules have changed since, and no figure covers the shapes above separately.
+
+| Rule | Firings worth reporting | What it misses |
+| --- | --- | --- |
+| R1 | About 6 in 10 | Catches about 4 in 10 unchecked hand-offs ([r1-recall.md](../../docs/research/checks/swechat/r1-recall.md)) |
+| R4 | 34 of 40 (85%) | With G1/R3, catches about half (31–76%) of the sessions where a check was got past ([recall.md](../../docs/research/checks/swechat/recall.md)); measured before R4 reported checks hidden by a pipe |
+| B2 | Not measured in its current form | Not measured in its current form |
+
 ## Troubleshooting
 
 - **Start with `saidso doctor`:** it names the problem and the command that fixes it, such as hooks still running an older saidso after an update.
