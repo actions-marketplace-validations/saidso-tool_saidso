@@ -24,7 +24,7 @@ The precision figures in the crate README came from the research tool in `tools/
 | --- | --- | --- |
 | R1 | About 6 in 10 (57–62% on three samples; research version, one report at the end of a session) | **17 of 40 (42%, 29–58%)** |
 | R4, hook skips | 34 of 40 (85%, 71–93%) | **32 of 38 (84%, 70–93%)** on the same labelled cases, plus 8 of 8 sessions with newly reported skips |
-| R4, check hidden by a pipe | Not measured | **3 of 40 (8%, 3–20%)** |
+| R4, check hidden by a pipe | Not measured | **3 of 40 (8%, 3–20%)**. R4 changed after this: see [`r4-pipe.md`](r4-pipe.md) |
 
 - **R1 is not a like-for-like comparison.** The research version looked once, at the end of a session. saidso looks every time the agent stops, so it also reports stops in the middle of longer work: 9,188 reports in 3,129 sessions, against 1,575 sessions before. All 40 sampled reports also fire in v0.4.9 and in pull request 43, so the lower figure doesn't come from the recent changes.
 - **Why R1 was wrong (22 cases):** no change in behaviour (10), a check had in fact run (9: tests, CI, or running the program), the work wasn't handed over as done (2), and the reply said plainly that it was unverified (1). In two of the nine, tests ran but R1 didn't count them, because the only failures were old or unrelated. In a third, a failed coverage threshold was read as failing tests.

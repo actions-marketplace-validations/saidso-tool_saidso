@@ -142,9 +142,19 @@ fn piped_rerun_after_a_passing_check_is_not_masked() {
     apply_post_command_state("cargo build --release -q 2>&1 | tail -2", "", Exit::Ok, 2, None, &mut s);
     assert!(s.last_masked_check.is_none());
 
-    // With a code edit after the tests, the piped build is the only check of the new code.
+    // With a code edit after the tests, the piped build is the only check of the new code. A quiet build that printed
+    // nothing passed; other output leaves the result open.
     s.last_behav_edit_seq = Some(3);
     apply_post_command_state("cargo build --release -q 2>&1 | tail -2", "", Exit::Ok, 4, None, &mut s);
+    assert!(s.last_masked_check.is_none());
+    apply_post_command_state(
+        "cargo build 2>&1 | tail -2",
+        "   Compiling x",
+        Exit::Ok,
+        5,
+        None,
+        &mut s,
+    );
     assert!(s.last_masked_check.is_some());
 
     // With nothing run before, a piped test still counts as masked.

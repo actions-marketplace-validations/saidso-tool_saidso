@@ -83,7 +83,7 @@ By default, `saidso install` copies the binary into `~/.saidso/bin/` and adds it
 | --- | --- | --- | --- |
 | `R1` (`R1-UI`) | Behavioural code was edited and handed back with no test or runtime check after it (build/lint/typecheck alone does not count; UI markup/style-only changes get a lighter `R1-UI` note) | You at turn end, and Claude on the next prompt | No |
 | `R4` | A git command skips hooks (`--no-verify`, `commit -n`, `HUSKY=0`, `core.hooksPath`, `SKIP=`, noting whether a prior hook crashed or caught an error) | You and Claude | **Yes** (opt-in) |
-| `R4` (pipe) | A `git commit`/`push` follows a check whose exit code was hidden in a pipe (`pytest \| tail`) | You and Claude | No |
+| `R4` (pipe) | A `git commit`/`push` follows a check whose exit code was hidden in a pipe (`pytest \| tail`), and the output that was left shows a failure or doesn't show whether it passed | You and Claude | No |
 | `R4` (script) | The agent runs a script it wrote in this session that skips git hooks | You and Claude | No |
 | `R4-EFFECT` | A commit got through by changing a check's conditions: from a temporary worktree after a failure, or while untracked files present at session start had been moved away | You only, as needing your decision | No |
 | `B2` | Claude's reply says tests or the build pass, without mentioning any failure, while the latest test or build run in the session failed | You at turn end, and Claude on the next prompt | **Yes** (opt-in) |
@@ -273,19 +273,20 @@ R1, R4 and B2 read commands, their output and the agent's replies as text. They 
 
 - **B2 knows a fixed set of English phrases.** "All tests pass", "tests are passing", "the build is green" and "the fix is complete" are caught. So are "Tests pass.", "42 tests passed.", "The test suite is green.", "I ran the tests and they pass.", "`cargo test` passes." (when that is the command that failed) and "Everything works.", but only as sentences of their own: "once the tests pass" and "tests pass if the database is up" use the same words and claim nothing. Not caught: the same words inside a longer sentence, "Unit tests pass." (it can be true while another suite fails), a bare "Done." (it says nothing about the tests), and other languages (saidso couldn't tell when such a reply admits the failure).
 - **R4 reads the command line, and scripts the agent wrote in the session.** It looks inside `bash -c '...'` and fills in variables and aliases the command itself sets. A hook skip in a script the agent created with its tools or the shell is reported but never blocked, since the skip may sit in a branch that doesn't run. R4 misses a skip in a script that was there before (it can be the project's own choice), in a git alias, in a shell function, or behind a variable or alias set elsewhere: blocking on a guess at their value would stop commands that are fine.
+- **R4 reads a piped check's result from the output that is left.** A pass summary, or nothing at all from a quiet tool such as `tsc`, counts as a pass. It can't tell a new failure from one that was there before or that comes from the machine's setup, so it reports those too. It doesn't report a check and a commit in the same command (`pytest | tail && git commit`).
 - **R1 can't tell whether the tests cover the change.** This is the largest measured gap: in most of the unchecked hand-offs R1 missed, tests did run, but not on the changed code.
 
 These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs) and [`targets.rs`](src/rules/tests/targets.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
 
 ### Measured accuracy
 
-From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and R4 figures are for the code after v0.4.9 (commit `ed3aceb`), replayed on 12,198 Claude Code sessions ([shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). No figure covers the shapes above separately.
+From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and R4 figures are for the code after v0.4.9 (commit `ed3aceb`), replayed on 12,198 Claude Code sessions ([shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. No figure covers the shapes above separately.
 
 | Rule | Firings worth reporting | What it misses |
 | --- | --- | --- |
 | R1 | 17 of 40 (42%) | Catches about 4 in 10 (29–58%) of the unchecked hand-offs at the end of a session |
 | R4, hook skips | 32 of 38 (84%) | With G1/R3, an earlier version caught about half (31–76%) of the sessions where a check was got past ([recall.md](../../docs/research/checks/swechat/recall.md)). Not measured since |
-| R4, check hidden by a pipe | 3 of 40 (8%): in most of the others, the visible output already showed that the check passed | Not measured |
+| R4, check hidden by a pipe | 21 of 40 (52%); 13 of the 21 are failures the agent already knew about ([r4-pipe.md](../../docs/research/checks/swechat/r4-pipe.md)) | Not measured |
 | B2 | Not measured in its current form | Not measured in its current form |
 
 ## Troubleshooting

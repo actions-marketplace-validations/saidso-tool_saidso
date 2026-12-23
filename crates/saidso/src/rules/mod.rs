@@ -4,7 +4,7 @@
 //! Implements the rules settled in the decision rounds of `concept-notes.md`:
 //! - **R1** (`R1`, `R1-UI`): behavioural code change handed off at `Stop` with no check run after it (rounds 8–10, 29, 33, 39).
 //! - **R4**: git hook bypasses (with preceding hook crash-vs-finding context, round 33) and check exit codes masked
-//!   by a pipe before a commit or push (round 35).
+//!   by a pipe before a commit or push (round 35), when the visible output doesn't show that the check passed.
 //! - **R5**: edits/deletions of existing tests vs test support, rewrites of tests the agent wrote earlier in the
 //!   session, shell `rm` deletions (round 32), shell in-place/script edits (round 33), and weakening signals;
 //!   logged per edit in `test_edits.jsonl` and surfaced as one human-only summary line per session at `Stop` (round 38).
@@ -28,6 +28,7 @@ mod edits;
 mod evasion;
 mod f1;
 mod g1;
+mod masked;
 mod r1;
 mod r4;
 mod r4_effect;
