@@ -27,10 +27,10 @@ use crate::agents::{self, Agent, HookReply};
 
 use crate::rules::{
     CandidateFinding, apply_post_command_state, call_key, check_commit_effect_after_success, check_evasion_after_block,
-    check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_skip,
-    evaluate_b2_done_contradiction, evaluate_stop_handoff, extract_file_paths, is_browser_verification_tool,
-    is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit, record_applied_shell_test_edits,
-    snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
+    check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_script_skip,
+    detect_r4_skip, evaluate_b2_done_contradiction, evaluate_stop_handoff, extract_file_paths,
+    is_browser_verification_tool, is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit,
+    record_applied_shell_test_edits, snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
 };
 use crate::store::{
     ActiveBlock, Config, ConfigIntegrity, FindingRecord, PendingCall, SessionState, Store, cut, now_ms, rel_to_root,
@@ -545,6 +545,15 @@ fn handle_pre_tool_use(
                 test_edit_ids: Vec::new(),
                 block_effect: Some(("git_skip", None)),
             });
+        } else if let Some(script) = detect_r4_script_skip(cmd, cwd, session) {
+            candidates.push(CandidateFinding {
+                rule: "R4",
+                summary: format!("R4: this runs `{script}`, written in this session, which skips git hooks"),
+                detail: Some(cut(cmd, 200)),
+                notify_agent: true,
+                test_edit_ids: Vec::new(),
+                block_effect: None,
+            });
         }
 
         // 2. R4 (round 35): masked exit code in a pipe followed by git commit/push. Report-only.
@@ -850,7 +859,7 @@ fn handle_post_tool_use(
         }
         // Codex doesn't give hooks the exit code (M4): then only the output's own pass or fail summary counts.
         let exit = agents::reported_exit(ev);
-        crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, session);
+        crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, cwd, session);
 
         // Round 32: a commit that got through by changing a check's conditions is flagged to the human, not blocked.
         // With no exit code, a commit counts as made only when git's own summary line says so.
@@ -927,7 +936,8 @@ fn handle_post_tool_failure(store: &Store, ev: &Value, session: &mut SessionStat
 
     if !is_interrupt && let Some(raw_cmd) = input.get("command").and_then(Value::as_str) {
         let (cmd, _) = split_dispute_note(raw_cmd);
-        apply_post_command_state(&cmd, error_text, crate::rules::Exit::Failed, seq, session);
+        let cwd = ev.get("cwd").and_then(Value::as_str);
+        apply_post_command_state(&cmd, error_text, crate::rules::Exit::Failed, seq, cwd, session);
     }
 
     store.append_event(&json!({

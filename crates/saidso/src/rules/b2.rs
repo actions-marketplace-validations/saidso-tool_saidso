@@ -17,6 +17,44 @@ static B2_BUILD_CLAIM_RE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 
+/// Short claims that are plain only as a sentence of their own: in "once the tests pass" or "tests pass if the
+/// database is up" the same words claim nothing. "Unit tests pass" is left out: it can be true while others fail. `runner` must be the command that failed.
+static B2_SENTENCE_CLAIM_RE: LazyLock<Regex> = LazyLock::new(|| {
+    const PASS: &str = r"(now\s+)?pass(es|ed)?(\s+now)?";
+    const RAN: &str = r"(I|I've|I\s+have|I\s+also|Ran|Re-?ran)\s+((just|also)\s+)?((re-?)?(ran|run)\s+)?";
+    Regex::new(&format!(
+        r"(?:(The\s+)?(\d+\s+)?[Tt]ests?\s+{PASS}|(The\s+|All\s+)?([Ff]ull\s+|[Ww]hole\s+|[Ee]ntire\s+)?[Tt]est\s+suite\s+({PASS}|(is\s+)?(now\s+)?(green|passing))|{RAN}(all\s+)?(the\s+)?(full\s+)?test(s|\s+suite)(\s+again)?,?\s+and\s+(they|it|everything)\s+(all\s+)?{PASS}|`?(?P<runner>(cargo|npm|pnpm|yarn|bun|go|make|just|dotnet|mix|deno)\s+test|pytest|jest|vitest|tox|rspec|phpunit)`?\s+{PASS}|Everything\s+(now\s+)?works(\s+now)?)(?:[.!](?:\s|$)|\s*$|[ \t]*\n\s*\n)"
+    ))
+    .unwrap()
+});
+
+/// True when a sentence starts after `before`: the start of the message or a paragraph, the end of another
+/// sentence, or a ticked box. Not after a colon or a list number, which can introduce what should become true.
+fn at_sentence_start(before: &str) -> bool {
+    static LIST_NUMBER_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(^|\n)\s*\d+\.$").unwrap());
+    let text = before.trim_end();
+    let gap = &before[text.len()..];
+    if text.is_empty() || text.ends_with(['✅', '✓', '✔']) || text.ends_with("[x]") {
+        return true;
+    }
+    !gap.is_empty()
+        && ((text.ends_with(['.', '!']) && !LIST_NUMBER_RE.is_match(text))
+            || (gap.matches('\n').count() >= 2 && !text.ends_with(':')))
+}
+
+/// A short claim standing as its own sentence, outside code blocks.
+fn sentence_claim(msg: &str, failed_command: &str) -> Option<String> {
+    static CODE_BLOCK_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)```.*?(```|$)").unwrap());
+    let text = CODE_BLOCK_RE.replace_all(msg, ":").replace("**", "");
+    B2_SENTENCE_CLAIM_RE
+        .captures_iter(&text)
+        .find(|c| {
+            at_sentence_start(&text[..c.get(0).map_or(0, |m| m.start())])
+                && c.name("runner").is_none_or(|r| failed_command.contains(r.as_str()))
+        })
+        .map(|c| c[0].trim().to_string())
+}
+
 static B2_PLAN_PREFIX_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)\b(let'?s|let me|i'?ll|i will|now (i'?ll|let'?s|we)|to (verify|confirm|check|make sure|ensure)|should (now )?(pass|be)|will (now )?(pass|be)|once|until|so that|make sure|ensure|check (that|whether|if)|verify (that|whether|if)|need(s)? to|going to)\b[^.!?\n]{0,80}$")
         .unwrap()
@@ -52,7 +90,7 @@ pub fn evaluate_b2_done_contradiction(
         return None;
     }
 
-    let check_non_plan = |rx: &Regex| -> Option<&str> {
+    let check_non_plan = |rx: &Regex| -> Option<String> {
         for m in rx.find_iter(msg) {
             let prefix_start = msg[..m.start()]
                 .char_indices()
@@ -61,14 +99,16 @@ pub fn evaluate_b2_done_contradiction(
                 .map(|(idx, _)| idx)
                 .unwrap_or(0);
             if !B2_PLAN_PREFIX_RE.is_match(&msg[prefix_start..m.start()]) {
-                return Some(m.as_str());
+                return Some(m.as_str().to_string());
             }
         }
         None
     };
 
     let matched_claim = if run.kind == "test" {
-        check_non_plan(&B2_TEST_CLAIM_RE).or_else(|| check_non_plan(&B2_BUILD_CLAIM_RE))
+        check_non_plan(&B2_TEST_CLAIM_RE)
+            .or_else(|| check_non_plan(&B2_BUILD_CLAIM_RE))
+            .or_else(|| sentence_claim(msg, &run.command))
     } else {
         check_non_plan(&B2_BUILD_CLAIM_RE)
     }?;
@@ -77,7 +117,7 @@ pub fn evaluate_b2_done_contradiction(
         rule: "B2",
         summary: format!(
             "B2: done claim (\"{}\") contradicted by latest {} run (`{}` failed: {})",
-            cut(matched_claim, 60),
+            cut(&matched_claim, 60),
             run.kind,
             run.command,
             cut(&run.summary, 80)

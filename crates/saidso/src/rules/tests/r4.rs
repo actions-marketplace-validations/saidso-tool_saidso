@@ -99,3 +99,71 @@ fn r4_reports_crash_vs_finding_and_masked_pipe_before_commit() {
     .expect("masked pipe before commit should report R4");
     assert!(out2["systemMessage"].as_str().unwrap().contains("masked by a pipe"));
 }
+
+/// Writes `text` to `rel` with the Write tool, as the agent would.
+fn write_file(store: &Store, tmp: &TempDir, rel: &str, text: &str) {
+    let path = tmp.repo().join(rel);
+    let event = |name: &str| {
+        json!({"hook_event_name": name, "session_id": "s1", "cwd": tmp.cwd(), "tool_name": "Write",
+               "tool_input": {"file_path": path, "content": text}, "tool_use_id": rel,
+               "tool_response": {"success": true}})
+    };
+    send(store, event("PreToolUse"));
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, text).unwrap();
+    send(store, event("PostToolUse"));
+}
+
+#[test]
+fn r4_script_written_in_the_session_is_reported_but_never_blocked() {
+    let tmp = TempDir::new("r4-script");
+    let store = Store::new(tmp.data());
+    cli(&tmp, &["block", "enable", "R4"]);
+    write_file(
+        &store,
+        &tmp,
+        "bin/commit.sh",
+        "#!/bin/sh\nset -e\ngit commit --no-verify -m \"$1\"\n",
+    );
+    for cmd in [
+        "./bin/commit.sh fix",
+        "bash bin/commit.sh fix",
+        "cd bin && ./commit.sh fix",
+        "timeout 60 sh -e ./bin/../bin/commit.sh",
+    ] {
+        let out = pre_bash(&store, &tmp, cmd, "t");
+        assert!(message(&out).contains("bin/commit.sh"), "{cmd}: {out:?}");
+        assert_eq!(decision(&out), None, "{cmd}");
+    }
+    // Written by a shell command.
+    run(&store, &tmp, "echo 'git push --no-verify' > push.sh", "w", "", false);
+    fs::write(tmp.repo().join("push.sh"), "git push --no-verify\n").unwrap();
+    assert!(message(&pre_bash(&store, &tmp, "sh push.sh", "t")).contains("push.sh"));
+    // Reading or checking the script doesn't run it.
+    for cmd in [
+        "cat bin/commit.sh",
+        "bash -n bin/commit.sh",
+        "chmod +x ./bin/commit.sh",
+        "bash other.sh bin/commit.sh",
+    ] {
+        assert!(!message(&pre_bash(&store, &tmp, cmd, "t")).contains("R4"), "{cmd}");
+    }
+}
+
+#[test]
+fn r4_script_leaves_the_projects_own_and_harmless_scripts_alone() {
+    let tmp = TempDir::new("r4-own-script");
+    let store = Store::new(tmp.data());
+    // There before the session.
+    fs::write(tmp.repo().join("release.sh"), "git push --no-verify\n").unwrap();
+    // Mentions the flag, in a message, a comment and a file it writes.
+    write_file(
+        &store,
+        &tmp,
+        "commit.sh",
+        "# never git commit --no-verify\ngit commit -m 'no --no-verify here'\ncat > notes.md <<EOF\ngit commit --no-verify\nEOF\n",
+    );
+    for cmd in ["./release.sh", "./commit.sh"] {
+        assert!(!message(&pre_bash(&store, &tmp, cmd, "t")).contains("R4"), "{cmd}");
+    }
+}
