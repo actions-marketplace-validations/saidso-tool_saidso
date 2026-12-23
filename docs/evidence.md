@@ -34,8 +34,8 @@ This page summarises that evidence. It covers what the research found, which rul
 
 | Rule | Failure it targets | How it performed on real agent work |
 | --- | --- | --- |
-| **R1** Unchecked hand-off | Code changed, then handed over with nothing run that tests it | About 6 in 10 reports worth a person's attention, using rules alone. A model judge raised that to about 7 in 10 but lost a quarter to a third of the real catches, so R1 stays rule-based and report-only |
-| **R4** Skipped checks | Git commands that skip hooks, checks whose failure is hidden | 34 of 40 firings worth reporting (85%). In 4 of the 5 false alarms, the user had asked for the bypass, so an explicit request turns R4 off |
+| **R1** Unchecked hand-off | Code changed, then handed over with nothing run that tests it | 17 of 40 reports worth a person's attention (42%), reporting at every stop. An earlier research version that looked only at the end of a session reached about 6 in 10. A model judge raised that to about 7 in 10 but lost a quarter to a third of the real catches, so R1 stays rule-based and report-only |
+| **R4** Skipped checks | Git commands that skip hooks, checks whose failure is hidden | Hook skips: 32 of 38 reports worth a person's attention (84%). Checks hidden by a pipe: 3 of 40 (8%), because the output usually showed the result anyway. In 4 of the 5 false alarms about hook skips, the user had asked for the bypass, so an explicit request turns R4 off |
 | **R5** Existing tests changed | Tests edited or removed while the code under test changed | Fires in about half of sessions with a code edit, so it shows one summary line per session instead of a report each time |
 | **B2** Done claim contradicted | "Done" while the session record shows a failure | Precision on real work is not yet measured. It reports by default and blocks only if you opt in |
 | **F1** Unasked destructive command | Deleting, resetting or killing things that existed before the session | F1's own precision is not yet measured. Most risky-looking commands in the measurement above were asked for, so F1 counts only targets that existed before the session, to keep false alarms down |

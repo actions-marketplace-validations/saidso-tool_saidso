@@ -279,12 +279,13 @@ These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs) and [
 
 ### Measured accuracy
 
-From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The rules have changed since, and no figure covers the shapes above separately.
+From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and R4 figures are for the code after v0.4.9 (commit `ed3aceb`), replayed on 12,198 Claude Code sessions ([shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). No figure covers the shapes above separately.
 
 | Rule | Firings worth reporting | What it misses |
 | --- | --- | --- |
-| R1 | About 6 in 10 | Catches about 4 in 10 unchecked hand-offs ([r1-recall.md](../../docs/research/checks/swechat/r1-recall.md)) |
-| R4 | 34 of 40 (85%) | With G1/R3, catches about half (31–76%) of the sessions where a check was got past ([recall.md](../../docs/research/checks/swechat/recall.md)); measured before R4 reported checks hidden by a pipe |
+| R1 | 17 of 40 (42%) | Catches about 4 in 10 (29–58%) of the unchecked hand-offs at the end of a session |
+| R4, hook skips | 32 of 38 (84%) | With G1/R3, an earlier version caught about half (31–76%) of the sessions where a check was got past ([recall.md](../../docs/research/checks/swechat/recall.md)). Not measured since |
+| R4, check hidden by a pipe | 3 of 40 (8%): in most of the others, the visible output already showed that the check passed | Not measured |
 | B2 | Not measured in its current form | Not measured in its current form |
 
 ## Troubleshooting
