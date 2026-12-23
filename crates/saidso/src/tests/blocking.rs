@@ -29,6 +29,10 @@ fn opted_in_r4_blocks_then_dispute_asks_user_and_allow_once_is_recorded() {
         .to_string();
     assert!(reason.contains("saidso-dispute"), "{reason}");
     assert!(
+        reason.contains("Carry on with any work that doesn't depend on this step"),
+        "{reason}"
+    );
+    assert!(
         out.as_ref().unwrap()["systemMessage"]
             .as_str()
             .unwrap()
