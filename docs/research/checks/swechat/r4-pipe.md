@@ -1,6 +1,6 @@
 # R4, checks hidden by a pipe: reporting only what the output leaves open
 
-**Question.** R4 reported every commit or push after a check whose exit code was hidden by a pipe (`pytest | tail`). In a sample of 40 of those reports, 3 were worth a person's attention. Can it report less without losing those?
+**Question.** R4 reported every commit or push after a check whose exit code was hidden by a pipe (`pytest | tail`). In a sample of 40 of those reports ([`shipped-rules.md`](shipped-rules.md)), 3 were worth a person's attention. Can it report less without losing those?
 
 **Change.** R4 now reads the output that is left. It reports the commit only if that output shows a failure, or doesn't show whether the check passed. A later run that shows a pass settles an earlier one, unless it ran only a few chosen tests.
 
