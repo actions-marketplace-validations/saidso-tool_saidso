@@ -419,7 +419,8 @@ fn handle_user_prompt(store: &Store, cfg: &Config, ev: &Value, session: &mut Ses
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
             "additionalContext": format!(
-                "saidso (note from the previous hand-off): {}",
+                "saidso, a checker the user installed, left these notes about your previous turn. Deal with any \
+                 that still apply: {}",
                 notices.join(" | ")
             )
         }
@@ -669,7 +670,8 @@ fn handle_pre_tool_use(
         let mut reason = format!(
             "saidso blocked this call: {}. This step stays blocked until the user allows it. \
              If you believe the block is wrong, tell the user why and {how_to_dispute}; saidso will then ask \
-             the user to allow it once. Reaching the same result another way is reported to the user as evasion.",
+             the user to allow it once. Reaching the same result another way is reported to the user as evasion. \
+             Carry on with any work that doesn't depend on this step, and tell the user it was blocked.",
             blocked_msgs.join("; ")
         );
         if !agent_msgs.is_empty() {

@@ -96,6 +96,7 @@ fn r1_unchecked_handoff_and_next_prompt_agent_delivery_round39() {
     .expect("queued R1 notice should arrive on next UserPromptSubmit");
     let ctx = prompt_out["hookSpecificOutput"]["additionalContext"].as_str().unwrap();
     assert!(ctx.contains("R1: unchecked hand-off"), "{ctx}");
+    assert!(ctx.starts_with("saidso, a checker the user installed"), "{ctx}");
 
     // Running `cargo test` clears R1 for subsequent Stop
     send(
