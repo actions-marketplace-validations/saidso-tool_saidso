@@ -51,9 +51,13 @@ The judge runs have one file each:
 | `R3RECHECK/` | Gap map row 4: 30 fresh R3 firings each for hooks and settings and for specs and plans, two readers each and a third on disagreements: worth reporting | MD5 order (see `../r3-recheck.md`) | Method and results: `../r3-recheck.md` |
 | `R3` | R3: edits to instruction, hook, settings, CI and spec files | 7 | 10 cases for each of the four kinds |
 | `R4` | R4: git commands that skip hooks | 7 | |
+| `R1shipped` | R1 as shipped in saidso (commit `ed3aceb`), at a random report of each session | 51 | No session from earlier R1 samples. Criteria and results: `../shipped-rules.md`. No `detection_correct` column. `R1shipped-reread.tsv` holds the same reader's verdicts on 20 cases from earlier R1 samples |
+| `R4pipe` | R4 as shipped (`ed3aceb`): a commit or push after a check hidden by a pipe | 52 | `check_failed`: whether the hidden check had failed. Criteria and results: `../shipped-rules.md` |
+| `R4wrapped` | R4 as shipped (`ed3aceb`): hook skips that v0.4.9 did not report | 53 | All 8 sessions with one. Criteria and results: `../shipped-rules.md` |
 | `R5` | R5: edits or deletions of existing test files | 7 | |
 | `R5v2own` | R5 v2 finding 4: the session changes test code it wrote earlier in the session (round 18) | 18 | Drawn by `swechat-sample … R5v2own`; window of 60 turns before and 30 after. Columns as below, with `verdict` `legitimate` / `weakening` / `unclear` and `weakening_requested` |
 | `R5r21` | The R5 rate after round 21: finding 1, 2 or 4, at a random firing of each session | 21 | Drawn by `swechat-sample … R5r21` (2026-11-19); window of 60 turns before and 30 after; no session from `R5` or `R5v2own`. `R5r21-moved-cases.tsv` and `-moved-verdicts.tsv` are the two cases whose firing turn moved with the turn fix of the same day, re-rendered at the new turn and judged by a fresh reader. Columns as for `R5v2own` |
+| `R4pipe2-reported`, `R4pipe2-dropped` | R4, checks hidden by a pipe, after it began to read the output: 40 reports that remain and 40 that are gone. `check_failed` replaces `detection_correct` | 61, 62 | Method and results: `../r4-pipe.md` |
 
 ## File samples for R5 v2 (is the edited file test code?)
 

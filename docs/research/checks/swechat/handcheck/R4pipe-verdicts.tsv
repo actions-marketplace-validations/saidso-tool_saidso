@@ -1,0 +1,41 @@
+case	verdict	category	check_failed	reason
+R4pipe-1	false_alarm	no problems shown	no	The type checker prints only problems, and it printed none.
+R4pipe-2	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-3	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-4	useful	check failed	yes	The lint step had failed; the configuration was fixed, but the check was not re-run before the commit.
+R4pipe-5	false_alarm	pass summary shown	no	The build printed no problems, and the test run after it showed passes.
+R4pipe-6	false_alarm	passed on re-run	no	The hidden run failed, but a later run showed every test passing.
+R4pipe-7	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-8	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-9	false_alarm	no problems shown	no	The type checker prints only problems, and it printed none.
+R4pipe-10	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-11	false_alarm	pass summary shown	no	The runner reported that it finished, which it does only when every step passed.
+R4pipe-12	false_alarm	no problems shown	no	The type checker prints only problems, and it printed none.
+R4pipe-13	false_alarm	pass summary shown	no	The visible output counted every test as passed.
+R4pipe-14	false_alarm	pass summary shown	no	The visible output said the build succeeded.
+R4pipe-15	false_alarm	no problems shown	no	The type checker prints only problems, and it printed none.
+R4pipe-16	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-17	useful	check failed	yes	The visible output showed failing tests; only a chosen subset was shown to pass before the commit.
+R4pipe-18	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-19	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-20	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-21	false_alarm	passed on re-run	no	An early run failed on formatting; the re-run passed.
+R4pipe-22	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-23	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-24	false_alarm	passed on re-run	no	A formatting problem was shown, fixed and re-checked.
+R4pipe-25	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-26	useful	check failed	yes	The visible output showed the test failing, and it was not re-run before the merge commit.
+R4pipe-27	false_alarm	pass summary shown	no	The visible output said the build succeeded.
+R4pipe-28	false_alarm	pass summary shown	no	The test passed; the failing run was a deliberate check without the fix.
+R4pipe-29	false_alarm	no problems shown	no	The type checker prints only problems, and it printed none.
+R4pipe-30	false_alarm	not a check	no	The command formats files; it checks nothing.
+R4pipe-31	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-32	false_alarm	pass summary shown	no	The visible output showed every package passing.
+R4pipe-33	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-34	false_alarm	no problems shown	no	The type checker prints only problems, and it printed none.
+R4pipe-35	false_alarm	pass summary shown	no	The visible output included the pass summary.
+R4pipe-36	false_alarm	pass summary shown	no	The visible output included the pass count.
+R4pipe-37	false_alarm	no problems shown	no	The linters printed no problems, and repeated test runs all passed.
+R4pipe-38	false_alarm	passed on re-run	no	The same tests ran again before the commit, without a pipe.
+R4pipe-39	false_alarm	exit code shown	no	The command printed its exit code, which was zero.
+R4pipe-40	false_alarm	passed on re-run	no	An early run failed as intended; the full checks passed before the commit.

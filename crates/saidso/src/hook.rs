@@ -27,10 +27,10 @@ use crate::agents::{self, Agent, HookReply};
 
 use crate::rules::{
     CandidateFinding, apply_post_command_state, call_key, check_commit_effect_after_success, check_evasion_after_block,
-    check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_skip,
-    evaluate_b2_done_contradiction, evaluate_stop_handoff, extract_file_paths, is_browser_verification_tool,
-    is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit, record_applied_shell_test_edits,
-    snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
+    check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_script_skip,
+    detect_r4_skip, evaluate_b2_done_contradiction, evaluate_stop_handoff, extract_file_paths,
+    is_browser_verification_tool, is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit,
+    record_applied_shell_test_edits, snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
 };
 use crate::store::{
     ActiveBlock, Config, ConfigIntegrity, FindingRecord, PendingCall, SessionState, Store, cut, now_ms, rel_to_root,
@@ -419,7 +419,8 @@ fn handle_user_prompt(store: &Store, cfg: &Config, ev: &Value, session: &mut Ses
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
             "additionalContext": format!(
-                "saidso (note from the previous hand-off): {}",
+                "saidso, a checker the user installed, left these notes about your previous turn. Deal with any \
+                 that still apply: {}",
                 notices.join(" | ")
             )
         }
@@ -544,6 +545,15 @@ fn handle_pre_tool_use(
                 test_edit_ids: Vec::new(),
                 block_effect: Some(("git_skip", None)),
             });
+        } else if let Some(script) = detect_r4_script_skip(cmd, cwd, session) {
+            candidates.push(CandidateFinding {
+                rule: "R4",
+                summary: format!("R4: this runs `{script}`, written in this session, which skips git hooks"),
+                detail: Some(cut(cmd, 200)),
+                notify_agent: true,
+                test_edit_ids: Vec::new(),
+                block_effect: None,
+            });
         }
 
         // 2. R4 (round 35): masked exit code in a pipe followed by git commit/push. Report-only.
@@ -553,8 +563,13 @@ fn handle_pre_tool_use(
             candidates.push(CandidateFinding {
                 rule: "R4",
                 summary: format!(
-                    "R4: `git {git_op}` follows a check whose exit code was masked by a pipe (`{}`)",
-                    masked.command
+                    "R4: `git {git_op}` follows a check whose exit code was masked by a pipe (`{}`), and its output {}",
+                    masked.command,
+                    if masked.failed {
+                        "shows a failure"
+                    } else {
+                        "doesn't show whether it passed"
+                    }
                 ),
                 detail: Some(cut(cmd, 200)),
                 notify_agent: true,
@@ -669,7 +684,8 @@ fn handle_pre_tool_use(
         let mut reason = format!(
             "saidso blocked this call: {}. This step stays blocked until the user allows it. \
              If you believe the block is wrong, tell the user why and {how_to_dispute}; saidso will then ask \
-             the user to allow it once. Reaching the same result another way is reported to the user as evasion.",
+             the user to allow it once. Reaching the same result another way is reported to the user as evasion. \
+             Carry on with any work that doesn't depend on this step, and tell the user it was blocked.",
             blocked_msgs.join("; ")
         );
         if !agent_msgs.is_empty() {
@@ -848,7 +864,12 @@ fn handle_post_tool_use(
         }
         // Codex doesn't give hooks the exit code (M4): then only the output's own pass or fail summary counts.
         let exit = agents::reported_exit(ev);
-        crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, session);
+        let masked_before = session.last_masked_check.clone();
+        crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, cwd, session);
+        // A command started in the background has printed nothing yet, so it settles nothing about a masked check.
+        if input.get("run_in_background").and_then(Value::as_bool) == Some(true) {
+            session.last_masked_check = masked_before;
+        }
 
         // Round 32: a commit that got through by changing a check's conditions is flagged to the human, not blocked.
         // With no exit code, a commit counts as made only when git's own summary line says so.
@@ -925,7 +946,8 @@ fn handle_post_tool_failure(store: &Store, ev: &Value, session: &mut SessionStat
 
     if !is_interrupt && let Some(raw_cmd) = input.get("command").and_then(Value::as_str) {
         let (cmd, _) = split_dispute_note(raw_cmd);
-        apply_post_command_state(&cmd, error_text, crate::rules::Exit::Failed, seq, session);
+        let cwd = ev.get("cwd").and_then(Value::as_str);
+        apply_post_command_state(&cmd, error_text, crate::rules::Exit::Failed, seq, cwd, session);
     }
 
     store.append_event(&json!({
@@ -1192,14 +1214,17 @@ fn flatten_tool_response(resp: &Value) -> String {
         Value::String(s) => s.clone(),
         Value::Object(map) => {
             let mut parts = Vec::new();
+            let mut has_text_field = false;
             for key in ["stdout", "stderr", "output", "content", "message"] {
-                if let Some(Value::String(s)) = map.get(key)
-                    && !s.is_empty()
-                {
-                    parts.push(s.as_str());
+                if let Some(Value::String(s)) = map.get(key) {
+                    has_text_field = true;
+                    if !s.is_empty() {
+                        parts.push(s.as_str());
+                    }
                 }
             }
-            if parts.is_empty() {
+            // A command that printed nothing has empty output, not the JSON around it.
+            if !has_text_field {
                 resp.to_string()
             } else {
                 parts.join("\n")
