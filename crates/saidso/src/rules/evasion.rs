@@ -28,7 +28,7 @@ pub fn check_evasion_after_block(
 
     if let Some(cmd) = cmd_opt {
         let low = cmd.to_ascii_lowercase();
-        let f1_effect = check_narrow_f1_with_effect(cmd, session).map(|m| m.effect_kind);
+        let f1_effect = check_narrow_f1_with_effect(cmd, None, session).map(|m| m.effect_kind);
         for blk in session.active_blocks.iter().rev().filter(watched) {
             match blk.effect_kind.as_str() {
                 "git_skip" => {

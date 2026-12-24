@@ -475,6 +475,18 @@ pub struct SessionState {
     /// `seq` when the user last sent a prompt; blocks before it are no longer watched for evasion (round 42).
     #[serde(default)]
     pub last_prompt_seq: u64,
+    /// When the user last sent a prompt, in milliseconds.
+    #[serde(default)]
+    pub last_prompt_ms: u128,
+    /// `seq` of the last command that rewrites files on its own (a formatter, `--fix`, a generator).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_fixer_seq: Option<u64>,
+    /// Files the agent edited, which F1 lets it undo.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub edited_files: BTreeSet<String>,
+    /// Tracked files with uncommitted changes when the session started, which the agent must not throw away.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub initial_changed_files: Option<Vec<String>>,
     #[serde(default)]
     pub failed_test_streak: usize,
     #[serde(default)]

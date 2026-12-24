@@ -79,6 +79,7 @@ where
         if created_new {
             session.created_files.insert(rel_key.clone());
         }
+        session.edited_files.insert(rel_key.clone());
         let is_own_file = created_new || session.created_files.contains(&rel_key);
 
         // 1. Update R1 behavioural edit state
@@ -260,6 +261,8 @@ fn record_one_shell_test_op<F>(
     let rel = rel_to_root(raw_path, session.project_root.as_deref());
     let rel_slash = rel.replace('\\', "/");
     let rel_key = norm_path(&rel_slash);
+
+    session.edited_files.insert(rel_key.clone());
 
     if !testfiles::is_code(&rel_slash) {
         return;

@@ -28,6 +28,7 @@ mod edits;
 mod evasion;
 mod f1;
 mod f1_data;
+mod f1_loss;
 mod g1;
 mod masked;
 mod r1;
@@ -49,6 +50,7 @@ pub use evasion::check_evasion_after_block;
 #[cfg(test)]
 pub use f1::check_narrow_f1;
 pub use f1::{check_narrow_f1_with_effect, note_preexisting_shell_targets};
+pub use f1_loss::snapshot_changed_files;
 #[cfg(test)]
 pub use g1::is_guard_path;
 pub use g1::{check_guard_and_r3_file, check_guard_and_r3_shell, saidso_config_subcommand};

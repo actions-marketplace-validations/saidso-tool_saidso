@@ -416,7 +416,7 @@ fn f1_and_shell_edits_out_of_sight() {
         "./clean.sh",
         "find . -name src | xargs rm -rf",
     ] {
-        let seen = crate::rules::check_narrow_f1_with_effect(cmd, &s);
+        let seen = crate::rules::check_narrow_f1_with_effect(cmd, None, &s);
         assert!(seen.is_none(), "now caught, update the README: {cmd}");
     }
     for cmd in [

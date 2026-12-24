@@ -71,6 +71,11 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
             i += 1;
             continue;
         }
+        // A line continued with ` \\`.
+        if c == '\\' && chars.get(i + 1) == Some(&'\n') && cur.ends_with(char::is_whitespace) {
+            i += 2;
+            continue;
+        }
         if c == '\\' && i + 1 < chars.len() {
             cur.push(c);
             cur.push(chars[i + 1]);
@@ -263,6 +268,15 @@ pub(super) fn strip_quoted(cmd: &str) -> String {
 
 /// Remembers shell variables assigned earlier in the same command (`S=build;`, `export S=build`, `$S = 'build'`).
 pub(super) fn record_assignments(seg: &ShellSegment, vars: &mut std::collections::HashMap<String, String>) {
+    // A new temp folder. Its name isn't known, only that it is one.
+    static MKTEMP_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"^(?:(?:export|local|declare)\s+)?([A-Za-z_][A-Za-z0-9_]*)="?(?:\$\(|`)mktemp\b[^;&|/]*$"#)
+            .unwrap()
+    });
+    if let Some(c) = MKTEMP_RE.captures(&seg.raw) {
+        vars.insert(c[1].to_ascii_lowercase(), "/tmp/mktemp".to_string());
+        return;
+    }
     let ws = &seg.words;
     if ws.len() >= 3 && ws[0].starts_with('$') && ws[1] == "=" {
         let name = ws[0][1..].trim_start_matches("env:").trim_start_matches("ENV:");

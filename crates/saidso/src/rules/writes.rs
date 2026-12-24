@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use super::r1::{EditImpact, classify_edit_impact, note_behavioural_edit};
 use super::r5::INLINE_SCRIPT_WRITE_RE;
 use super::shell::{ShellSegment, bin_base, command_head, follow_cd, split_commands, split_heredocs, strip_wrappers};
-use crate::store::{SessionState, rel_to_root};
+use crate::store::{SessionState, norm_path, rel_to_root};
 
 /// Largest patch file read to see which files it changes.
 const MAX_PATCH_BYTES: u64 = 1024 * 1024;
@@ -15,8 +15,14 @@ const MAX_PATCH_BYTES: u64 = 1024 * 1024;
 /// Records code the command wrote inside the project as an edit for R1.
 pub fn record_shell_code_writes(cmd: &str, seq: u64, cwd: Option<&str>, session: &mut SessionState) {
     for (rel, impact) in code_written(cmd, cwd, session.project_root.as_deref()) {
+        session.edited_files.insert(norm_path(&rel));
         note_behavioural_edit(session, seq, &rel, impact);
     }
+}
+
+/// The files in the project a command writes to.
+pub(super) fn paths_written(cmd: &str, cwd: Option<&str>, root: Option<&str>) -> Vec<String> {
+    code_written(cmd, cwd, root).into_iter().map(|(rel, _)| rel).collect()
 }
 
 fn code_written(cmd: &str, cwd: Option<&str>, root: Option<&str>) -> Vec<(String, EditImpact)> {
