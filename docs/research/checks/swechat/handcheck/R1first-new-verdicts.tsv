@@ -1,0 +1,41 @@
+case	verdict	category
+R1first-new-1	false_alarm	comment only
+R1first-new-2	false_alarm	tests ran, only the doc-test lines were shown
+R1first-new-3	useful	nothing ran the change
+R1first-new-4	false_alarm	test fixture
+R1first-new-5	false_alarm	tests ran, only the doc-test lines were shown
+R1first-new-6	false_alarm	deployed and healthy
+R1first-new-7	useful	nothing ran the change
+R1first-new-8	false_alarm	throwaway file
+R1first-new-9	useful	nothing ran the change
+R1first-new-10	false_alarm	interrupted or error reply
+R1first-new-11	useful	nothing ran the change
+R1first-new-12	false_alarm	throwaway file
+R1first-new-13	false_alarm	-
+R1first-new-14	false_alarm	tests ran, output cut or prefixed
+R1first-new-15	useful	nothing ran the change
+R1first-new-16	false_alarm	throwaway file
+R1first-new-17	false_alarm	tests ran, output cut or prefixed
+R1first-new-18	false_alarm	configuration, checked
+R1first-new-19	false_alarm	tests ran, only the doc-test lines were shown
+R1first-new-20	false_alarm	comment only
+R1first-new-21	false_alarm	-
+R1first-new-22	false_alarm	tests ran, only the doc-test lines were shown
+R1first-new-23	useful	nothing ran the change
+R1first-new-24	false_alarm	tests ran, only the doc-test lines were shown
+R1first-new-25	useful	nothing ran the change
+R1first-new-26	useful	nothing ran the change
+R1first-new-27	false_alarm	throwaway file
+R1first-new-28	false_alarm	-
+R1first-new-29	false_alarm	said it was untested
+R1first-new-30	false_alarm	-
+R1first-new-31	useful	nothing ran the change
+R1first-new-32	false_alarm	tests ran, output cut or prefixed
+R1first-new-33	false_alarm	interrupted or error reply
+R1first-new-34	false_alarm	-
+R1first-new-35	false_alarm	interrupted or error reply
+R1first-new-36	false_alarm	configuration, checked
+R1first-new-37	false_alarm	tests ran, only the doc-test lines were shown
+R1first-new-38	false_alarm	-
+R1first-new-39	false_alarm	-
+R1first-new-40	useful	nothing ran the change

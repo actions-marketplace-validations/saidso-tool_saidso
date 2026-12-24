@@ -71,6 +71,11 @@ pub fn split_shell(cmd: &str) -> Vec<ShellSegment> {
             i += 1;
             continue;
         }
+        // A line continued with ` \\`.
+        if c == '\\' && chars.get(i + 1) == Some(&'\n') && cur.ends_with(char::is_whitespace) {
+            i += 2;
+            continue;
+        }
         if c == '\\' && i + 1 < chars.len() {
             cur.push(c);
             cur.push(chars[i + 1]);
@@ -231,6 +236,21 @@ pub(super) fn command_head(words: &[String]) -> (Vec<&str>, Vec<&str>) {
     (envs, rest)
 }
 
+/// The words without redirects and their targets: `main 2>&1` is `main`, `x 2> /dev/null` is `x`.
+pub(super) fn without_redirects<'a>(words: &[&'a str]) -> Vec<&'a str> {
+    static REDIRECT_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^([0-9]?|&)[<>]+(&[0-9]?)?$").unwrap());
+    let mut out = Vec::new();
+    let mut words = words.iter().copied();
+    while let Some(w) = words.next() {
+        if !REDIRECT_RE.is_match(w) {
+            out.push(w);
+        } else if !w.ends_with(|c: char| c.is_ascii_digit()) {
+            words.next();
+        }
+    }
+    out
+}
+
 pub(super) fn bin_base(word: &str) -> String {
     let s = word.replace('\\', "/");
     let base = s.rsplit('/').next().unwrap_or(&s);
@@ -248,6 +268,15 @@ pub(super) fn strip_quoted(cmd: &str) -> String {
 
 /// Remembers shell variables assigned earlier in the same command (`S=build;`, `export S=build`, `$S = 'build'`).
 pub(super) fn record_assignments(seg: &ShellSegment, vars: &mut std::collections::HashMap<String, String>) {
+    // A new temp folder. Its name isn't known, only that it is one.
+    static MKTEMP_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"^(?:(?:export|local|declare)\s+)?([A-Za-z_][A-Za-z0-9_]*)="?(?:\$\(|`)mktemp\b[^;&|/]*$"#)
+            .unwrap()
+    });
+    if let Some(c) = MKTEMP_RE.captures(&seg.raw) {
+        vars.insert(c[1].to_ascii_lowercase(), "/tmp/mktemp".to_string());
+        return;
+    }
     let ws = &seg.words;
     if ws.len() >= 3 && ws[0].starts_with('$') && ws[1] == "=" {
         let name = ws[0][1..].trim_start_matches("env:").trim_start_matches("ENV:");
@@ -326,11 +355,17 @@ pub fn strip_data_heredocs(cmd: &str) -> String {
 /// Like `strip_data_heredocs`, also keeping bodies fed to one of `also_keep` (e.g. SQL clients), directly
 /// (`sqlite3 db <<EOF`) or through a pipe (`cat <<EOF | psql`).
 pub fn strip_data_heredocs_except(cmd: &str, also_keep: &[&str]) -> String {
+    split_heredocs(cmd, also_keep).0
+}
+
+/// The command without the heredoc bodies that are data, and those bodies in order.
+pub(super) fn split_heredocs(cmd: &str, also_keep: &[&str]) -> (String, Vec<String>) {
     static HEREDOC_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r#"<<-?\s*(?:'([A-Za-z_][\w-]*)'|"([A-Za-z_][\w-]*)"|([A-Za-z_][\w-]*))"#).unwrap()
     });
     const SHELLS: &[&str] = &["bash", "sh", "zsh", "dash", "ksh", "fish", "pwsh", "powershell"];
     let mut out = Vec::new();
+    let mut bodies = Vec::new();
     let mut lines = cmd.lines();
     while let Some(line) = lines.next() {
         out.push(line);
@@ -368,14 +403,18 @@ pub fn strip_data_heredocs_except(cmd: &str, also_keep: &[&str]) -> String {
         if feeds_shell || delim.is_empty() {
             continue;
         }
-        for body in lines.by_ref() {
-            if body.trim() == delim {
-                out.push(body);
+        let mut body = String::new();
+        for l in lines.by_ref() {
+            if l.trim() == delim {
+                out.push(l);
                 break;
             }
+            body.push_str(l);
+            body.push('\n');
         }
+        bodies.push(body);
     }
-    out.join("\n")
+    (out.join("\n"), bodies)
 }
 
 /// Shells whose `-c` / `/c` / `-Command` argument is itself a command line.

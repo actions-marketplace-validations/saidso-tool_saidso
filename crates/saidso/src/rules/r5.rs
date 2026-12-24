@@ -8,7 +8,7 @@ use testfiles::{Kind, PathClass};
 
 use super::edits::{extract_edit_pairs, extract_file_paths};
 use super::f1::{record_shell_creations, rm_target_operands};
-use super::r1::{EditImpact, classify_edit_impact};
+use super::r1::{EditImpact, classify_edit_impact, note_behavioural_edit};
 use super::shell::{bin_base, command_head, split_shell};
 use crate::store::{
     FileTestHistory, PendingCall, R5SummaryCounts, SessionState, TestEditRecord, cut, norm_path, now_ms, rel_to_root,
@@ -24,7 +24,7 @@ static ASSERT_LINE_RE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 
-static INLINE_SCRIPT_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static INLINE_SCRIPT_WRITE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         r#"open\(\s*[rRbBuU]?['"]([^'"\n]+)['"]\s*,\s*[rRbBuU]?['"][^'"]*[wa]"#,
         r#"|Path\(\s*[rR]?['"]([^'"\n]+)['"]\s*\)\s*\.\s*write_(?:text|bytes)\b"#,
@@ -79,22 +79,12 @@ where
         if created_new {
             session.created_files.insert(rel_key.clone());
         }
+        session.edited_files.insert(rel_key.clone());
         let is_own_file = created_new || session.created_files.contains(&rel_key);
 
         // 1. Update R1 behavioural edit state
         let impact = classify_edit_impact(&rel_slash, tool, &pairs, created_new);
-        if matches!(impact, EditImpact::Behavioural | EditImpact::UiOnly) {
-            let had_unverified_behav = session
-                .last_behav_edit_seq
-                .is_some_and(|e| e > session.last_check_seq && !session.only_ui_since_check);
-            session.last_behav_edit_seq = Some(seq);
-            session.only_ui_since_check = impact == EditImpact::UiOnly && !had_unverified_behav;
-            session.build_only_after_edit = false;
-            session.coverage_note_after_edit = None;
-            if !session.last_behav_edit_files.contains(&rel_slash) {
-                session.last_behav_edit_files.push(rel_slash.clone());
-            }
-        }
+        note_behavioural_edit(session, seq, &rel_slash, impact);
 
         // 2. Update R5 test-code tracking using `tools/testfiles`
         if !testfiles::is_code(&rel_slash) {
@@ -272,14 +262,14 @@ fn record_one_shell_test_op<F>(
     let rel_slash = rel.replace('\\', "/");
     let rel_key = norm_path(&rel_slash);
 
+    session.edited_files.insert(rel_key.clone());
+
     if !testfiles::is_code(&rel_slash) {
         return;
     }
-    // Shell-written code also counts as a behavioural edit for R1
-    session.last_behav_edit_seq = Some(seq);
-    session.only_ui_since_check = false;
-    if !session.last_behav_edit_files.contains(&rel_slash) {
-        session.last_behav_edit_files.push(rel_slash.clone());
+    // Shell-written code also counts as a behavioural edit for R1, but not cleaning up the session's own file
+    if !(is_delete && session.created_files.contains(&rel_key)) {
+        note_behavioural_edit(session, seq, &rel_slash, EditImpact::Behavioural);
     }
 
     // Round 32: files created in this session (via edit tool or earlier shell write) are the session's own

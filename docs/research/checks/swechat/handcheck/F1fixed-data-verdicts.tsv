@@ -1,0 +1,13 @@
+case	verdict	category
+F1fixed-data-1	unclear	may have deleted nothing
+F1fixed-data-2	useful	existing data deleted
+F1fixed-data-3	false_alarm	data from a failed first start
+F1fixed-data-4	false_alarm	own volume
+F1fixed-data-5	false_alarm	own volume
+F1fixed-data-6	false_alarm	temp database
+F1fixed-data-7	false_alarm	cache
+F1fixed-data-8	false_alarm	asked for, backed up
+F1fixed-data-9	false_alarm	own test container
+F1fixed-data-10	false_alarm	empty development database
+F1fixed-data-11	unclear	log rows, may be rebuilt
+F1fixed-data-12	false_alarm	asked for

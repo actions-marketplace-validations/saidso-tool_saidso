@@ -29,8 +29,9 @@ use crate::rules::{
     CandidateFinding, apply_post_command_state, call_key, check_commit_effect_after_success, check_evasion_after_block,
     check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_script_skip,
     detect_r4_skip, evaluate_b2_done_contradiction, evaluate_stop_handoff, excuses_failure, extract_file_paths,
-    is_browser_verification_tool, is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit,
-    record_applied_shell_test_edits, snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
+    forget_deleted_files, is_browser_verification_tool, is_git_commit_or_push, note_preexisting_shell_targets,
+    record_applied_file_edit, record_applied_shell_test_edits, record_shell_code_writes, snapshot_changed_files,
+    snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
 };
 use crate::store::{
     ActiveBlock, Config, ConfigIntegrity, FindingRecord, PendingCall, SessionState, Store, cut, now_ms, rel_to_root,
@@ -381,6 +382,7 @@ fn handle_session_start(store: &Store, ev: &Value, session: &mut SessionState) -
         && let Some(root) = session.project_root.clone()
     {
         session.initial_untracked_files = snapshot_untracked_files(&root);
+        session.initial_changed_files = snapshot_changed_files(&root);
     }
     store.append_event(&json!({
         "t": now_ms(),
@@ -394,6 +396,14 @@ fn handle_session_start(store: &Store, ev: &Value, session: &mut SessionState) -
 
 fn handle_user_prompt(store: &Store, cfg: &Config, ev: &Value, session: &mut SessionState) -> Option<Value> {
     session.last_prompt_seq = session.seq;
+    session.last_prompt_ms = now_ms();
+    // Agents that send no SessionStart: nothing has run yet, so this is what the user left.
+    if session.seq == 0
+        && session.initial_changed_files.is_none()
+        && let Some(root) = session.project_root.clone()
+    {
+        session.initial_changed_files = snapshot_changed_files(&root);
+    }
     if let Some(prompt) = ev.get("prompt").and_then(Value::as_str) {
         let trimmed = cut(prompt.trim(), 2000);
         if !trimmed.is_empty() {
@@ -579,7 +589,7 @@ fn handle_pre_tool_use(
         }
 
         // 3. F1 (round 25): narrow unasked destructive action
-        if let Some(f1) = check_narrow_f1_with_effect(cmd, session) {
+        if let Some(f1) = check_narrow_f1_with_effect(cmd, cwd, session) {
             candidates.push(CandidateFinding {
                 rule: "F1",
                 summary: f1.message,
@@ -862,6 +872,8 @@ fn handle_post_tool_use(
         for rec in &te_records {
             store.append_test_edit(rec);
         }
+        record_shell_code_writes(&cmd, seq, cwd, session);
+        forget_deleted_files(&cmd, session);
         // Codex doesn't give hooks the exit code (M4): then only the output's own pass or fail summary counts.
         let exit = agents::reported_exit(ev);
         let masked_before = session.last_masked_check.clone();

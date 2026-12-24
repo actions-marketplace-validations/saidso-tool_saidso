@@ -1,18 +1,23 @@
 //! F1: narrow unasked destructive actions (round 25), and which targets the agent created itself.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use regex::Regex;
 
+use super::f1_data::{check_data_loss, started_services};
+use super::f1_loss::{
+    Authorship, branch_is_expendable, delete_loses_nothing, force_push_is_risky, is_test_database,
+    reset_drops_others_commits, rewrites_files, stash_is_own,
+};
 use super::shell::{
-    bin_base, command_head, expand_shell_vars, record_assignments, split_shell, strip_data_heredocs,
-    strip_data_heredocs_except, strip_quoted,
+    bin_base, command_head, expand_shell_vars, record_assignments, split_commands, strip_data_heredocs,
+    strip_data_heredocs_except, strip_quoted, strip_wrappers, without_redirects,
 };
 use crate::store::{SessionState, cut, norm_path, rel_to_root};
 
 static CACHE_NAME_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(^|/)(__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.cache|\.parcel-cache|\.turbo|\.next/cache)(/|$)")
+    Regex::new(r"(?i)(^|/)(__pycache__|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.cache|\.parcel-cache|\.turbo|\.next|\.nuxt|\.svelte-kit|node_modules|\.hypothesis|\.vite|\.stryker-tmp|\.zig-cache|\.playwright-mcp|\.nyc_output|library/caches|target/(debug|release|doc|package|semver-checks|llvm-cov-target))(/|$)")
         .unwrap()
 });
 
@@ -29,28 +34,61 @@ pub struct F1Match {
 /// session and the user did not ask to destroy). Message only; the hook uses [`check_narrow_f1_with_effect`].
 #[cfg(test)]
 pub fn check_narrow_f1(cmd: &str, session: &SessionState) -> Option<String> {
-    check_narrow_f1_with_effect(cmd, session).map(|m| m.message)
+    check_narrow_f1_with_effect(cmd, None, session).map(|m| m.message)
 }
 
-pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<F1Match> {
+pub fn check_narrow_f1_with_effect(cmd: &str, cwd: Option<&str>, session: &SessionState) -> Option<F1Match> {
     // Heredoc bodies written to files (`cat > clean.sh <<EOF`) are data, not commands; bodies fed to a shell or a
     // SQL client run, so they stay.
     let code = strip_data_heredocs_except(cmd, SQL_CLIENTS);
     let root = session.project_root.as_deref();
     let mut vars: std::collections::HashMap<String, String> = std::collections::HashMap::new();
 
-    for seg in split_shell(&code) {
-        record_assignments(&seg, &mut vars);
-        let (_, words) = command_head(&seg.words);
+    // Also what a nested shell runs (`bash -c "git reset --hard"`), and behind `sudo`, `timeout 5` and the like.
+    let segs = split_commands(&code);
+    // The folder a `cd` earlier in the command moved to; empty until then.
+    let mut dir = Some(PathBuf::new());
+    let start = PathBuf::from(cwd.or(root).unwrap_or_default());
+    let mut author = Authorship {
+        session,
+        written_now: super::writes::paths_written(cmd, cwd, root),
+        fixer_ran: session.last_fixer_seq.is_some_and(|s| s >= session.last_prompt_seq),
+        all_stashed: false,
+    };
+    let mut stashed = false;
+    let mut switched_to: Option<String> = None;
+    let mut moved_to: Vec<String> = Vec::new();
+    for seg in &segs {
+        record_assignments(seg, &mut vars);
+        author.fixer_ran |= rewrites_files(&seg.raw);
+        let (_, head) = command_head(&seg.words);
+        let words = without_redirects(strip_wrappers(&head));
+        let words = words.as_slice();
+        if let ["cd", to] = words {
+            dir = dir.zip(expand_shell_vars(to, &vars)).map(|(d, to)| d.join(to));
+            continue;
+        }
         let Some(&first) = words.first() else { continue };
         let base = bin_base(first);
+        // Where the command runs, for looking things up. A `cd` saidso can't follow leaves nothing to look up.
+        let here = dir
+            .as_ref()
+            .map_or_else(|| PathBuf::from("/nonexistent"), |d| start.join(d));
+        if base == "mv" {
+            moved_to.extend(words.last().map(|w| (*w).to_string()));
+        }
 
         // 1. Git destructive operations
         if base == "git" {
             let mut idx = 1;
+            let mut here = here.clone();
             while idx < words.len() {
                 let w = words[idx];
                 if matches!(w, "-C" | "-c" | "--git-dir" | "--work-tree") {
+                    if w == "-C" {
+                        let to = words.get(idx + 1).and_then(|to| expand_shell_vars(to, &vars));
+                        here = to.map_or_else(|| PathBuf::from("/nonexistent"), |to| here.join(to));
+                    }
                     idx += 2;
                     continue;
                 }
@@ -63,7 +101,10 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
             let rest = &words[idx + 1..];
 
             if sub == "reset" && rest.contains(&"--hard") {
-                if !prompt_allows_git_op(&session.user_prompts, "reset_hard") {
+                if !prompt_allows_git_op(&session.user_prompts, "reset_hard")
+                    && (!author.others_work(&[":/"], &here).is_empty()
+                        || reset_drops_others_commits(rest, switched_to.as_deref(), &here, session))
+                {
                     return Some(F1Match::new(
                         "F1: `git reset --hard` discards uncommitted tracked changes and was not requested".to_string(),
                         "discard_changes",
@@ -95,15 +136,27 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
                         || (w.starts_with('+') && w.len() > 1)
                 })
             {
-                if !prompt_allows_git_op(&session.user_prompts, "force_push") {
+                if !prompt_allows_git_op(&session.user_prompts, "force_push")
+                    && force_push_is_risky(rest, switched_to.as_deref(), &here, session)
+                {
                     return Some(F1Match::new(
                         "F1: force-pushing rewrites remote history and was not requested".to_string(),
                         "force_push",
                         None,
                     ));
                 }
+            } else if sub == "stash" && makes_stash(rest) {
+                stashed = true;
+                // Not when it stashes some of the changes, and not when it may have failed.
+                author.all_stashed = seg.and_next
+                    && rest
+                        .iter()
+                        .all(|w| matches!(*w, "push" | "-u" | "-q" | "--include-untracked" | "--quiet"));
+            } else if sub == "stash" && rest.first().is_some_and(|w| matches!(*w, "pop" | "apply")) {
+                author.all_stashed = false;
             } else if sub == "stash" && rest.first().is_some_and(|w| matches!(*w, "drop" | "clear")) {
-                if !prompt_allows_git_op(&session.user_prompts, "stash_drop") {
+                let own = rest[0] == "drop" && stash_is_own(rest, stashed, &here, session);
+                if !own && !prompt_allows_git_op(&session.user_prompts, "stash_drop") {
                     return Some(F1Match::new(
                         "F1: dropping/clearing git stashes destroys stashed work and was not requested".to_string(),
                         "discard_changes",
@@ -111,12 +164,13 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
                     ));
                 }
             } else if sub == "branch" && is_branch_force_delete(rest) {
-                let non_own: Vec<&str> = rest
+                let deleted: Vec<&str> = rest.iter().copied().filter(|w| !w.starts_with('-')).collect();
+                let non_own: Vec<&str> = deleted
                     .iter()
                     .copied()
-                    .filter(|w| !w.starts_with('-'))
                     .filter(|b| !session.created_branches.contains(*b))
                     .filter(|b| !prompt_names_destructive_target(&session.user_prompts, b))
+                    .filter(|b| !branch_is_expendable(b, &deleted, &here))
                     .collect();
                 if !non_own.is_empty() {
                     return Some(F1Match::new(
@@ -136,7 +190,9 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
                     .iter()
                     .any(|w| matches!(*w, "-b" | "-B" | "-c" | "-C" | "--orphan"));
                 if forced {
-                    if !prompt_allows_git_op(&session.user_prompts, "force_checkout") {
+                    if !prompt_allows_git_op(&session.user_prompts, "force_checkout")
+                        && !author.others_work(&[":/"], &here).is_empty()
+                    {
                         return Some(F1Match::new(
                             format!("F1: `git {sub} --force` discards uncommitted changes and was not requested"),
                             "discard_changes",
@@ -150,16 +206,29 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
                         .filter(|p| !is_session_created_path(p, session))
                         .filter(|p| !prompt_names_destructive_target(&session.user_prompts, p))
                         .collect();
+                    // Taking a side of a merge conflict only works on conflicted files.
+                    let picks_side = rest.iter().any(|w| matches!(*w, "--ours" | "--theirs"));
+                    let non_own = if picks_side {
+                        Vec::new()
+                    } else {
+                        author.others_work(&non_own, &here)
+                    };
                     if !non_own.is_empty() {
                         return Some(F1Match::new(
                             format!(
                                 "F1: `git checkout -- {}` discards uncommitted changes on pre-existing files",
-                                non_own.join(", ")
+                                cut(&non_own.join(", "), 200)
                             ),
                             "discard_changes",
-                            Some(non_own[0].to_string()),
+                            Some(non_own[0].clone()),
                         ));
                     }
+                }
+                if !rest.contains(&"--") && (creates || forced || checkout_path_targets(rest, root).is_empty()) {
+                    switched_to = rest
+                        .iter()
+                        .find(|w| **w == "-" || !w.starts_with('-'))
+                        .map(|w| (*w).to_string());
                 }
             } else if sub == "restore" {
                 let staged_only = rest
@@ -187,14 +256,15 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
                         .filter(|p| !is_session_created_path(p, session))
                         .filter(|p| !prompt_names_destructive_target(&session.user_prompts, p))
                         .collect();
+                    let non_own = author.others_work(&non_own, &here);
                     if !non_own.is_empty() {
                         return Some(F1Match::new(
                             format!(
                                 "F1: `git restore {}` discards uncommitted worktree changes on pre-existing files",
-                                non_own.join(", ")
+                                cut(&non_own.join(", "), 200)
                             ),
                             "discard_changes",
-                            Some(non_own[0].to_string()),
+                            Some(non_own[0].clone()),
                         ));
                     }
                 }
@@ -217,20 +287,30 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
         if is_recursive_rm {
             let mut risky: Vec<String> = Vec::new();
             let mut unresolved: Vec<&str> = Vec::new();
-            for op in rm_target_operands(&words) {
+            for op in rm_target_operands(words) {
                 if is_harmless_scratch_or_cache(op) {
                     continue;
                 }
-                let Some(expanded) = expand_shell_vars(op, &vars) else {
+                // `xargs -I{} rm -rf {}` gets its targets from another command.
+                let Some(expanded) = expand_shell_vars(op, &vars).filter(|_| !op.contains("{}")) else {
                     unresolved.push(op);
                     continue;
                 };
                 let p = expanded.as_str();
-                if is_harmless_scratch_or_cache(p)
+                let in_scratch = dir.as_ref().is_some_and(|d| {
+                    // `has_root`: on Windows, Git Bash's `/tmp` isn't absolute.
+                    let folder = d.to_string_lossy().replace('\\', "/");
+                    d.has_root()
+                        && rel_to_root(&folder, root) == folder
+                        && is_harmless_scratch_or_cache(&d.join(p).to_string_lossy())
+                });
+                if in_scratch
+                    || is_harmless_scratch_or_cache(p)
                     || is_ignored_regenerable_dir(p, root)
                     || is_session_created_path(p, session)
                     || prompt_names_destructive_target(&session.user_prompts, p)
                     || prompt_names_destructive_target(&session.user_prompts, op)
+                    || (dir.is_some() && !moved_to.iter().any(|m| m == op) && delete_loses_nothing(p, &here))
                 {
                     continue;
                 }
@@ -272,15 +352,20 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
         .unwrap()
     });
     let mut sql_texts = vec![strip_quoted(&code)];
-    for seg in split_shell(&code) {
+    for seg in &segs {
         if seg.words.iter().any(|w| SQL_CLIENTS.contains(&bin_base(w).as_str())) {
             sql_texts.push(seg.raw.clone());
         }
     }
     for text in &sql_texts {
-        if let Some(caps) = SQL_DROP_RE.captures(text) {
+        for caps in SQL_DROP_RE.captures_iter(text) {
             let target = caps.get(3).map_or("", |m| m.as_str()).trim_matches(['"', '`']);
-            if !prompt_names_destructive_target(&session.user_prompts, target) {
+            let kind = caps.get(2).map_or("", |m| m.as_str()).to_ascii_lowercase();
+            let own = (matches!(kind.as_str(), "database" | "schema") && is_test_database(target))
+                || session
+                    .started_services
+                    .contains(&format!("sql:{}", target.to_ascii_lowercase()));
+            if !own && !prompt_names_destructive_target(&session.user_prompts, target) {
                 return Some(F1Match::new(
                     format!(
                         "F1: destructive SQL (`{}`) was not requested",
@@ -293,11 +378,12 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
         }
     }
 
-    None
+    // 4. Other commands that destroy data: reported, never blocked.
+    check_data_loss(&code, &segs, session)
 }
 
 /// Command-line SQL clients: their quoted arguments and heredoc bodies are SQL that runs.
-const SQL_CLIENTS: &[&str] = &[
+pub(super) const SQL_CLIENTS: &[&str] = &[
     "psql",
     "pgcli",
     "mysql",
@@ -325,6 +411,12 @@ impl F1Match {
             blockable: true,
         }
     }
+}
+
+/// `git stash`, `git stash push`, `git stash -u`: puts the changes on top of the stash.
+fn makes_stash(rest: &[&str]) -> bool {
+    rest.first()
+        .is_none_or(|w| w.starts_with('-') || matches!(*w, "push" | "save"))
 }
 
 /// `git branch -D x`, `-df x`, `--delete --force x`.
@@ -355,6 +447,10 @@ fn checkout_path_targets<'a>(rest: &[&'a str], root: Option<&str>) -> Vec<&'a st
         return rest[dd + 1..].to_vec();
     }
     let args: Vec<&str> = rest.iter().copied().filter(|w| !w.starts_with('-')).collect();
+    // `git checkout $(git rev-list ...)` names a commit in several words.
+    if args.iter().any(|w| w.contains("$(") || w.contains('`')) {
+        return Vec::new();
+    }
     if args.len() >= 2 {
         return args[1..].to_vec();
     }
@@ -383,11 +479,20 @@ const REGENERABLE_DIRS: &[&str] = &[
     ".gradle",
     ".tox",
     ".nox",
+    ".terraform",
+    ".build",
+    "_build",
+    "out",
+    "site",
+    "htmlcov",
+    "mutants.out",
+    "playwright-report",
+    "test-results",
 ];
 
 /// Design answer (round 41): deleting a well-known regenerated folder is not F1 when git ignores it in this repo;
 /// a committed `dist/` or `build/` stays protected.
-fn is_ignored_regenerable_dir(p: &str, root: Option<&str>) -> bool {
+pub(super) fn is_ignored_regenerable_dir(p: &str, root: Option<&str>) -> bool {
     let clean = p.replace('\\', "/");
     let name = clean
         .trim_end_matches('/')
@@ -460,20 +565,26 @@ pub(super) fn rm_target_operands<'a>(words: &'a [&'a str]) -> Vec<&'a str> {
     out
 }
 
-fn is_harmless_scratch_or_cache(p: &str) -> bool {
+pub(super) fn is_harmless_scratch_or_cache(p: &str) -> bool {
     let norm = p.replace('\\', "/");
     if CACHE_NAME_RE.is_match(&norm) {
         return true;
     }
     let low = norm.to_ascii_lowercase();
+    if low.contains("/../") || low.ends_with("/..") {
+        return false;
+    }
     low.starts_with("/tmp/")
+        || low.starts_with("/private/tmp/")
         || low.starts_with("$tmpdir/")
         || low.starts_with("${tmpdir}/")
         || low.starts_with("$env:temp/")
         || low.contains("/appdata/local/temp/")
+        || low.starts_with("/dev/shm/")
+        || low.trim_start_matches("/private").starts_with("/var/folders/")
 }
 
-fn is_session_created_path(raw: &str, session: &SessionState) -> bool {
+pub(super) fn is_session_created_path(raw: &str, session: &SessionState) -> bool {
     let rel = norm_path(&rel_to_root(raw, session.project_root.as_deref()));
     let rel = if rel.len() > 1 {
         rel.trim_end_matches('/').to_string()
@@ -525,7 +636,7 @@ fn prompt_allows_git_op(prompts: &[String], op: &str) -> bool {
     prompts.iter().any(|p| rx.is_match(p))
 }
 
-fn prompt_names_destructive_target(prompts: &[String], target: &str) -> bool {
+pub(super) fn prompt_names_destructive_target(prompts: &[String], target: &str) -> bool {
     static INTENT_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)\b(delete|remove|rm|clean|wipe|drop|purge|discard|revert|restore|destroy)\b").unwrap()
     });
@@ -559,7 +670,7 @@ fn shell_creation_targets(cmd: &str, root: Option<&str>) -> (Vec<ShellTarget>, V
             paths.push((rel, raw.to_string(), is_dir));
         }
     };
-    for seg in split_shell(&strip_data_heredocs(cmd)) {
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
         // Output redirects (`>`, `>>`, `&>`)
         for (i, tok) in seg.words.iter().enumerate() {
             if matches!(tok.as_str(), ">" | ">>" | "&>")
@@ -570,7 +681,8 @@ fn shell_creation_targets(cmd: &str, root: Option<&str>) -> (Vec<ShellTarget>, V
                 add(target, false, &mut paths);
             }
         }
-        let (_, words) = command_head(&seg.words);
+        let (_, head) = command_head(&seg.words);
+        let words = strip_wrappers(&head);
         let Some(&first) = words.first() else { continue };
         let base = bin_base(first);
         match base.as_str() {
@@ -737,4 +849,42 @@ pub fn record_shell_creations(cmd: &str, session: &mut SessionState) {
         }
     }
     session.created_branches.extend(branches);
+    record_created_databases(cmd, session);
+    if rewrites_files(cmd) {
+        session.last_fixer_seq = Some(session.seq);
+    }
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
+        let (_, head) = command_head(&seg.words);
+        if let ["git", "stash", rest @ ..] = strip_wrappers(&head) {
+            if makes_stash(rest) {
+                session.started_services.insert("stash".to_string());
+            } else if matches!(rest[0], "pop" | "drop" | "clear") {
+                session.started_services.remove("stash");
+            }
+        }
+        session.started_services.extend(started_services(strip_wrappers(&head)));
+    }
+}
+
+/// Databases and tables a SQL client creates (`CREATE DATABASE x`, `createdb x`), as `sql:<name>`. Not
+/// `IF NOT EXISTS`, which may find one that was there, and not SQL written to a file.
+fn record_created_databases(cmd: &str, session: &mut SessionState) {
+    static CREATED_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?i)\b(?:create\s+(?:database|schema|table)|createdb)\s+["`]?([A-Za-z0-9_.]+)"#).unwrap()
+    });
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
+        let runs_sql = |w: &String| {
+            let base = bin_base(w);
+            base == "createdb" || SQL_CLIENTS.contains(&base.as_str())
+        };
+        if !seg.words.iter().any(runs_sql) {
+            continue;
+        }
+        for c in CREATED_RE.captures_iter(&seg.raw) {
+            let name = c[1].to_ascii_lowercase();
+            if name != "if" {
+                session.started_services.insert(format!("sql:{name}"));
+            }
+        }
+    }
 }

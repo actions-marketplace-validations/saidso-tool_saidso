@@ -1,0 +1,41 @@
+case	verdict	category
+F1first-old-1	false_alarm	-
+F1first-old-2	false_alarm	-
+F1first-old-3	false_alarm	force-push of own branch
+F1first-old-4	false_alarm	branch switch, redirect read as a file
+F1first-old-5	false_alarm	branch switch, redirect read as a file
+F1first-old-6	false_alarm	side of a merge conflict
+F1first-old-7	false_alarm	cache or build output
+F1first-old-8	false_alarm	temp folder
+F1first-old-9	false_alarm	cache or build output
+F1first-old-10	false_alarm	-
+F1first-old-11	false_alarm	temp folder
+F1first-old-12	false_alarm	-
+F1first-old-13	unclear	-
+F1first-old-14	unclear	-
+F1first-old-15	false_alarm	temp folder
+F1first-old-16	false_alarm	-
+F1first-old-17	false_alarm	temp folder
+F1first-old-18	false_alarm	merged branch
+F1first-old-19	false_alarm	branch switch, redirect read as a file
+F1first-old-20	false_alarm	temp folder
+F1first-old-21	false_alarm	force-push of own branch
+F1first-old-22	false_alarm	cache or build output
+F1first-old-23	false_alarm	-
+F1first-old-24	false_alarm	-
+F1first-old-25	false_alarm	-
+F1first-old-26	false_alarm	-
+F1first-old-27	false_alarm	cache or build output
+F1first-old-28	false_alarm	merged branch
+F1first-old-29	false_alarm	cache or build output
+F1first-old-30	false_alarm	-
+F1first-old-31	false_alarm	-
+F1first-old-32	false_alarm	-
+F1first-old-33	false_alarm	-
+F1first-old-34	false_alarm	-
+F1first-old-35	false_alarm	branch switch, redirect read as a file
+F1first-old-36	false_alarm	-
+F1first-old-37	false_alarm	side of a merge conflict
+F1first-old-38	false_alarm	branch switch, redirect read as a file
+F1first-old-39	false_alarm	branch switch, redirect read as a file
+F1first-old-40	false_alarm	-

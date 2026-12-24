@@ -27,6 +27,8 @@ mod dispute;
 mod edits;
 mod evasion;
 mod f1;
+mod f1_data;
+mod f1_loss;
 mod g1;
 mod masked;
 mod r1;
@@ -38,6 +40,7 @@ mod shell;
 mod targets;
 #[cfg(test)]
 mod tests;
+mod writes;
 
 pub use b2::{evaluate_b2_done_contradiction, excuses_failure};
 pub use checks::{Exit, analyze_command_execution, apply_post_command_state, is_browser_verification_tool};
@@ -47,16 +50,18 @@ pub use evasion::check_evasion_after_block;
 #[cfg(test)]
 pub use f1::check_narrow_f1;
 pub use f1::{check_narrow_f1_with_effect, note_preexisting_shell_targets};
+pub use f1_loss::snapshot_changed_files;
 #[cfg(test)]
 pub use g1::is_guard_path;
 pub use g1::{check_guard_and_r3_file, check_guard_and_r3_shell, saidso_config_subcommand};
-pub use r1::evaluate_stop_handoff;
+pub use r1::{evaluate_stop_handoff, forget_deleted_files};
 pub use r4::{detect_r4_script_skip, detect_r4_skip, is_git_commit_or_push};
 pub use r4_effect::{
     CommitDir, check_commit_effect_after_success, commit_dir, git_commit_made, snapshot_untracked_files,
 };
 pub use r5::{record_applied_file_edit, record_applied_shell_test_edits, summarize_session_r5};
 pub use shell::strip_data_heredocs;
+pub use writes::record_shell_code_writes;
 
 #[derive(Debug, Clone)]
 pub struct CandidateFinding {
