@@ -294,6 +294,21 @@ fn answers_are_read_from_each_providers_response() {
 }
 
 #[test]
+fn a_mistral_answer_in_parts_is_read_without_its_reasoning() {
+    let verdict = r#"{"verdict": "complete", "reason": "all built"}"#;
+    let answer = |parts: Value| {
+        let body = json!({"choices": [{"message": {"content": parts}}]});
+        response_text(Provider::Mistral, &body)
+    };
+    let thinking = json!({"type": "thinking", "thinking": [
+        {"type": "text", "text": "Perhaps {\"verdict\": \"missing_scope\"}?"}
+    ]});
+    let text = json!({"type": "text", "text": verdict});
+    assert_eq!(answer(json!([thinking.clone(), text])).as_deref(), Some(verdict));
+    assert_eq!(answer(json!([thinking])), None, "reasoning alone is not an answer");
+}
+
+#[test]
 fn verdicts_are_parsed_as_in_the_proof_runs() {
     let v = parse_verdict("<think>maybe {\"verdict\": \"complete\"}</think>\n{\"verdict\": \"missing_scope\", \"reason\": \"tests not added\"}").unwrap();
     assert_eq!(v.verdict, "missing_scope");

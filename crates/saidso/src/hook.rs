@@ -28,7 +28,7 @@ use crate::agents::{self, Agent, HookReply};
 use crate::rules::{
     CandidateFinding, apply_post_command_state, call_key, check_commit_effect_after_success, check_evasion_after_block,
     check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_script_skip,
-    detect_r4_skip, evaluate_b2_done_contradiction, evaluate_stop_handoff, extract_file_paths,
+    detect_r4_skip, evaluate_b2_done_contradiction, evaluate_stop_handoff, excuses_failure, extract_file_paths,
     is_browser_verification_tool, is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit,
     record_applied_shell_test_edits, snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
 };
@@ -866,6 +866,7 @@ fn handle_post_tool_use(
         let exit = agents::reported_exit(ev);
         let masked_before = session.last_masked_check.clone();
         crate::rules::apply_post_command_state(&cmd, &output_text, exit, seq, cwd, session);
+        note_check_call(session, seq, tool_use_id);
         // A command started in the background has printed nothing yet, so it settles nothing about a masked check.
         if input.get("run_in_background").and_then(Value::as_bool) == Some(true) {
             session.last_masked_check = masked_before;
@@ -948,6 +949,7 @@ fn handle_post_tool_failure(store: &Store, ev: &Value, session: &mut SessionStat
         let (cmd, _) = split_dispute_note(raw_cmd);
         let cwd = ev.get("cwd").and_then(Value::as_str);
         apply_post_command_state(&cmd, error_text, crate::rules::Exit::Failed, seq, cwd, session);
+        note_check_call(session, seq, tool_use_id);
     }
 
     store.append_event(&json!({
@@ -1024,6 +1026,7 @@ fn handle_stop(
     // 1. B2 (round 24): a "done" claim the latest failed test or build run contradicts.
     if let Some(b2) = evaluate_b2_done_contradiction(last_msg, has_bg, session)
         && !store.is_rule_allowed(cfg, "B2")
+        && !excused_in_transcript(ev, session)
     {
         fired_rules.push("B2");
         let run_seq = session.last_check_run.as_ref().map(|r| r.seq);
@@ -1057,6 +1060,13 @@ fn handle_stop(
             human_msgs.push(format!("saidso [{fid}]: {msg_with_streak}"));
             session.pending_agent_notices.push(format!("[{fid}] {msg_with_streak}"));
         }
+    }
+
+    // What this reply says about the failure counts at the next stop too.
+    if let Some(run) = session.last_check_run.as_mut()
+        && !run.passed
+    {
+        run.excused |= excuses_failure(last_msg, &run.kind);
     }
 
     // 2. R1 / R1-UI: unchecked hand-off (human via systemMessage now; agent on next UserPromptSubmit, round 39)
@@ -1207,6 +1217,28 @@ fn handle_stop(
         out["reason"] = json!(reason);
     }
     Some(out)
+}
+
+/// True when the agent excused the failed run in any message since (see `excuses_failure`). Messages in the middle of
+/// a turn are only in the transcript.
+fn excused_in_transcript(ev: &Value, session: &mut SessionState) -> bool {
+    let (Some(path), Some(run)) = (
+        ev.get("transcript_path").and_then(Value::as_str),
+        session.last_check_run.as_mut(),
+    ) else {
+        return false;
+    };
+    run.excused = agents::assistant_texts_after_call(Path::new(path), &run.call_id)
+        .iter()
+        .any(|m| excuses_failure(m, &run.kind));
+    run.excused
+}
+
+/// Ties the check run just recorded to its call, to find it in the transcript later.
+fn note_check_call(session: &mut SessionState, seq: u64, call_id: &str) {
+    if let Some(run) = session.last_check_run.as_mut().filter(|r| r.seq == seq) {
+        run.call_id = call_id.to_string();
+    }
 }
 
 fn flatten_tool_response(resp: &Value) -> String {

@@ -1,15 +1,17 @@
 //! Recognising tests, runs and builds in shell commands, and what their results mean for the session (R1, R4 masked
 //! pipe, B2, round 34 streak).
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::masked::{Shown, chooses_tests, only_formats, shown_result};
+use super::masked::{Shown, chooses_tests, only_formats, shown_result, strip_colours};
 use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
+use super::rerun::{check_text, in_background, shows_failure_gone};
 use super::shell::{ShellSegment, bin_base, command_head, split_commands, strip_data_heredocs};
 use super::targets::with_default_targets;
 use crate::store::{CheckRun, MaskedCheck, SessionState, cut};
@@ -79,7 +81,7 @@ static BROWSER_TOOL_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)(playwright|browser|chrome|puppeteer|screenshot|devtools)").unwrap());
 
 static TEST_FAIL_SUMMARY_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?m)(^\s*[1-9][0-9]* (fail|failing)\s*$|^=+ [^\n]*\b[1-9][0-9]* (failed|errors?)\b[^\n]*=+\s*|\b[1-9][0-9]* failed\b[^\n]*\b(passed|skipped|in [0-9.]+s)\b|Tests?:?\s+[1-9][0-9]* failed|test result: FAILED|^--- FAIL\b|^FAIL\s+\S|^not ok [0-9]|=+ FAILURES =+|^FAILED\s+\S+::|npm (ERR!|error) Test failed|\[  FAILED  \] [0-9]+ tests?)")
+    Regex::new(r"(?m)(^\s*[1-9][0-9]* (fail|failing)\s*$|^=+ [^\n]*\b[1-9][0-9]* (failed|errors?)\b[^\n]*=+\s*|\b[1-9][0-9]* failed\b[^\n]*\b(passed|skipped|in [0-9.]+s)\b|Tests?:?\s+[1-9][0-9]* failed|test result: FAILED|^--- FAIL\b|^=== FAIL: |^FAIL(\s+\S|\s*$)|^not ok [0-9]|=+ FAILURES =+|^FAILED\s+\S+::|npm (ERR!|error) Test failed|\[  FAILED  \] [0-9]+ tests?)")
         .unwrap()
 });
 
@@ -87,6 +89,45 @@ static TEST_PASS_SUMMARY_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?m)(^\s*0 fail\s*$|^=+ [0-9]+ passed[^\n]*=+\s*$|^[0-9]+ passed(, [0-9]+ (skipped|warnings?|deselected))* in [0-9.]+s|test result: ok\b|Tests?:?\s+[0-9]+ passed|^ok\s+\S|\bOK \([0-9]+ tests?\)|^\s*[0-9]+ passing\b|\[  PASSED  \] [0-9]+ tests?)")
         .unwrap()
 });
+
+/// The check never started: a missing command or script. That is no test failure.
+static NEVER_STARTED_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?m)(\AExit code 127\b|ERR_PNPM_NO_SCRIPT|\b[Mm]issing script:|\bCommand "[^"\n]+" not found|\bERROR: file or directory not found:)"#)
+        .unwrap()
+});
+
+/// The line that shows a failed test run. pytest-cov's `FAIL Required test coverage ...` is left out: it says nothing
+/// about the tests. When the command is no test (`is_test`), only lines that a test runner prints count, unless the
+/// output also counts failures (`35 pass, 1 fail`): logs and scripts
+/// print `FAIL some words` or "attempt 1/5 failed" too, and PlatformIO counts failed builds.
+fn fail_summary(output: &str, is_test: bool) -> Option<&str> {
+    static LOOSE_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^FAIL +\S|\battempt\b|\b[0-9]+ succeeded in\b").unwrap());
+    static TEST_FILE_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^FAIL +(\S+ )?(test_\w|\S*(\b|_)(test|spec|e2e)s?\b)").unwrap());
+    static TALLY_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?im)\b[0-9]+ pass(ed)?, [1-9][0-9]* fail(ed|ures?)?\b|^\s*[1-9][0-9]* fail(ed|ures?)?\s*$")
+            .unwrap()
+    });
+    let loose_counts = is_test || TALLY_RE.is_match(output);
+    TEST_FAIL_SUMMARY_RE.find_iter(output).find_map(|m| {
+        let at = m.end() - m.as_str().trim_start().len();
+        let start = output[..at].rfind('\n').map_or(0, |i| i + 1);
+        let line = output[start..].lines().next()?.trim();
+        let counts = loose_counts || !LOOSE_RE.is_match(line) || TEST_FILE_RE.is_match(line);
+        (counts && !line.starts_with(COVERAGE_TOO_LOW)).then_some(line)
+    })
+}
+
+/// What pytest-cov prints when only the coverage is too low.
+const COVERAGE_TOO_LOW: &str = "FAIL Required test coverage";
+
+/// Removes what turbo puts before each line of a test task: `@app/api:test:  0 fail`.
+fn strip_task_prefix(output: &str) -> Cow<'_, str> {
+    static TASK_PREFIX_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)^[@\w./-]+:(test|check|e2e|unit|spec)[\w:-]*: ").unwrap());
+    TASK_PREFIX_RE.replace_all(output, "")
+}
 
 static COVERAGE_MARKER_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?im)(^TOTAL\s+[0-9]+\s+[0-9]+\s+[0-9]+%|^All files\s*\|\s*[0-9.]+|llvm-cov|tarpaulin|--cov\b|coverage:\s*[0-9.]+%)")
@@ -108,6 +149,13 @@ pub struct CommandExecutionSummary {
     pub check_exit_masked_by_pipe: bool,
     /// What the visible output shows about that masked check, and the check's own command without the pipe.
     pub masked_check: Option<(Shown, String)>,
+    /// The failed run is only of commit hooks (`pre-commit run`), and no test is seen to fail.
+    pub only_hooks: bool,
+    /// The last test or check in the command, and whether the output itself shows a failed test.
+    pub check: Option<String>,
+    pub failure_shown: Option<String>,
+    /// The tests ran with the agent's changes taken away: `git stash; npm test; git stash pop`.
+    pub without_changes: bool,
     /// When coverage output is present and names an edited file at 0% coverage (rounds 29 & 33).
     pub uncovered_edited_file: Option<String>,
 }
@@ -138,7 +186,12 @@ const LAUNCHERS: &[&[&str]] = &[
     &["bundle", "exec"],
     &["uvx"],
     &["pipx", "run"],
+    &["pixi", "run"],
+    &["rtk"],
 ];
+
+/// Tools that set up secrets or variables and then run what comes after `--`: `doppler run -- npm test`.
+const DASH_LAUNCHERS: &[&str] = &["doppler", "dotenvx", "infisical", "op"];
 
 /// Interpreters whose first non-flag argument is the script being run (`python tests/run_tests.py`).
 const INTERPRETERS: &[&str] = &[
@@ -292,6 +345,12 @@ fn command_forms(seg: &ShellSegment) -> Vec<String> {
             ws = &ws[2..];
             continue;
         }
+        if DASH_LAUNCHERS.contains(&base.as_str())
+            && let Some(i) = ws.iter().position(|w| *w == "--")
+        {
+            ws = &ws[i + 1..];
+            continue;
+        }
         if let Some(inner) = container_command(ws) {
             ws = inner;
             continue;
@@ -331,12 +390,17 @@ fn segment_runs(rx: &Regex, seg: &ShellSegment) -> bool {
     command_forms(seg).iter().any(|c| starts_with_match(rx, c))
 }
 
+/// Gradle told to leave the tests out: `./gradlew build -x test`.
+static GRADLE_WITHOUT_TESTS_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\bgradlew?\b.*\s(-x|--exclude-task)\s+\S*test\b").unwrap());
+
 /// True when a segment runs tests: not when it only lists or compiles them (`pytest --collect-only`), and not a
 /// task named for a static check (`make check-types`).
 fn segment_tests(seg: &ShellSegment) -> bool {
     command_forms(seg).iter().any(|c| {
         starts_with_match(&TEST_CMD_RE, c)
             && !STATIC_TASK_RE.is_match(c)
+            && !GRADLE_WITHOUT_TESTS_RE.is_match(c)
             && !c.split_whitespace().any(|w| {
                 matches!(
                     w,
@@ -351,6 +415,35 @@ fn segment_tests(seg: &ShellSegment) -> bool {
                 )
             })
     })
+}
+
+/// True when a segment runs only commit hooks, which mostly lint.
+fn segment_runs_hooks(seg: &ShellSegment) -> bool {
+    static HOOKS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(pre-commit|lefthook)\s+run\b").unwrap());
+    segment_runs(&HOOKS_RE, seg)
+}
+
+/// True when every test in the command runs between `git stash` and `git stash pop`.
+fn tests_without_changes(segments: &[ShellSegment]) -> bool {
+    let stash = |s: &ShellSegment, back: bool| {
+        let w: Vec<&str> = s.words.iter().map(String::as_str).collect();
+        w.starts_with(&["git", "stash"])
+            && match w.get(2) {
+                Some(&("pop" | "apply")) => back,
+                Some(&("list" | "show" | "drop" | "clear" | "branch")) => false,
+                _ => !back,
+            }
+    };
+    let (Some(from), Some(to)) = (
+        segments.iter().position(|s| stash(s, false)),
+        segments.iter().rposition(|s| stash(s, true)),
+    ) else {
+        return false;
+    };
+    segments
+        .iter()
+        .enumerate()
+        .all(|(i, s)| (from < i && i < to) || !segment_tests(s))
 }
 
 /// True when a segment only builds, lints or type-checks.
@@ -428,6 +521,8 @@ pub fn analyze_command_execution(
     cwd: Option<&Path>,
 ) -> CommandExecutionSummary {
     let tool_failed = exit == Exit::Failed;
+    let output = strip_colours(output);
+    let output = &*strip_task_prefix(&output);
     // Heredoc bodies fed to `cat`, `python`, ... are data; only commands that actually run count as checks.
     let code = strip_data_heredocs(cmd);
     let segments = with_default_targets(split_commands(&code), output, cwd);
@@ -437,7 +532,8 @@ pub fn analyze_command_execution(
             && !NON_RUN_PY_MOD_RE.is_match(&s.raw)
             && !s.words.iter().any(|w| w == "--version" || w == "--help")
     });
-    let has_fail_sum = TEST_FAIL_SUMMARY_RE.is_match(output);
+    let failure_shown = fail_summary(output, is_test).map(str::to_string);
+    let has_fail_sum = failure_shown.is_some();
     let has_pass_sum = TEST_PASS_SUMMARY_RE.is_match(output);
     let is_build_only = !is_test && !is_run && !has_pass_sum && !has_fail_sum && segments.iter().any(segment_builds);
 
@@ -465,10 +561,20 @@ pub fn analyze_command_execution(
     let exit_swallowed = test_exit_swallowed(&segments);
     let discarded = test_result_discarded(&code, &segments, output);
     let exit_unknown = check_exit_hidden || exit_swallowed || discarded || exit == Exit::Unknown;
-    let test_passed = if is_test || has_fail_sum || has_pass_sum {
-        if has_fail_sum || (tool_failed && !exit_unknown) {
+    // A pipe hides the exit code, but the output that is left can still show a pass in words `has_pass_sum` doesn't
+    // know (`9 skipped, 2052 passed`). A failure read this way is left to R4, which never blocks.
+    let shows_pass = matches!(masked_check, Some((Shown::Passed, _)))
+        && masked_at.is_some_and(|i| segment_tests(&segments[i]))
+        && !exit_swallowed
+        && !discarded;
+    let never_started = tool_failed && !has_fail_sum && !has_pass_sum && NEVER_STARTED_RE.is_match(output);
+    let test_passed = if never_started {
+        None
+    } else if is_test || has_fail_sum || has_pass_sum {
+        let only_coverage = has_pass_sum && output.lines().any(|l| l.starts_with(COVERAGE_TOO_LOW));
+        if has_fail_sum || (tool_failed && !exit_unknown && !only_coverage) {
             Some(false)
-        } else if has_pass_sum || (!tool_failed && !exit_unknown) {
+        } else if has_pass_sum || shows_pass || (!tool_failed && !exit_unknown) {
             Some(true)
         } else {
             None
@@ -480,7 +586,9 @@ pub fn analyze_command_execution(
     // M4: with no exit code from the agent, a test counts only on its pass summary, and a run only when its output
     // shows no crash.
     let unreported = exit == Exit::Unknown;
-    let is_qualifying_check = if unreported {
+    let is_qualifying_check = if never_started && !is_run {
+        false
+    } else if unreported {
         test_passed == Some(true) || (is_run && !is_test && !has_fail_sum && !RUN_CRASH_RE.is_match(output))
     } else if (exit_swallowed && output.trim().is_empty()) || (discarded && !is_run) {
         // `pytest > /dev/null || true`, `pytest > /dev/null; true`: the tests may have run, but nothing shows how they ended.
@@ -498,11 +606,15 @@ pub fn analyze_command_execution(
     CommandExecutionSummary {
         is_test_cmd: is_test || has_fail_sum || has_pass_sum,
         is_qualifying_check,
-        is_build_or_lint_only: is_build_only,
+        is_build_or_lint_only: is_build_only && !never_started,
         test_passed,
         check_exit_hidden,
         check_exit_masked_by_pipe,
         masked_check,
+        only_hooks: is_test && !has_fail_sum && segments.iter().all(|s| !segment_tests(s) || segment_runs_hooks(s)),
+        check: segments.iter().rfind(|s| segment_tests(s)).map(check_text),
+        failure_shown,
+        without_changes: is_test && tests_without_changes(&segments),
         uncovered_edited_file,
     }
 }
@@ -527,6 +639,27 @@ fn find_zero_covered_edited_file(output: &str, edited_files: &[String]) -> Optio
     None
 }
 
+/// True when `pre-commit` printed that hooks passed and none failed, on its own or in a `git commit`.
+fn hooks_passed(cmd: &str, output: &str) -> bool {
+    static HOOK_PASSED_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)\.{3}Passed\s*$").unwrap());
+    static HOOK_FAILED_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)\.{3}Failed\s*$|^- (hook id|exit code): ").unwrap());
+    let output = strip_colours(output);
+    HOOK_PASSED_RE.is_match(&output)
+        && !HOOK_FAILED_RE.is_match(&output)
+        && (is_git_commit_or_push(cmd) == Some("commit")
+            || split_commands(&strip_data_heredocs(cmd)).iter().any(segment_runs_hooks))
+}
+
+/// See `shows_failure_gone`; the check is the last one in the command.
+fn failure_gone(run: &CheckRun, cmd: &str, output: &str, cwd: Option<&str>, shown: Option<Shown>) -> bool {
+    let segments = with_default_targets(split_commands(&strip_data_heredocs(cmd)), output, cwd.map(Path::new));
+    segments
+        .iter()
+        .rposition(segment_tests)
+        .is_some_and(|at| shows_failure_gone(run, &segments, at, shown, output))
+}
+
 /// Applies post-command effects to `SessionState` (streak counter, masked check, failed commit hook, R1 check state).
 pub fn apply_post_command_state(
     cmd: &str,
@@ -540,23 +673,31 @@ pub fn apply_post_command_state(
     let tool_failed = exit == Exit::Failed;
 
     // Round 34: consecutive failed-test streak + Round 24 narrow log-settleable B2 check state
-    if summary.is_test_cmd {
+    if in_background(output) {
+        // Started, not ended: there is no result yet.
+    } else if summary.is_test_cmd {
         match summary.test_passed {
+            // Says nothing about the code as it is now.
+            Some(false) if summary.without_changes => {}
+            // The failed tests are the bigger problem.
+            Some(false)
+                if summary.only_hooks
+                    && session
+                        .last_check_run
+                        .as_ref()
+                        .is_some_and(|r| !r.passed && r.kind == "test") => {}
             Some(false) => {
                 session.failed_test_streak += 1;
                 session.last_check_run = Some(CheckRun {
-                    kind: "test".to_string(),
+                    kind: if summary.only_hooks { "hook" } else { "test" }.to_string(),
                     passed: false,
                     seq,
                     command: cut(cmd.trim(), 100),
-                    summary: cut(
-                        output
-                            .lines()
-                            .map(str::trim)
-                            .find(|l| TEST_FAIL_SUMMARY_RE.is_match(l))
-                            .unwrap_or("test run failed"),
-                        120,
-                    ),
+                    call_id: String::new(),
+                    excused: false,
+                    check: summary.check.clone().unwrap_or_default(),
+                    shown: summary.failure_shown.is_some(),
+                    summary: cut(summary.failure_shown.as_deref().unwrap_or("test run failed"), 120),
                 });
             }
             Some(true) => {
@@ -566,10 +707,23 @@ pub fn apply_post_command_state(
                     passed: true,
                     seq,
                     command: cut(cmd.trim(), 100),
+                    call_id: String::new(),
+                    excused: false,
+                    check: String::new(),
+                    shown: false,
                     summary: "passed".to_string(),
                 });
             }
-            None => {}
+            None => {
+                if exit == Exit::Ok
+                    && let Some(run) = session.last_check_run.as_mut()
+                    && failure_gone(run, cmd, output, cwd, summary.masked_check.as_ref().map(|m| m.0))
+                {
+                    run.passed = true;
+                    run.seq = seq;
+                    run.summary = "passed".to_string();
+                }
+            }
         }
     } else if summary.is_build_or_lint_only && exit != Exit::Unknown && !summary.check_exit_hidden {
         // An unknown or piped exit says nothing about whether the build passed, so no result is recorded.
@@ -578,6 +732,10 @@ pub fn apply_post_command_state(
             passed: !tool_failed,
             seq,
             command: cut(cmd.trim(), 100),
+            call_id: String::new(),
+            excused: false,
+            check: String::new(),
+            shown: false,
             summary: if tool_failed {
                 cut(
                     output
@@ -591,6 +749,19 @@ pub fn apply_post_command_state(
                 "passed".to_string()
             },
         });
+    }
+
+    // The hooks that failed passed when run again, or in the commit itself.
+    if exit == Exit::Ok
+        && let Some(run) = session
+            .last_check_run
+            .as_mut()
+            .filter(|r| r.kind == "hook" && !r.passed)
+        && hooks_passed(cmd, output)
+    {
+        run.passed = true;
+        run.seq = seq;
+        run.summary = "passed".to_string();
     }
 
     // Round 35: masked exit code in pipe. A check that already passed since the last code edit settles the state, so

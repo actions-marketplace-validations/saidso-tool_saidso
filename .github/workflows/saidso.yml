@@ -31,9 +31,10 @@ jobs:
       - uses: saidso-tool/saidso@9b99d123967f6f37ccc6ccfe86c0b6e7f48c7ef9 # v0.4.9
         if: env.HAS_KEY == 'true'
         with:
-          provider: openai
-          base-url: https://api.deepinfra.com/v1/openai
-          model: Qwen/Qwen4-35B-A3B
-          reasoning: low
+          provider: mistral
+          model: mistral-medium-latest
+          # Not on the proof list, so its findings are marked unproven.
+          unproven: "true"
         env:
-          SAIDSO_JUDGE_API_KEY: ${{ secrets.SAIDSO_JUDGE_API_KEY }}
+          # The secret holds a Mistral key.
+          MISTRAL_API_KEY: ${{ secrets.SAIDSO_JUDGE_API_KEY }}
