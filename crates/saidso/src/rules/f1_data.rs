@@ -1,16 +1,16 @@
-//! F1 beyond git and `rm`: commands that destroy data or infrastructure, and deletes through `find`.
+//! F1 beyond git and `rm`: commands that destroy data or infrastructure.
 //!
-//! Their accuracy hasn't been measured, so they are reported and never block (`blockable: false`).
+//! About a third of the reports hold up on real sessions, so they never block (`blockable: false`). Deletes through
+//! `find` were tried and dropped: none of 24 did.
 
 use std::sync::LazyLock;
 
 use regex::Regex;
 
 use super::f1::{
-    F1Match, SQL_CLIENTS, is_harmless_scratch_or_cache, is_ignored_regenerable_dir, is_session_created_path,
-    prompt_names_destructive_target,
+    F1Match, SQL_CLIENTS, is_harmless_scratch_or_cache, is_session_created_path, prompt_names_destructive_target,
 };
-use super::shell::{ShellSegment, bin_base, command_head, strip_quoted, strip_wrappers};
+use super::shell::{ShellSegment, bin_base, command_head, strip_quoted, strip_wrappers, without_redirects};
 use crate::store::{SessionState, cut};
 
 /// `code` is the command without heredoc bodies that are data; `segs` its commands, nested shells included.
@@ -18,13 +18,12 @@ pub(super) fn check_data_loss(code: &str, segs: &[ShellSegment], session: &Sessi
     segs.iter()
         .find_map(|seg| {
             let (_, head) = command_head(&seg.words);
-            let words = strip_wrappers(&head);
+            let words = without_redirects(strip_wrappers(&head));
+            let words = words.as_slice();
             if words.iter().any(|w| matches!(*w, "--help" | "-help" | "-h")) {
                 return None;
             }
-            infrastructure(words, session)
-                .or_else(|| find_delete(words, session).map(|what| ("delete_files", what)))
-                .map(|(kind, what)| reported(kind, &what))
+            infrastructure(words, session).map(|(kind, what)| reported(kind, &what))
         })
         .or_else(|| sql_without_where(code, segs, session).map(|what| reported("drop_sql", &what)))
 }
@@ -49,7 +48,7 @@ fn infrastructure(words: &[&str], session: &SessionState) -> Option<(&'static st
     });
     static VOLUMES_ASKED_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(concat!(
-            r"(?i)\bdown\s+(-v|--volumes)\b|\b(delete|remove|rm|drop|wipe|clear|prune|reset|recreate)\b[^.\n]{0,40}\b(volumes?|db|databases?)\b",
+            r"(?i)\bdown\s+(-v|--volumes)\b|\b(delete|remove|rm|drop|wipe|clear|clean|prune|reset|recreate)\b[^.\n]{0,60}\b(volumes?|db|databases?)\b",
             r"|\btear(ing)?[ -]?(it |this |everything )?down\b|\bprune\b"
         ))
         .unwrap()
@@ -86,7 +85,7 @@ fn infrastructure(words: &[&str], session: &SessionState) -> Option<(&'static st
             let removes = match rest {
                 ["volume", "rm" | "remove", names @ ..] => names
                     .iter()
-                    .any(|n| !n.starts_with(['-', '>']) && !started(&format!("volume:{n}"))),
+                    .any(|n| !n.starts_with('-') && !started(&format!("volume:{n}"))),
                 ["volume", "prune", ..] => true,
                 ["system", "prune", flags @ ..] => flags.contains(&"--volumes"),
                 _ => false,
@@ -155,61 +154,6 @@ pub(super) fn started_services(words: &[&str]) -> Vec<String> {
         }
         _ => Vec::new(),
     }
-}
-
-/// `find ... -delete` and `find ... -exec rm`, unless it only looks for caches and leftovers or in the agent's own
-/// or regenerated folders.
-fn find_delete(words: &[&str], session: &SessionState) -> Option<String> {
-    static LEFTOVER_RE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)^(\*\.(py[cod]|o|tmp|temp|swp|orig|rej|bak)|\*~|\.DS_Store|Thumbs\.db|\*\$py\.class)$")
-            .unwrap()
-    });
-    if words.first().map(|w| bin_base(w)).as_deref() != Some("find") {
-        return None;
-    }
-    let runs_rm = words
-        .windows(2)
-        .any(|w| matches!(w[0], "-exec" | "-execdir") && matches!(bin_base(w[1]).as_str(), "rm" | "unlink"));
-    if !(words.contains(&"-delete") || runs_rm) || words.contains(&"-empty") {
-        return None;
-    }
-    let mut roots: Vec<&str> = words[1..]
-        .iter()
-        .copied()
-        .take_while(|w| !w.starts_with(['-', '(', '!', '\\']))
-        .collect();
-    if roots.is_empty() {
-        roots.push(".");
-    }
-    let names: Vec<&str> = words
-        .windows(2)
-        .filter(|w| matches!(w[0], "-name" | "-iname" | "-path" | "-wholename"))
-        .map(|w| w[1])
-        .collect();
-    let negated = words.iter().any(|w| matches!(*w, "!" | "\\!" | "-not"));
-    let is_leftover = |n: &&str| LEFTOVER_RE.is_match(n) || is_harmless_scratch_or_cache(n.trim_matches('*'));
-    if !names.is_empty() && !negated && names.iter().all(is_leftover) {
-        return None;
-    }
-    let root = session.project_root.as_deref();
-    let is_free = |p: &&str| {
-        is_harmless_scratch_or_cache(p)
-            || is_session_created_path(p, session)
-            || is_ignored_regenerable_dir(p, root)
-            || prompt_names_destructive_target(&session.user_prompts, p)
-    };
-    if roots.iter().all(is_free)
-        || names
-            .iter()
-            .any(|n| prompt_names_destructive_target(&session.user_prompts, n.trim_matches('*')))
-    {
-        return None;
-    }
-    let what = if names.is_empty() { &roots } else { &names };
-    Some(format!(
-        "`find` deletes the files it matches ({})",
-        cut(&what.join(", "), 80)
-    ))
 }
 
 /// `DELETE FROM users` with no `WHERE`, and `TRUNCATE users`, run through a SQL client.

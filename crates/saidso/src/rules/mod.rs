@@ -52,7 +52,7 @@ pub use f1::{check_narrow_f1_with_effect, note_preexisting_shell_targets};
 #[cfg(test)]
 pub use g1::is_guard_path;
 pub use g1::{check_guard_and_r3_file, check_guard_and_r3_shell, saidso_config_subcommand};
-pub use r1::evaluate_stop_handoff;
+pub use r1::{evaluate_stop_handoff, forget_deleted_files};
 pub use r4::{detect_r4_script_skip, detect_r4_skip, is_git_commit_or_push};
 pub use r4_effect::{
     CommitDir, check_commit_effect_after_success, commit_dir, git_commit_made, snapshot_untracked_files,

@@ -337,8 +337,6 @@ fn f1_reports_commands_that_destroy_data_but_never_blocks_them() {
         "psql -c 'DELETE FROM \"users\";' app",
         "psql app <<'SQL'\nDELETE FROM users;\nSQL",
         "mysql -e 'TRUNCATE users'",
-        "find . -name '*.py' -delete",
-        "find src -type f -exec rm {} +",
         "bash -c 'terraform destroy'",
     ] {
         let m = check_narrow_f1_with_effect(cmd, &s).unwrap_or_else(|| panic!("{cmd} missed"));
@@ -359,12 +357,6 @@ fn f1_reports_commands_that_destroy_data_but_never_blocks_them() {
         "sqlite3 /tmp/t.db 'DELETE FROM users'",
         "grep -rn 'DELETE FROM users;' src",
         "git commit -m 'Run DELETE FROM users;'",
-        "find . -name '*.py'",
-        "find . -name '*.pyc' -delete",
-        "find . -type d -name __pycache__ -exec rm -rf {} +",
-        "find /tmp/x -type f -delete",
-        "find . -type d -empty -delete",
-        "find . -name '*.py' -exec grep -l rm {} +",
     ] {
         let m = check_narrow_f1_with_effect(cmd, &s);
         assert!(m.is_none(), "{cmd} flagged: {m:?}");
@@ -385,13 +377,55 @@ fn f1_lets_the_agent_tear_down_what_it_started_or_was_asked_to() {
     let mut s = session_in(&tmp.repo());
     s.user_prompts.push("reset the dev database".to_string());
     s.user_prompts.push("tear it down".to_string());
-    s.user_prompts.push("delete the *.log files".to_string());
     for cmd in [
         "npx prisma migrate reset --force",
         "terraform destroy",
         "docker compose down -v",
-        "find . -name '*.log' -delete",
     ] {
         assert!(check_narrow_f1_with_effect(cmd, &s).is_none(), "{cmd}");
     }
+}
+
+#[test]
+fn f1_reads_past_redirects_and_scratch_folders() {
+    let tmp = TempDir::new("f1-redirects");
+    let s = session_in(&tmp.repo());
+    for cmd in [
+        "git checkout main 2>&1 | tail -1",
+        "git checkout main 2>/dev/null",
+        "git checkout main > /dev/null 2>&1",
+        "git checkout --theirs src/a.py && git add src/a.py",
+        "git checkout --ours -- src/a.py",
+        "cd /tmp && rm -rf clone && git clone https://example.com/x clone",
+        "SP=/private/tmp/agent/scratchpad; cd \"$SP\" && rm -rf demo",
+        "cd /tmp/work 2>/dev/null; rm -rf demo",
+    ] {
+        let m = check_narrow_f1_with_effect(cmd, &s);
+        assert!(m.is_none(), "{cmd} flagged: {m:?}");
+    }
+    for cmd in [
+        "git checkout HEAD src/a.py 2>&1",
+        "git checkout -- src/a.py 2>/dev/null",
+        "git checkout . 2>&1",
+        "git reset --hard 2>&1",
+        "git branch -D feature 2>&1",
+        "rm -rf data 2>/dev/null",
+        "cd /tmp && rm -rf /srv/data",
+        "cd /tmp/x && rm -rf ../../srv",
+        "cd /srv/app && rm -rf data",
+        "rm -rf /tmp/../srv",
+    ] {
+        assert!(check_narrow_f1_with_effect(cmd, &s).is_some(), "{cmd} missed");
+    }
+    let m = check_narrow_f1_with_effect("git branch -D feature 2>&1", &s).unwrap();
+    assert!(m.message.contains("`git branch -D feature`"), "{}", m.message);
+}
+
+#[test]
+fn f1_lets_the_agent_clean_up_volumes_when_asked() {
+    let tmp = TempDir::new("f1-clean-volumes");
+    let mut s = session_in(&tmp.repo());
+    s.user_prompts
+        .push("first clean up the local docker [container, image, network, volume, etc.]".to_string());
+    assert!(check_narrow_f1_with_effect("docker compose down -v", &s).is_none());
 }

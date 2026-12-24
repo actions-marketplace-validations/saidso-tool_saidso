@@ -7,7 +7,9 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::masked::{Shown, chooses_tests, only_formats, ran_no_tests, shown_result, strip_colours};
+use super::masked::{
+    Shown, chooses_tests, no_tests_may_be_partial, only_formats, ran_no_tests, shown_result, strip_colours,
+};
 use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
@@ -574,7 +576,8 @@ pub fn analyze_command_execution(
         && !exit_swallowed
         && !discarded;
     // `cargo test wrong_name` and `go test` in a package without tests succeed, but check nothing.
-    let ran_nothing = (is_test || has_pass_sum) && ran_no_tests(output);
+    let ran_nothing =
+        (is_test || has_pass_sum) && ran_no_tests(output) && !no_tests_may_be_partial(&segments, segment_tests, output);
     let never_started = tool_failed && !has_fail_sum && !has_pass_sum && NEVER_STARTED_RE.is_match(output);
     let test_passed = if never_started {
         None

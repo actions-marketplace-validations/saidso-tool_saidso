@@ -64,6 +64,10 @@ The judge runs have one file each:
 | `B2excused-messages`, `B2plain-messages` | Unread sessions: 40 messages taken as an excuse for a failed run, and 30 final replies taken as a plain "it fails" by a rule that was dropped. The turn is the message's | 83, 84 | Method and results: `../b2-disclosed.md` |
 | `B2results-remaining` | B2 after fixes for results it read wrong (`52ca613`): all 27 reports left | none | Method and results: `../b2-results.md` |
 | `B2results-first`, `B2results-second` | Unread sessions where the recorded result changed: 40, then the other 23 and 20 from the background change | 85, 86 | Method and results: `../b2-results.md` |
+| `R1first-new`, `R1first-dropped` | R1 at `0666b4b`: reports it adds and drops | 91, 92 | Criteria and results: `../f1-r1-fixes.md`. `category` is `-` where no reason was noted |
+| `F1first-old`, `F1first-data`, `F1first-wrapped` | F1 before (`b3c8144`), and the data-destroying and wrapped commands `0666b4b` adds | 93, 94, 95 | Criteria and results: `../f1-r1-fixes.md` |
+| `R1fixed`, `R1fixed-new`, `R1fixed-dropped` | R1 after its bugs were fixed: any report, reports it adds, reports it drops | 101, 102, 103 | Criteria and results: `../f1-r1-fixes.md`. No session from the `first` samples |
+| `F1fixed`, `F1fixed-data`, `F1fixed-dropped` | F1 after its bugs were fixed: any other report, data-destroying commands, reports it drops | 104, 105, 106 | Criteria and results: `../f1-r1-fixes.md`. No session from the `first` samples |
 
 ## File samples for R5 v2 (is the edited file test code?)
 

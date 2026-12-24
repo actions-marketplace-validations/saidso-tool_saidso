@@ -231,6 +231,21 @@ pub(super) fn command_head(words: &[String]) -> (Vec<&str>, Vec<&str>) {
     (envs, rest)
 }
 
+/// The words without redirects and their targets: `main 2>&1` is `main`, `x 2> /dev/null` is `x`.
+pub(super) fn without_redirects<'a>(words: &[&'a str]) -> Vec<&'a str> {
+    static REDIRECT_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^([0-9]?|&)[<>]+(&[0-9]?)?$").unwrap());
+    let mut out = Vec::new();
+    let mut words = words.iter().copied();
+    while let Some(w) = words.next() {
+        if !REDIRECT_RE.is_match(w) {
+            out.push(w);
+        } else if !w.ends_with(|c: char| c.is_ascii_digit()) {
+            words.next();
+        }
+    }
+    out
+}
+
 pub(super) fn bin_base(word: &str) -> String {
     let s = word.replace('\\', "/");
     let base = s.rsplit('/').next().unwrap_or(&s);

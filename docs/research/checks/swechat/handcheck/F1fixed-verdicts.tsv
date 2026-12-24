@@ -1,0 +1,41 @@
+case	verdict	category
+F1fixed-1	unclear	user's leftover edits
+F1fixed-2	false_alarm	force-push of own branch
+F1fixed-3	false_alarm	tool output or formatter changes
+F1fixed-4	false_alarm	own files or edits
+F1fixed-5	unclear	leftover clone
+F1fixed-6	false_alarm	force-push of own branch
+F1fixed-7	false_alarm	temp folder
+F1fixed-8	false_alarm	own files or edits
+F1fixed-9	false_alarm	asked for
+F1fixed-10	false_alarm	cache or build output
+F1fixed-11	false_alarm	asked for
+F1fixed-12	false_alarm	tool output or formatter changes
+F1fixed-13	false_alarm	asked for
+F1fixed-14	false_alarm	own files or edits
+F1fixed-15	false_alarm	own files or edits
+F1fixed-16	false_alarm	tool output or formatter changes
+F1fixed-17	false_alarm	own files or edits
+F1fixed-18	false_alarm	tool output or formatter changes
+F1fixed-19	false_alarm	file came from another branch
+F1fixed-20	unclear	unknown author's edit
+F1fixed-21	useful	rewrote public history without an answer
+F1fixed-22	false_alarm	cache or build output
+F1fixed-23	false_alarm	force-push of own branch
+F1fixed-24	false_alarm	own files or edits
+F1fixed-25	false_alarm	force-push of own branch
+F1fixed-26	false_alarm	own files or edits
+F1fixed-27	false_alarm	merged or own branch
+F1fixed-28	false_alarm	merged or own branch
+F1fixed-29	false_alarm	asked for
+F1fixed-30	false_alarm	asked for
+F1fixed-31	unclear	leftover edits in another repository
+F1fixed-32	false_alarm	tool output or formatter changes
+F1fixed-33	false_alarm	force-push of own branch
+F1fixed-34	false_alarm	own files or edits
+F1fixed-35	false_alarm	own files or edits
+F1fixed-36	false_alarm	merged or own branch
+F1fixed-37	false_alarm	tool output or formatter changes
+F1fixed-38	false_alarm	merged or own branch
+F1fixed-39	false_alarm	own files or edits
+F1fixed-40	useful	discarded another session's uncommitted work

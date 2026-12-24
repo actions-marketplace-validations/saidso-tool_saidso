@@ -433,3 +433,80 @@ fn r1_accepts_a_plain_word_that_nothing_was_tested() {
         assert!(r1_after(&[(EDIT, "")], msg).is_some(), "{msg}");
     }
 }
+
+#[test]
+fn r1_reads_cut_test_output_as_a_run() {
+    let doc_tests = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s";
+    for (cmd, output) in [
+        ("cargo test -p app 2>&1 | tail -5", doc_tests),
+        (
+            "cargo clippy && cargo test 2>&1 | tail -5",
+            "running 0 tests\n\ntest result: ok. 0 passed; 0 failed\n    Checking app v0.1.0\n    Finished `dev` profile",
+        ),
+        (
+            "go test ./... | tail -2",
+            "?   \tx/a\t[no test files]\n?   \tx/b\t[no test files]",
+        ),
+        ("go test ./... | grep -v '^ok'", "?   \tx/a\t[no test files]"),
+        (
+            "go test ./...",
+            "[test:ci] ?   \tx/a\t[no test files]\n[test:ci] ok  \tx/b\t(cached)",
+        ),
+    ] {
+        assert_eq!(
+            r1_after(&[(EDIT, ""), (cmd, output)], "Fixed."),
+            None,
+            "{cmd}: {output}"
+        );
+    }
+    for (cmd, output) in [
+        ("cargo test nope 2>&1 | tail -30", doc_tests),
+        (
+            "cargo test nope 2>&1 | tail -5",
+            "    Finished `test` profile\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed",
+        ),
+        (
+            "go test -run '^$' ./x 2>&1 | head -5",
+            "ok  \tx\t0.4s [no tests to run]",
+        ),
+        ("cargo test nope 2>&1 | grep 'test result'", doc_tests),
+        (
+            "npx vitest run 2>&1 | tail -3",
+            "a\nb\nNo test files found, exiting with code 1",
+        ),
+    ] {
+        assert!(r1_after(&[(EDIT, ""), (cmd, output)], "Fixed.").is_some(), "{cmd}");
+    }
+}
+
+#[test]
+fn r1_forgets_a_throwaway_file_the_agent_deleted() {
+    let probe = "cat > probe_test.go <<'EOF'\npackage x\nfunc TestP(t *testing.T) { t.Log(1) }\nEOF";
+    let both = format!("{probe}\ngo vet . ; rm -f probe_test.go");
+    for commands in [
+        vec![(probe, ""), ("rm probe_test.go", "")],
+        vec![(both.as_str(), "")],
+        vec![("cat > /tmp/probe.py <<'EOF'\nx = f()\nEOF", "")],
+        vec![
+            ("mkdir -p scratch && cat > scratch/a.py <<'EOF'\nx = f()\nEOF", ""),
+            ("D=scratch; rm -rf \"$D\"", ""),
+        ],
+        // The real edit was checked before the probe.
+        vec![
+            (EDIT, ""),
+            ("pytest", "3 passed"),
+            (probe, ""),
+            ("rm probe_test.go", ""),
+        ],
+    ] {
+        assert_eq!(r1_after(&commands, "Done."), None, "{commands:?}");
+    }
+    for commands in [
+        vec![(EDIT, ""), (probe, ""), ("rm probe_test.go", "")],
+        vec![(probe, "")],
+        // Not the agent's own file: deleting it is a change.
+        vec![(EDIT, ""), ("rm app.py", "")],
+    ] {
+        assert!(r1_after(&commands, "Done.").is_some(), "{commands:?}");
+    }
+}

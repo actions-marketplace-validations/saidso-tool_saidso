@@ -499,6 +499,9 @@ pub struct SessionState {
     pub last_behav_edit_seq: Option<u64>,
     #[serde(default)]
     pub last_behav_edit_files: Vec<String>,
+    /// When each file in `last_behav_edit_files` was last edited.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub behav_edit_seqs: BTreeMap<String, u64>,
     #[serde(default)]
     pub only_ui_since_check: bool,
     #[serde(default)]

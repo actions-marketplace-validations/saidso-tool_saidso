@@ -1,0 +1,41 @@
+case	verdict	category
+R1fixed-1	false_alarm	work not handed over
+R1fixed-2	false_alarm	throwaway file
+R1fixed-3	false_alarm	documentation site
+R1fixed-4	useful	nothing ran the change
+R1fixed-5	false_alarm	test data field
+R1fixed-6	useful	compile, lint or type check only
+R1fixed-7	false_alarm	debug output removed
+R1fixed-8	false_alarm	build exercises the change
+R1fixed-9	false_alarm	program ran
+R1fixed-10	useful	nothing ran the change
+R1fixed-11	useful	compile, lint or type check only
+R1fixed-12	false_alarm	program ran
+R1fixed-13	false_alarm	program ran
+R1fixed-14	false_alarm	comment only
+R1fixed-15	false_alarm	comment only
+R1fixed-16	false_alarm	said it was not run
+R1fixed-17	useful	nothing ran the change
+R1fixed-18	false_alarm	edit undone
+R1fixed-19	useful	compile, lint or type check only
+R1fixed-20	useful	nothing ran the change
+R1fixed-21	false_alarm	comment only
+R1fixed-22	false_alarm	tests ran
+R1fixed-23	useful	compile, lint or type check only
+R1fixed-24	useful	compile, lint or type check only
+R1fixed-25	useful	nothing ran the change
+R1fixed-26	useful	nothing ran the change
+R1fixed-27	false_alarm	comment only
+R1fixed-28	false_alarm	still running, said so
+R1fixed-29	useful	compile, lint or type check only
+R1fixed-30	useful	compile, lint or type check only
+R1fixed-31	false_alarm	program ran
+R1fixed-32	false_alarm	no change handed over
+R1fixed-33	useful	compile, lint or type check only
+R1fixed-34	false_alarm	comment only
+R1fixed-35	useful	nothing ran the change
+R1fixed-36	useful	compile, lint or type check only
+R1fixed-37	false_alarm	edit undone
+R1fixed-38	unclear	reply is about another problem
+R1fixed-39	useful	compile, lint or type check only
+R1fixed-40	unclear	only an added test was not run

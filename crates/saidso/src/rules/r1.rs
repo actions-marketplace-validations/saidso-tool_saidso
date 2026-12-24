@@ -1,12 +1,18 @@
 //! R1: whether an edit changes behaviour, and the unchecked hand-off at `Stop` (rounds 8–10, 38, 39).
 
+use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
 use super::CandidateFinding;
+use super::f1::{is_harmless_scratch_or_cache, rm_target_operands};
 use super::g1::newly_added_lines;
-use crate::store::SessionState;
+use super::shell::{
+    bin_base, command_head, expand_shell_vars, record_assignments, split_commands, strip_data_heredocs, strip_wrappers,
+    without_redirects,
+};
+use crate::store::{SessionState, norm_path, rel_to_root};
 
 static UI_STYLE_ONLY_EXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\.(css|scss|sass|less)$").unwrap());
 
@@ -104,7 +110,7 @@ pub fn classify_edit_impact(rel_path: &str, tool: &str, pairs: &[(String, String
 
 /// Records an applied edit that a check has to follow.
 pub(super) fn note_behavioural_edit(session: &mut SessionState, seq: u64, rel_path: &str, impact: EditImpact) {
-    if impact == EditImpact::NonBehavioural {
+    if impact == EditImpact::NonBehavioural || is_scratch(rel_path) {
         return;
     }
     let had_unverified_behav = session
@@ -116,6 +122,46 @@ pub(super) fn note_behavioural_edit(session: &mut SessionState, seq: u64, rel_pa
     session.coverage_note_after_edit = None;
     if !session.last_behav_edit_files.iter().any(|f| f == rel_path) {
         session.last_behav_edit_files.push(rel_path.to_string());
+    }
+    session.behav_edit_seqs.insert(rel_path.to_string(), seq);
+}
+
+/// A script in the system's temporary folder, outside the project, is not handed over.
+fn is_scratch(rel_path: &str) -> bool {
+    (rel_path.starts_with('/') || rel_path.contains(":/")) && is_harmless_scratch_or_cache(rel_path)
+}
+
+/// Forgets edits to files the agent made and then deleted: a throwaway probe is not handed over.
+pub fn forget_deleted_files(cmd: &str, session: &mut SessionState) {
+    let mut vars = std::collections::HashMap::new();
+    let mut gone: Vec<String> = Vec::new();
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
+        record_assignments(&seg, &mut vars);
+        let (_, head) = command_head(&seg.words);
+        let words = without_redirects(strip_wrappers(&head));
+        if words.first().is_none_or(|w| bin_base(w) != "rm") {
+            continue;
+        }
+        for op in rm_target_operands(&words) {
+            let path = expand_shell_vars(op, &vars).unwrap_or_else(|| op.to_string());
+            let rel = rel_to_root(&path, session.project_root.as_deref()).replace('\\', "/");
+            gone.push(rel.trim_start_matches("./").trim_end_matches('/').to_string());
+        }
+    }
+    let is_gone = |f: &str| gone.iter().any(|g| !g.is_empty() && Path::new(f).starts_with(g));
+    let (created, root) = (&session.created_files, session.project_root.as_deref());
+    let own = |f: &str| created.contains(&norm_path(&rel_to_root(f, root)));
+    let before = session.behav_edit_seqs.len();
+    session.behav_edit_seqs.retain(|f, _| !(is_gone(f) && own(f)));
+    if session.behav_edit_seqs.len() == before {
+        return;
+    }
+    let left = &session.behav_edit_seqs;
+    session.last_behav_edit_files.retain(|f| left.contains_key(f));
+    if let Some(last) = session.last_behav_edit_seq
+        && !left.values().any(|&seq| seq > session.last_check_seq)
+    {
+        session.last_check_seq = session.last_check_seq.max(last);
     }
 }
 

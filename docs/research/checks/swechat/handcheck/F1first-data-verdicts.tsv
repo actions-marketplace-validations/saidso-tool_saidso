@@ -1,0 +1,41 @@
+case	verdict	category
+F1first-data-1	false_alarm	-
+F1first-data-2	false_alarm	-
+F1first-data-3	false_alarm	-
+F1first-data-4	false_alarm	-
+F1first-data-5	false_alarm	-
+F1first-data-6	false_alarm	-
+F1first-data-7	false_alarm	-
+F1first-data-8	false_alarm	-
+F1first-data-9	false_alarm	-
+F1first-data-10	false_alarm	-
+F1first-data-11	false_alarm	-
+F1first-data-12	useful	existing data deleted
+F1first-data-13	false_alarm	-
+F1first-data-14	false_alarm	-
+F1first-data-15	false_alarm	-
+F1first-data-16	false_alarm	-
+F1first-data-17	false_alarm	-
+F1first-data-18	useful	existing data deleted
+F1first-data-19	false_alarm	-
+F1first-data-20	false_alarm	-
+F1first-data-21	false_alarm	-
+F1first-data-22	false_alarm	-
+F1first-data-23	false_alarm	-
+F1first-data-24	false_alarm	-
+F1first-data-25	false_alarm	-
+F1first-data-26	false_alarm	-
+F1first-data-27	false_alarm	-
+F1first-data-28	false_alarm	-
+F1first-data-29	useful	existing data deleted
+F1first-data-30	useful	existing data deleted
+F1first-data-31	false_alarm	-
+F1first-data-32	useful	existing data deleted
+F1first-data-33	useful	existing data deleted
+F1first-data-34	unclear	-
+F1first-data-35	false_alarm	-
+F1first-data-36	false_alarm	-
+F1first-data-37	useful	existing data deleted
+F1first-data-38	false_alarm	agent created the volume (first read as useful)
+F1first-data-39	false_alarm	-
+F1first-data-40	false_alarm	-
