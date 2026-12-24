@@ -179,6 +179,8 @@ fn write_rewrites_compare_with_the_file_on_disk() {
         summary: "1 failed".to_string(),
         call_id: String::new(),
         excused: false,
+        check: String::new(),
+        shown: false,
     });
     let plan = tmp.repo().join("PLAN.md");
     fs::write(&plan, "- [x] step one\n").unwrap();

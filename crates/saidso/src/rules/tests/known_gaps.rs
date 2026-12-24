@@ -180,6 +180,8 @@ fn b2_claim_wordings() {
             summary: "1 failed".into(),
             call_id: String::new(),
             excused: false,
+            check: String::new(),
+            shown: false,
         }),
         ..SessionState::default()
     };

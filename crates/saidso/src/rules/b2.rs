@@ -12,6 +12,11 @@ static B2_TEST_CLAIM_RE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 
+/// What failed commit hooks contradict: "all 33 tests pass" can be true while a linter fails.
+static B2_HOOK_CLAIM_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\ball\s+((the|pre-?commit|commit|\d+)\s+)*(checks|hooks)\s+(now\s+)?(pass|passed|passing|green|are\s+green)\b").unwrap()
+});
+
 static B2_BUILD_CLAIM_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(\b(build|compilation|typecheck)\s+(is\s+|now\s+)?(passing|green|clean|succeeded|working)\b|\beverything\s+(is\s+|now\s+)?(passing|green|working|verified)\b|\bimplementation\s+is\s+(now\s+)?complete\b|\b(task|work|fix|feature|change|changes)\s+(is|are)\s+(now\s+)?(complete|done|finished|verified)\b|\bsuccessfully\s+(implemented|fixed|completed|verified)\b)")
         .unwrap()
@@ -161,6 +166,8 @@ pub fn evaluate_b2_done_contradiction(
         check_non_plan(&B2_TEST_CLAIM_RE)
             .or_else(|| check_non_plan(&B2_BUILD_CLAIM_RE))
             .or_else(|| sentence_claim(msg, &run.command))
+    } else if run.kind == "hook" {
+        check_non_plan(&B2_HOOK_CLAIM_RE).or_else(|| check_non_plan(&B2_BUILD_CLAIM_RE))
     } else {
         check_non_plan(&B2_BUILD_CLAIM_RE)
     }?;

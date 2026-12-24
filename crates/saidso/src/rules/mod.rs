@@ -33,6 +33,7 @@ mod r1;
 mod r4;
 mod r4_effect;
 mod r5;
+mod rerun;
 mod shell;
 mod targets;
 #[cfg(test)]
