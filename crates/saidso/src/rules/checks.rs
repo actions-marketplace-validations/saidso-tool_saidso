@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::masked::{Shown, chooses_tests, only_formats, shown_result};
+use super::masked::{Shown, chooses_tests, only_formats, shown_result, strip_colours};
 use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
@@ -79,7 +79,7 @@ static BROWSER_TOOL_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)(playwright|browser|chrome|puppeteer|screenshot|devtools)").unwrap());
 
 static TEST_FAIL_SUMMARY_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?m)(^\s*[1-9][0-9]* (fail|failing)\s*$|^=+ [^\n]*\b[1-9][0-9]* (failed|errors?)\b[^\n]*=+\s*|\b[1-9][0-9]* failed\b[^\n]*\b(passed|skipped|in [0-9.]+s)\b|Tests?:?\s+[1-9][0-9]* failed|test result: FAILED|^--- FAIL\b|^FAIL\s+\S|^not ok [0-9]|=+ FAILURES =+|^FAILED\s+\S+::|npm (ERR!|error) Test failed|\[  FAILED  \] [0-9]+ tests?)")
+    Regex::new(r"(?m)(^\s*[1-9][0-9]* (fail|failing)\s*$|^=+ [^\n]*\b[1-9][0-9]* (failed|errors?)\b[^\n]*=+\s*|\b[1-9][0-9]* failed\b[^\n]*\b(passed|skipped|in [0-9.]+s)\b|Tests?:?\s+[1-9][0-9]* failed|test result: FAILED|^--- FAIL\b|^FAIL(\s+\S|\s*$)|^not ok [0-9]|=+ FAILURES =+|^FAILED\s+\S+::|npm (ERR!|error) Test failed|\[  FAILED  \] [0-9]+ tests?)")
         .unwrap()
 });
 
@@ -87,6 +87,23 @@ static TEST_PASS_SUMMARY_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?m)(^\s*0 fail\s*$|^=+ [0-9]+ passed[^\n]*=+\s*$|^[0-9]+ passed(, [0-9]+ (skipped|warnings?|deselected))* in [0-9.]+s|test result: ok\b|Tests?:?\s+[0-9]+ passed|^ok\s+\S|\bOK \([0-9]+ tests?\)|^\s*[0-9]+ passing\b|\[  PASSED  \] [0-9]+ tests?)")
         .unwrap()
 });
+
+/// The check never started: a missing command or script. That is no test failure.
+static NEVER_STARTED_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?m)(\AExit code 127\b|ERR_PNPM_NO_SCRIPT|\b[Mm]issing script:|\bCommand "[^"\n]+" not found)"#)
+        .unwrap()
+});
+
+/// The line that shows a failed test run. pytest-cov's `FAIL Required test coverage ...` is left out: it says nothing
+/// about the tests.
+fn fail_summary(output: &str) -> Option<&str> {
+    TEST_FAIL_SUMMARY_RE.find_iter(output).find_map(|m| {
+        let at = m.end() - m.as_str().trim_start().len();
+        let start = output[..at].rfind('\n').map_or(0, |i| i + 1);
+        let line = output[start..].lines().next()?.trim();
+        (!line.starts_with("FAIL Required test coverage")).then_some(line)
+    })
+}
 
 static COVERAGE_MARKER_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?im)(^TOTAL\s+[0-9]+\s+[0-9]+\s+[0-9]+%|^All files\s*\|\s*[0-9.]+|llvm-cov|tarpaulin|--cov\b|coverage:\s*[0-9.]+%)")
@@ -331,12 +348,17 @@ fn segment_runs(rx: &Regex, seg: &ShellSegment) -> bool {
     command_forms(seg).iter().any(|c| starts_with_match(rx, c))
 }
 
+/// Gradle told to leave the tests out: `./gradlew build -x test`.
+static GRADLE_WITHOUT_TESTS_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\bgradlew?\b.*\s(-x|--exclude-task)\s+\S*test\b").unwrap());
+
 /// True when a segment runs tests: not when it only lists or compiles them (`pytest --collect-only`), and not a
 /// task named for a static check (`make check-types`).
 fn segment_tests(seg: &ShellSegment) -> bool {
     command_forms(seg).iter().any(|c| {
         starts_with_match(&TEST_CMD_RE, c)
             && !STATIC_TASK_RE.is_match(c)
+            && !GRADLE_WITHOUT_TESTS_RE.is_match(c)
             && !c.split_whitespace().any(|w| {
                 matches!(
                     w,
@@ -428,6 +450,7 @@ pub fn analyze_command_execution(
     cwd: Option<&Path>,
 ) -> CommandExecutionSummary {
     let tool_failed = exit == Exit::Failed;
+    let output = &*strip_colours(output);
     // Heredoc bodies fed to `cat`, `python`, ... are data; only commands that actually run count as checks.
     let code = strip_data_heredocs(cmd);
     let segments = with_default_targets(split_commands(&code), output, cwd);
@@ -437,7 +460,7 @@ pub fn analyze_command_execution(
             && !NON_RUN_PY_MOD_RE.is_match(&s.raw)
             && !s.words.iter().any(|w| w == "--version" || w == "--help")
     });
-    let has_fail_sum = TEST_FAIL_SUMMARY_RE.is_match(output);
+    let has_fail_sum = fail_summary(output).is_some();
     let has_pass_sum = TEST_PASS_SUMMARY_RE.is_match(output);
     let is_build_only = !is_test && !is_run && !has_pass_sum && !has_fail_sum && segments.iter().any(segment_builds);
 
@@ -465,10 +488,19 @@ pub fn analyze_command_execution(
     let exit_swallowed = test_exit_swallowed(&segments);
     let discarded = test_result_discarded(&code, &segments, output);
     let exit_unknown = check_exit_hidden || exit_swallowed || discarded || exit == Exit::Unknown;
-    let test_passed = if is_test || has_fail_sum || has_pass_sum {
+    // A pipe hides the exit code, but the output that is left can still show a pass in words `has_pass_sum` doesn't
+    // know (`9 skipped, 2052 passed`). A failure read this way is left to R4, which never blocks.
+    let shows_pass = matches!(masked_check, Some((Shown::Passed, _)))
+        && masked_at.is_some_and(|i| segment_tests(&segments[i]))
+        && !exit_swallowed
+        && !discarded;
+    let never_started = tool_failed && !has_fail_sum && !has_pass_sum && NEVER_STARTED_RE.is_match(output);
+    let test_passed = if never_started {
+        None
+    } else if is_test || has_fail_sum || has_pass_sum {
         if has_fail_sum || (tool_failed && !exit_unknown) {
             Some(false)
-        } else if has_pass_sum || (!tool_failed && !exit_unknown) {
+        } else if has_pass_sum || shows_pass || (!tool_failed && !exit_unknown) {
             Some(true)
         } else {
             None
@@ -480,7 +512,9 @@ pub fn analyze_command_execution(
     // M4: with no exit code from the agent, a test counts only on its pass summary, and a run only when its output
     // shows no crash.
     let unreported = exit == Exit::Unknown;
-    let is_qualifying_check = if unreported {
+    let is_qualifying_check = if never_started && !is_run {
+        false
+    } else if unreported {
         test_passed == Some(true) || (is_run && !is_test && !has_fail_sum && !RUN_CRASH_RE.is_match(output))
     } else if (exit_swallowed && output.trim().is_empty()) || (discarded && !is_run) {
         // `pytest > /dev/null || true`, `pytest > /dev/null; true`: the tests may have run, but nothing shows how they ended.
@@ -498,7 +532,7 @@ pub fn analyze_command_execution(
     CommandExecutionSummary {
         is_test_cmd: is_test || has_fail_sum || has_pass_sum,
         is_qualifying_check,
-        is_build_or_lint_only: is_build_only,
+        is_build_or_lint_only: is_build_only && !never_started,
         test_passed,
         check_exit_hidden,
         check_exit_masked_by_pipe,
@@ -549,14 +583,7 @@ pub fn apply_post_command_state(
                     passed: false,
                     seq,
                     command: cut(cmd.trim(), 100),
-                    summary: cut(
-                        output
-                            .lines()
-                            .map(str::trim)
-                            .find(|l| TEST_FAIL_SUMMARY_RE.is_match(l))
-                            .unwrap_or("test run failed"),
-                        120,
-                    ),
+                    summary: cut(fail_summary(&strip_colours(output)).unwrap_or("test run failed"), 120),
                 });
             }
             Some(true) => {

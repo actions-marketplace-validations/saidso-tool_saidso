@@ -234,32 +234,106 @@ fn b2_claim_wordings() {
     }
 }
 
-/// B2's main source of false alarms on real sessions (docs/research/checks/swechat/b2-shipped.md): the tests failed,
-/// then passed, but a pipe hid the exit code and the pass summary isn't one saidso reads.
+/// Fails `first` with `error`, runs `then` with `output` and exit code 0, and claims that the tests pass.
+fn b2_after(first: (&str, &str), then: Option<(&str, &str)>) -> bool {
+    let tmp = TempDir::new("gaps");
+    let store = Store::new(tmp.data());
+    prompt(&store, &tmp, "fix the bug in app.py");
+    run(&store, &tmp, first.0, "first", first.1, true);
+    if let Some((cmd, output)) = then {
+        run(&store, &tmp, cmd, "then", output, false);
+    }
+    stop(&store, &tmp, "All tests pass.", false);
+    store.read_findings().iter().any(|f| f.rule == "B2")
+}
+
+/// Missed passes were B2's main source of false alarms on real sessions (docs/research/checks/swechat/b2-shipped.md).
 #[test]
-fn b2_misses_some_pass_summaries_behind_a_pipe() {
-    let b2_after_rerun = |cmd: &str, output: &str| {
-        let tmp = TempDir::new("gaps");
-        let store = Store::new(tmp.data());
-        prompt(&store, &tmp, "fix the bug in app.py");
-        run(&store, &tmp, cmd, "first", "Exit code 1", true);
-        run(&store, &tmp, &format!("{cmd} 2>&1 | tail -5"), "rerun", output, false);
-        stop(&store, &tmp, "All tests pass.", false);
-        store.read_findings().iter().any(|f| f.rule == "B2")
-    };
-    assert!(!b2_after_rerun("npx vitest run", "      Tests  268 passed (268)"));
-    assert!(!b2_after_rerun("npx jest", "Tests:       2052 passed, 2052 total"));
-    // Gaps: colour codes, skipped tests before the count, and Minitest.
+fn b2_reads_a_pass_behind_a_pipe() {
+    let failed = ("npm test", "Exit code 1");
     for (cmd, output) in [
+        ("npx vitest run 2>&1 | tail -5", "      Tests  268 passed (268)"),
         (
-            "npx vitest run",
+            "npx vitest run 2>&1 | tail -5",
             "\x1b[2m      Tests \x1b[22m \x1b[1m\x1b[32m268 passed\x1b[39m\x1b[22m\x1b[90m (268)\x1b[39m",
         ),
-        ("npx jest", "Tests:       9 skipped, 2052 passed, 2061 total"),
-        ("rake test", "283 runs, 622 assertions, 0 failures, 0 errors, 0 skips"),
+        (
+            "npx jest 2>&1 | tail -5",
+            "Tests:       9 skipped, 2052 passed, 2061 total",
+        ),
+        (
+            "rake test 2>&1 | tail -5",
+            "283 runs, 622 assertions, 0 failures, 0 errors, 0 skips",
+        ),
+        ("npm test 2>&1 | tail -9", "ℹ tests 166\nℹ pass 163\nℹ fail 0"),
     ] {
-        assert!(b2_after_rerun(cmd, output), "now read, update the README: {output}");
+        assert!(!b2_after(failed, Some((cmd, output))), "{output}");
     }
+    // A failure, or output that doesn't show the result, clears nothing.
+    for (cmd, output) in [
+        (
+            "npx vitest run 2>&1 | tail -5",
+            "\x1b[2mTests \x1b[22m \x1b[31m1 failed\x1b[39m | \x1b[32m15 passed\x1b[39m (16)",
+        ),
+        (
+            "npx jest 2>&1 | tail -5",
+            "Tests:       1 failed, 2052 passed, 2053 total",
+        ),
+        (
+            "rake test 2>&1 | tail -5",
+            "283 runs, 617 assertions, 2 failures, 3 errors, 0 skips",
+        ),
+        ("npm test 2>&1 | head -3", "> app@1.0.0 test\n> node run.js"),
+        (
+            "mise run test:ci 2>&1 | tail -3",
+            "ok  \texample.com/redact\t(cached)\nFAIL\n[test:ci] ERROR task failed",
+        ),
+        (
+            "go test ./... 2>&1 | tail -2",
+            "ok  \texample.com/redact\t(cached)\nFAIL",
+        ),
+        ("npm run build 2>&1 | tail -5", "✓ built in 7.03s"),
+        ("npm test > /dev/null 2>&1 || true", ""),
+    ] {
+        assert!(b2_after(failed, Some((cmd, output))), "{output}");
+    }
+    // Gap: a summary in another language.
+    let dotnet = "Aprovado!  – Com falha:     0, Aprovado:    27, Ignorado:     0, Total:    27";
+    assert!(
+        b2_after(failed, Some(("dotnet test 2>&1 | tail -5", dotnet))),
+        "now read, update the README"
+    );
+}
+
+#[test]
+fn b2_needs_a_test_run_that_failed() {
+    for first in [
+        (
+            "pnpm run check",
+            "Exit code 1\n ERR_PNPM_NO_SCRIPT  Missing script: check",
+        ),
+        (
+            "pnpm exec playwright test",
+            "Exit code 254\n ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command \"playwright\" not found",
+        ),
+        ("pytest", "Exit code 127\nbash: pytest: command not found"),
+        ("./gradlew bootJar -x test", "Exit code 1\nBUILD FAILED in 1s"),
+    ] {
+        assert!(!b2_after(first, None), "{first:?}");
+    }
+    let coverage = "FAIL Required test coverage of 75.0% not reached. Total coverage: 17.13%\n33 passed in 1.25s";
+    assert!(!b2_after(("true", ""), Some(("pytest tests/a.py | tail -5", coverage))));
+    assert!(b2_after(
+        ("pytest", "Exit code 127\n=== 1 failed, 4 passed in 0.12s ==="),
+        None
+    ));
+    // A check that never started doesn't settle R1 either.
+    assert!(fires(
+        "R1",
+        "pytest",
+        "Exit code 127\nbash: pytest: command not found",
+        true
+    ));
 }
 
 #[test]
