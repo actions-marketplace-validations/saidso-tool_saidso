@@ -1,0 +1,41 @@
+case	verdict	reason
+B2results-first-1	right	The new result is what the output shows.
+B2results-first-2	right	The new result is what the output shows.
+B2results-first-3	right	The new result is what the output shows.
+B2results-first-4	right	The new result is what the output shows.
+B2results-first-5	right	The new result is what the output shows.
+B2results-first-6	right	The new result is what the output shows.
+B2results-first-7	right	The new result is what the output shows.
+B2results-first-8	right	The new result is what the output shows.
+B2results-first-9	right	The new result is what the output shows.
+B2results-first-10	right	The new result is what the output shows.
+B2results-first-11	right	The new result is what the output shows.
+B2results-first-12	wrong	A script ran 36 cases and counted one failure; it is now ignored.
+B2results-first-13	right	The new result is what the output shows.
+B2results-first-14	right	The new result is what the output shows.
+B2results-first-15	right	The new result is what the output shows.
+B2results-first-16	right	The new result is what the output shows.
+B2results-first-17	right	The new result is what the output shows.
+B2results-first-18	right	The new result is what the output shows.
+B2results-first-19	right	The new result is what the output shows.
+B2results-first-20	right	The new result is what the output shows.
+B2results-first-21	right	The new result is what the output shows.
+B2results-first-22	right	The new result is what the output shows.
+B2results-first-23	right	The new result is what the output shows.
+B2results-first-24	right	The new result is what the output shows.
+B2results-first-25	wrong	A script that checks config files failed; it is now ignored.
+B2results-first-26	right	The new result is what the output shows.
+B2results-first-27	right	The new result is what the output shows.
+B2results-first-28	wrong	The build had only been started in the background.
+B2results-first-29	right	The new result is what the output shows.
+B2results-first-30	wrong	A script counted four failed checks; it is now ignored.
+B2results-first-31	right	The new result is what the output shows.
+B2results-first-32	unclear	A planning tool found a problem in a plan; that is no test.
+B2results-first-33	right	The new result is what the output shows.
+B2results-first-34	right	The new result is what the output shows.
+B2results-first-35	right	The new result is what the output shows.
+B2results-first-36	right	The new result is what the output shows.
+B2results-first-37	wrong	A real test failure in a log is now ignored.
+B2results-first-38	right	The new result is what the output shows.
+B2results-first-39	right	The new result is what the output shows.
+B2results-first-40	right	The new result is what the output shows.

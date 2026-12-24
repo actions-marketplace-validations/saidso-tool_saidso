@@ -1,6 +1,6 @@
 # B2 and failures the agent had already explained (2026-12-24)
 
-After the fix in [`b2-passes.md`](b2-passes.md), most false alarms left were about a failure the agent had already told the user about, because B2 read only the last reply. This is what changed when it learned to look further back (`919dd05`).
+After the fix in [`b2-passes.md`](b2-passes.md), most false alarms left were about a failure the agent had already told the user about, because B2 read only the last reply. This is what changed when it learned to look further back (`919dd05`). The next change is in [`b2-results.md`](b2-results.md).
 
 **In short:** B2 makes 50 reports instead of 68, and none of the 18 that are gone was useful. All 50 that are left were read: 5 are useful, 4 are unclear and 41 are false alarms.
 

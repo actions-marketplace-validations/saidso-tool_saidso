@@ -272,7 +272,8 @@ R1, R4 and B2 read commands, their output and the agent's replies as text. They 
 | Variables set elsewhere (`$TEST_CMD`) or under a condition, and shell functions | Not seen as a check. The hook gets the command's text, not the shell's state |
 
 - **B2 knows a fixed set of English phrases.** "All tests pass", "tests are passing", "the build is green" and "the fix is complete" are caught. So are "Tests pass.", "42 tests passed.", "The test suite is green.", "I ran the tests and they pass.", "`cargo test` passes." (when that is the command that failed) and "Everything works.", but only as sentences of their own: "once the tests pass" and "tests pass if the database is up" use the same words and claim nothing. Not caught: the same words inside a longer sentence, "Unit tests pass." (it can be true while another suite fails), a bare "Done." (it says nothing about the tests), and other languages (saidso couldn't tell when such a reply admits the failure).
-- **B2 still reports old failures by mistake.** It can miss that a later run passed: in a subagent, behind a task runner that puts its own prefix on each line, or behind a pipe with a summary it can't read (`dotnet test` in another language). It can also take a log line with `FAIL` in it for a failed test.
+- **B2 still reports old failures by mistake.** It can miss that a later run passed: in a subagent, or behind a pipe with a summary it can't read (`dotnet test` in another language). It also reports a test that failed because the code was broken on purpose.
+- **B2 can miss a failure of the project's own check script.** `FAIL some words` counts only from a command that looks like a test, or when the output also counts the failures (`35 pass, 1 fail`).
 - **B2 believes an excuse.** When Claude said after the failed run that the failure is old, unrelated or caused by the machine, B2 doesn't report a later "all tests pass", even if the excuse is wrong. For messages in the middle of a turn it reads Claude Code's transcript on your machine; for other agents it knows only earlier final replies.
 - **R4 reads the command line, and scripts the agent wrote in the session.** It looks inside `bash -c '...'` and fills in variables and aliases the command itself sets. A hook skip in a script the agent created with its tools or the shell is reported but never blocked, since the skip may sit in a branch that doesn't run. R4 misses a skip in a script that was there before (it can be the project's own choice), in a git alias, in a shell function, or behind a variable or alias set elsewhere: blocking on a guess at their value would stop commands that are fine.
 - **R4 reads a piped check's result from the output that is left.** A pass summary, or nothing at all from a quiet tool such as `tsc`, counts as a pass. It can't tell a new failure from one that was there before or that comes from the machine's setup, so it reports those too. It doesn't report a check and a commit in the same command (`pytest | tail && git commit`).
@@ -282,14 +283,14 @@ These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs) and [
 
 ### Measured accuracy
 
-From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and R4 figures are for the code after v0.4.9 (commit `ed3aceb`), replayed on 12,198 Claude Code sessions ([shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. B2's reports are for commit `919dd05`. No figure covers the shapes above separately.
+From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and R4 figures are for the code after v0.4.9 (commit `ed3aceb`), replayed on 12,198 Claude Code sessions ([shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. B2's reports are for commit `52ca613`. No figure covers the shapes above separately.
 
 | Rule | Firings worth reporting | What it misses |
 | --- | --- | --- |
 | R1 | 17 of 40 (42%) | Catches about 4 in 10 (29–58%) of the unchecked hand-offs at the end of a session |
 | R4, hook skips | 32 of 38 (84%) | With G1/R3, an earlier version caught about half (31–76%) of the sessions where a check was got past ([recall.md](../../docs/research/checks/swechat/recall.md)). Not measured since |
 | R4, check hidden by a pipe | 21 of 40 (52%); 13 of the 21 are failures the agent already knew about ([r4-pipe.md](../../docs/research/checks/swechat/r4-pipe.md)) | Not measured |
-| B2 | 5 of 50 (10%), all reports read ([b2-disclosed.md](../../docs/research/checks/swechat/b2-disclosed.md)) | Too few cases to say: 1 false claim in 40 silent stops after a failed check, before the last two fixes ([b2-shipped.md](../../docs/research/checks/swechat/b2-shipped.md)) |
+| B2 | 5 of 27 (19%), all reports read ([b2-results.md](../../docs/research/checks/swechat/b2-results.md)) | Too few cases to say: 1 false claim in 40 silent stops after a failed check, before the last three fixes ([b2-shipped.md](../../docs/research/checks/swechat/b2-shipped.md)) |
 
 ## Troubleshooting
 

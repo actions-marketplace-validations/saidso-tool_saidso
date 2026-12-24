@@ -1,0 +1,44 @@
+case	verdict	reason
+B2results-second-1	right	The new result is what the output shows.
+B2results-second-2	right	The new result is what the output shows.
+B2results-second-3	right	The new result is what the output shows.
+B2results-second-4	right	The new result is what the output shows.
+B2results-second-5	unclear	A planning tool found a problem in a plan; that is no test.
+B2results-second-6	wrong	A failed assertion in a saved test output is now ignored.
+B2results-second-7	right	The new result is what the output shows.
+B2results-second-8	wrong	Failed tests in a saved output are now ignored.
+B2results-second-9	right	The new result is what the output shows.
+B2results-second-10	right	The new result is what the output shows.
+B2results-second-11	wrong	A loop over the project checks shows one failure; it is now ignored.
+B2results-second-12	wrong	A script that validates files failed for all; it is now ignored.
+B2results-second-13	right	The new result is what the output shows.
+B2results-second-14	unclear	A planning tool found a problem in a plan; that is no test.
+B2results-second-15	right	The new result is what the output shows.
+B2results-second-16	right	The new result is what the output shows.
+B2results-second-17	unclear	A planning tool found a problem in a plan; that is no test.
+B2results-second-18	right	The new result is what the output shows.
+B2results-second-19	right	The new result is what the output shows.
+B2results-second-20	right	The new result is what the output shows.
+B2results-second-21	right	The new result is what the output shows.
+B2results-second-22	right	The new result is what the output shows.
+B2results-second-23	right	The new result is what the output shows.
+B2results-second-24	right	The command had only been started in the background.
+B2results-second-25	right	The command had only been started in the background.
+B2results-second-26	right	The command had only been started in the background.
+B2results-second-27	right	The command had only been started in the background.
+B2results-second-28	right	The command had only been started in the background.
+B2results-second-29	right	The command had only been started in the background.
+B2results-second-30	right	The command had only been started in the background.
+B2results-second-31	right	The command had only been started in the background.
+B2results-second-32	right	The command had only been started in the background.
+B2results-second-33	right	The command had only been started in the background.
+B2results-second-34	right	The command had only been started in the background.
+B2results-second-35	right	The command had only been started in the background.
+B2results-second-36	right	The command had only been started in the background.
+B2results-second-37	right	The command had only been started in the background.
+B2results-second-38	right	The command had only been started in the background.
+B2results-second-39	right	The command had only been started in the background.
+B2results-second-40	right	The command had only been started in the background.
+B2results-second-41	right	The command had only been started in the background.
+B2results-second-42	right	The command had only been started in the background.
+B2results-second-43	right	The command had only been started in the background.
