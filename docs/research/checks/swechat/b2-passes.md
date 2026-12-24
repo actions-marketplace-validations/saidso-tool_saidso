@@ -1,6 +1,6 @@
 # B2 after it learned to recognise more passing runs (2026-12-24)
 
-[`b2-shipped.md`](b2-shipped.md) found that most B2 reports were wrong because a later test run had passed and saidso hadn't recognised it. This is the same measurement after the fix for that (`8ecc6ee`).
+[`b2-shipped.md`](b2-shipped.md) found that most B2 reports were wrong because a later test run had passed and saidso hadn't recognised it. This is the same measurement after the fix for that (`8ecc6ee`). The next change is in [`b2-disclosed.md`](b2-disclosed.md).
 
 **In short:** B2 reports 44% less often, and no useful report that we read was lost. What is left is still mostly false alarms, now for another reason: the agent had already told the user about the failure.
 
