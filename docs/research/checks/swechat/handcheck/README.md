@@ -68,6 +68,7 @@ The judge runs have one file each:
 | `F1first-old`, `F1first-data`, `F1first-wrapped` | F1 before (`b3c8144`), and the data-destroying and wrapped commands `0666b4b` adds | 93, 94, 95 | Criteria and results: `../f1-r1-fixes.md` |
 | `R1fixed`, `R1fixed-new`, `R1fixed-dropped` | R1 after its bugs were fixed: any report, reports it adds, reports it drops | 101, 102, 103 | Criteria and results: `../f1-r1-fixes.md`. No session from the `first` samples |
 | `F1fixed`, `F1fixed-data`, `F1fixed-dropped` | F1 after its bugs were fixed: any other report, data-destroying commands, reports it drops | 104, 105, 106 | Criteria and results: `../f1-r1-fixes.md`. No session from the `first` samples |
+| `F1quiet`, `F1quiet-dropped` | F1 after it began to look up what a command would destroy: 40 reports that remain (not data-destroying commands) and 30 that are gone | 111, 112 | Criteria: `../f1-r1-fixes.md`. Results: `../f1-quiet.md`. No session read before |
 
 ## File samples for R5 v2 (is the edited file test code?)
 

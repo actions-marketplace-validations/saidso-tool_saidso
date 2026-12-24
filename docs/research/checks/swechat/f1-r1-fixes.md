@@ -67,6 +67,8 @@ B2, G1, R3, R5 and R4's hook skips didn't change.
 
 ## Not fixed
 
+*F1 has changed since: see [`f1-quiet.md`](f1-quiet.md).*
+
 - F1 still reports force-pushes of the agent's own branch (1,178 force-push reports in all), `git checkout --` on files that only a tool or the agent changed (1,284), and `git branch -D` on merged branches (434). Whether to stop doing so is a choice about what F1 is for.
 - R1 doesn't see a check inside `nix develop --command …`, and doesn't count `ruby -e`.
 

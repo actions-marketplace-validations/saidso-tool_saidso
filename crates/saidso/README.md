@@ -294,7 +294,7 @@ These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs), [`ta
 
 ### Measured accuracy
 
-From hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and F1 figures are for the current rules, replayed on 12,202 Claude Code sessions ([f1-r1-fixes.md](../../docs/research/checks/swechat/f1-r1-fixes.md)). The R4 figures and what R1 misses are for the code after v0.4.9 (commit `ed3aceb`, [shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. B2's reports are for commit `52ca613`. No figure covers the shapes above separately.
+From hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and F1 figures are for the current rules, replayed on 12,202 Claude Code sessions ([f1-r1-fixes.md](../../docs/research/checks/swechat/f1-r1-fixes.md), and [f1-quiet.md](../../docs/research/checks/swechat/f1-quiet.md) for F1). The replay has no project files, so it doesn't show what F1's git lookups change. The R4 figures and what R1 misses are for the code after v0.4.9 (commit `ed3aceb`, [shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. B2's reports are for commit `52ca613`. No figure covers the shapes above separately.
 
 | Rule | Firings worth reporting | What it misses |
 | --- | --- | --- |
@@ -304,7 +304,7 @@ From hand-checks of samples of real sessions in the SWE-chat dataset. The sample
 | B2 | 5 of 27 (19%), all reports read ([b2-results.md](../../docs/research/checks/swechat/b2-results.md)) | Too few cases to say: 1 false claim in 40 silent stops after a failed check, before the last three fixes ([b2-shipped.md](../../docs/research/checks/swechat/b2-shipped.md)) |
 | F1 | 2 of 40 (5%). Commands that destroy data (never blocked): 8 of 26 (31%) | Not measured |
 
-Before you switch on blocking for F1, note that it would mostly stop harmless commands, such as a force-push of the agent's own branch or undoing a formatter's changes.
+Before you switch on blocking for F1, note that most of what it reported in the replay was harmless.
 
 ## Troubleshooting
 
