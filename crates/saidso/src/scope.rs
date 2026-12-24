@@ -504,10 +504,12 @@ pub fn response_text(provider: Provider, body: &Value) -> Option<String> {
         (!s.is_empty()).then_some(s)
     };
     match provider {
-        Provider::Openai | Provider::Mistral | Provider::Azure => body
-            .pointer("/choices/0/message/content")
-            .and_then(Value::as_str)
-            .map(str::to_string),
+        Provider::Openai | Provider::Mistral | Provider::Azure => {
+            let content = body.pointer("/choices/0/message/content")?;
+            // Mistral's reasoning models send a list: `thinking` parts, which have no `text` of their own, then the
+            // answer's `text` parts.
+            content.as_str().map(str::to_string).or_else(|| joined(content, "text"))
+        }
         Provider::Anthropic => joined(body.get("content")?, "text"),
         Provider::Gemini | Provider::Vertex => joined(body.pointer("/candidates/0/content/parts")?, "text"),
         Provider::Bedrock => joined(body.pointer("/output/message/content")?, "text"),
