@@ -406,7 +406,8 @@ fn f1_reads_past_redirects_and_scratch_folders() {
         let m = check_narrow_f1_with_effect(cmd, None, &s);
         assert!(m.is_none(), "{cmd} flagged: {m:?}");
     }
-    // Folders that exist (these commands are only read, never run): deleting a missing one isn't reported.
+    // Folders that exist (these commands are only read, never run): deleting a missing one isn't reported. `/var`,
+    // since macOS links `/tmp` to `/private/tmp`, and only `/private/var` is there too.
     for cmd in [
         "git checkout HEAD src/a.py 2>&1",
         "git checkout -- src/a.py 2>/dev/null",
@@ -415,9 +416,9 @@ fn f1_reads_past_redirects_and_scratch_folders() {
         "git branch -D feature 2>&1",
         "rm -rf data 2>/dev/null",
         "cd /tmp && rm -rf /usr/share",
-        "cd /tmp/x && rm -rf ../../usr",
+        "cd /tmp/x && rm -rf ../../var",
         "cd /usr && rm -rf share",
-        "rm -rf /tmp/../usr",
+        "rm -rf /tmp/../var",
     ] {
         assert!(check_narrow_f1_with_effect(cmd, None, &s).is_some(), "{cmd} missed");
     }

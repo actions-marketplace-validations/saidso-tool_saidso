@@ -298,8 +298,10 @@ pub fn check_narrow_f1_with_effect(cmd: &str, cwd: Option<&str>, session: &Sessi
                 };
                 let p = expanded.as_str();
                 let in_scratch = dir.as_ref().is_some_and(|d| {
-                    d.is_absolute()
-                        && rel_to_root(&d.to_string_lossy(), root) == d.to_string_lossy()
+                    // `has_root`: on Windows, Git Bash's `/tmp` isn't absolute.
+                    let folder = d.to_string_lossy().replace('\\', "/");
+                    d.has_root()
+                        && rel_to_root(&folder, root) == folder
                         && is_harmless_scratch_or_cache(&d.join(p).to_string_lossy())
                 });
                 if in_scratch

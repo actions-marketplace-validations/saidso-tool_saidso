@@ -290,6 +290,10 @@ pub(super) fn delete_loses_nothing(path: &str, dir: &Path) -> bool {
     if path.contains(['*', '?', '[', '{']) || path.split(['/', '\\']).any(|c| c == ".git") {
         return false;
     }
+    // On Windows, Git Bash's `/usr` isn't `C:\usr`, so looking there says nothing.
+    if cfg!(windows) && path.starts_with('/') {
+        return false;
+    }
     let full: PathBuf = dir.join(path);
     if !full.is_absolute() || !dir.is_dir() {
         return false;
