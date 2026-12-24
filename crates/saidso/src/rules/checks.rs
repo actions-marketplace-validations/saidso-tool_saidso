@@ -7,13 +7,14 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::masked::{Shown, chooses_tests, only_formats, shown_result, strip_colours};
+use super::masked::{Shown, chooses_tests, only_formats, ran_no_tests, shown_result, strip_colours};
 use super::r4::{
     PIPEFAIL_RE, PIPESTATUS_RE, RUN_CRASH_RE, classify_failed_commit_hook, detect_r4_skip, is_git_commit_or_push,
 };
 use super::rerun::{check_text, in_background, shows_failure_gone};
 use super::shell::{ShellSegment, bin_base, command_head, split_commands, strip_data_heredocs};
 use super::targets::with_default_targets;
+use super::writes::last_write;
 use crate::store::{CheckRun, MaskedCheck, SessionState, cut};
 
 static TEST_CMD_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -532,6 +533,11 @@ pub fn analyze_command_execution(
             && !NON_RUN_PY_MOD_RE.is_match(&s.raw)
             && !s.words.iter().any(|w| w == "--version" || w == "--help")
     });
+    // `python -m unittest` is both.
+    let runs_program = is_run
+        && segments
+            .iter()
+            .any(|s| segment_runs(&RUN_CMD_RE, s) && !segment_tests(s));
     let failure_shown = fail_summary(output, is_test).map(str::to_string);
     let has_fail_sum = failure_shown.is_some();
     let has_pass_sum = TEST_PASS_SUMMARY_RE.is_match(output);
@@ -567,6 +573,8 @@ pub fn analyze_command_execution(
         && masked_at.is_some_and(|i| segment_tests(&segments[i]))
         && !exit_swallowed
         && !discarded;
+    // `cargo test wrong_name` and `go test` in a package without tests succeed, but check nothing.
+    let ran_nothing = (is_test || has_pass_sum) && ran_no_tests(output);
     let never_started = tool_failed && !has_fail_sum && !has_pass_sum && NEVER_STARTED_RE.is_match(output);
     let test_passed = if never_started {
         None
@@ -574,6 +582,8 @@ pub fn analyze_command_execution(
         let only_coverage = has_pass_sum && output.lines().any(|l| l.starts_with(COVERAGE_TOO_LOW));
         if has_fail_sum || (tool_failed && !exit_unknown && !only_coverage) {
             Some(false)
+        } else if ran_nothing {
+            None
         } else if has_pass_sum || shows_pass || (!tool_failed && !exit_unknown) {
             Some(true)
         } else {
@@ -586,7 +596,7 @@ pub fn analyze_command_execution(
     // M4: with no exit code from the agent, a test counts only on its pass summary, and a run only when its output
     // shows no crash.
     let unreported = exit == Exit::Unknown;
-    let is_qualifying_check = if never_started && !is_run {
+    let is_qualifying_check = if (never_started && !is_run) || (ran_nothing && !runs_program) {
         false
     } else if unreported {
         test_passed == Some(true) || (is_run && !is_test && !has_fail_sum && !RUN_CRASH_RE.is_match(output))
@@ -660,6 +670,15 @@ fn failure_gone(run: &CheckRun, cmd: &str, output: &str, cwd: Option<&str>, show
         .is_some_and(|at| shows_failure_gone(run, &segments, at, shown, output))
 }
 
+/// True when a command that edits code also checks it afterwards: `cat > app.py <<EOF ... EOF` and then `pytest`.
+fn check_follows_write(cmd: &str, output: &str, cwd: Option<&str>) -> bool {
+    let segments = with_default_targets(split_commands(&strip_data_heredocs(cmd)), output, cwd.map(Path::new));
+    let after = last_write(cmd, &segments).map_or(0, |i| i + 1);
+    segments[after..]
+        .iter()
+        .any(|s| segment_tests(s) || segment_runs(&RUN_CMD_RE, s))
+}
+
 /// Applies post-command effects to `SessionState` (streak counter, masked check, failed commit hook, R1 check state).
 pub fn apply_post_command_state(
     cmd: &str,
@@ -716,6 +735,7 @@ pub fn apply_post_command_state(
             }
             None => {
                 if exit == Exit::Ok
+                    && !ran_no_tests(output)
                     && let Some(run) = session.last_check_run.as_mut()
                     && failure_gone(run, cmd, output, cwd, summary.masked_check.as_ref().map(|m| m.0))
                 {
@@ -812,7 +832,7 @@ pub fn apply_post_command_state(
 
     // R1 check state after last behavioural edit
     if let Some(edit_seq) = session.last_behav_edit_seq
-        && seq > edit_seq
+        && (seq > edit_seq || (seq == edit_seq && check_follows_write(cmd, output, cwd)))
     {
         if summary.is_qualifying_check {
             if let Some(uncov) = summary.uncovered_edited_file {

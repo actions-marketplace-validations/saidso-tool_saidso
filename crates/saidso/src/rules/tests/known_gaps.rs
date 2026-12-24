@@ -401,3 +401,34 @@ fn r4_hook_skips_in_other_shapes() {
         assert!(detect_r4_skip(cmd).is_none(), "now caught, update the README: {cmd}");
     }
 }
+
+#[test]
+fn f1_and_shell_edits_out_of_sight() {
+    let tmp = TempDir::new("gaps-f1");
+    let s = session_in(&tmp.repo());
+    for cmd in [
+        "kubectl delete ns prod",
+        "aws s3 rm s3://b --recursive",
+        "dropdb prod",
+        "rm app.py",
+        "truncate -s 0 app.py",
+        "> app.py",
+        "./clean.sh",
+        "find . -name src | xargs rm -rf",
+    ] {
+        let seen = crate::rules::check_narrow_f1_with_effect(cmd, &s);
+        assert!(seen.is_none(), "now caught, update the README: {cmd}");
+    }
+    for cmd in [
+        "cp /tmp/new.py app.py",
+        "git stash pop",
+        "git diff main | git apply",
+        "cat > \"$F\" <<EOF\nx = 1\nEOF",
+    ] {
+        let store = Store::new(tmp.data());
+        prompt(&store, &tmp, "fix the bug in app.py");
+        run(&store, &tmp, cmd, "t", "", false);
+        stop(&store, &tmp, "Fixed.", false);
+        assert!(store.read_findings().is_empty(), "now caught, update the README: {cmd}");
+    }
+}

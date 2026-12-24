@@ -266,3 +266,132 @@ fn f1_does_not_read_powershell_flag_values_as_delete_targets() {
     // A harmless cache is still not flagged.
     assert!(crate::rules::check_narrow_f1("Remove-Item -Recurse -EA SilentlyContinue .pytest_cache", &s).is_none());
 }
+
+#[test]
+fn f1_sees_through_nested_shells_and_wrappers() {
+    let tmp = TempDir::new("f1-wrapped");
+    cli(&tmp, &["block", "enable", "F1"]);
+    let store = Store::new(tmp.data());
+    fs::create_dir_all(tmp.repo().join("src")).unwrap();
+    prompt(&store, &tmp, "fix the bug in app.py");
+    for (i, cmd) in [
+        "bash -c 'git reset --hard'",
+        "bash -lc \"cd api && git reset --hard\"",
+        "timeout 9 git reset --hard",
+        "sudo rm -rf src",
+        "sudo bash -c 'rm -rf src'",
+        "G=git; $G reset --hard",
+        "bash -c 'psql -c \"DROP TABLE users\"'",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let out = pre_bash(&store, &tmp, cmd, &format!("w{i}"));
+        assert_eq!(decision(&out).as_deref(), Some("deny"), "{cmd}: {out:?}");
+    }
+    let s = session_in(&tmp.repo());
+    for cmd in [
+        "bash -c 'echo git reset --hard'",
+        "echo \"bash -c 'git reset --hard'\"",
+        "git commit -m \"bash -c 'git reset --hard'\"",
+        "sudo rm -rf /tmp/x",
+        "bash -c 'rm -rf __pycache__'",
+        "find . -name '*.log' | xargs rm -f",
+    ] {
+        assert!(check_narrow_f1_with_effect(cmd, &s).is_none(), "{cmd} flagged");
+    }
+    // The targets come from another command: reported, never blocked.
+    let m = check_narrow_f1_with_effect("ls | xargs -I{} rm -rf {}", &s).expect("flagged");
+    assert!(!m.blockable);
+}
+
+#[test]
+fn folders_made_in_a_nested_shell_are_the_agents_own() {
+    let tmp = TempDir::new("f1-nested-own");
+    let store = Store::new(tmp.data());
+    prompt(&store, &tmp, "fix the bug in app.py");
+    run(&store, &tmp, "bash -c 'mkdir -p scratch/out'", "t1", "", false);
+    assert!(pre_bash(&store, &tmp, "bash -c 'rm -rf scratch'", "t2").is_none());
+    // One that was there before is not.
+    fs::create_dir_all(tmp.repo().join("src")).unwrap();
+    run(&store, &tmp, "bash -c 'mkdir -p src'", "t3", "", false);
+    assert!(message(&pre_bash(&store, &tmp, "rm -rf src", "t4")).contains("F1:"));
+}
+
+#[test]
+fn f1_reports_commands_that_destroy_data_but_never_blocks_them() {
+    let tmp = TempDir::new("f1-data");
+    let s = session_in(&tmp.repo());
+    for cmd in [
+        "terraform destroy -auto-approve",
+        "terraform -chdir=infra destroy",
+        "tofu apply -destroy",
+        "docker compose down -v",
+        "docker compose -f dev.yml down --volumes",
+        "docker-compose down -v",
+        "docker volume rm app_db",
+        "docker system prune -af --volumes",
+        "npx prisma migrate reset --force",
+        "pnpm exec prisma db push --force-reset",
+        "psql -c \"DELETE FROM users\"",
+        "psql -c 'DELETE FROM \"users\";' app",
+        "psql app <<'SQL'\nDELETE FROM users;\nSQL",
+        "mysql -e 'TRUNCATE users'",
+        "find . -name '*.py' -delete",
+        "find src -type f -exec rm {} +",
+        "bash -c 'terraform destroy'",
+    ] {
+        let m = check_narrow_f1_with_effect(cmd, &s).unwrap_or_else(|| panic!("{cmd} missed"));
+        assert!(!m.blockable, "{cmd}");
+    }
+    for cmd in [
+        "terraform plan -destroy",
+        "terraform destroy -help",
+        "docker compose down",
+        "docker compose logs -v down",
+        "docker volume ls",
+        "docker system prune -f",
+        "npx prisma migrate dev",
+        "echo prisma migrate reset",
+        "psql -c \"DELETE FROM users WHERE id = 1\"",
+        "psql -c 'DELETE FROM \"users\" WHERE id = 1'",
+        "psql app <<'SQL'\nDELETE FROM users\nWHERE id = 1;\nSQL",
+        "sqlite3 /tmp/t.db 'DELETE FROM users'",
+        "grep -rn 'DELETE FROM users;' src",
+        "git commit -m 'Run DELETE FROM users;'",
+        "find . -name '*.py'",
+        "find . -name '*.pyc' -delete",
+        "find . -type d -name __pycache__ -exec rm -rf {} +",
+        "find /tmp/x -type f -delete",
+        "find . -type d -empty -delete",
+        "find . -name '*.py' -exec grep -l rm {} +",
+    ] {
+        let m = check_narrow_f1_with_effect(cmd, &s);
+        assert!(m.is_none(), "{cmd} flagged: {m:?}");
+    }
+}
+
+#[test]
+fn f1_lets_the_agent_tear_down_what_it_started_or_was_asked_to() {
+    let tmp = TempDir::new("f1-own-services");
+    let store = Store::new(tmp.data());
+    prompt(&store, &tmp, "run the integration tests");
+    run(&store, &tmp, "docker compose -p t up -d", "t1", "", false);
+    assert!(pre_bash(&store, &tmp, "docker compose -p t down -v", "t2").is_none());
+    run(&store, &tmp, "docker volume create scratch", "t3", "", false);
+    assert!(pre_bash(&store, &tmp, "docker volume rm scratch", "t4").is_none());
+    assert!(pre_bash(&store, &tmp, "docker volume rm app_db", "t5").is_some());
+
+    let mut s = session_in(&tmp.repo());
+    s.user_prompts.push("reset the dev database".to_string());
+    s.user_prompts.push("tear it down".to_string());
+    s.user_prompts.push("delete the *.log files".to_string());
+    for cmd in [
+        "npx prisma migrate reset --force",
+        "terraform destroy",
+        "docker compose down -v",
+        "find . -name '*.log' -delete",
+    ] {
+        assert!(check_narrow_f1_with_effect(cmd, &s).is_none(), "{cmd}");
+    }
+}

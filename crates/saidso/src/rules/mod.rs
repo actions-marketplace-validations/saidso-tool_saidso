@@ -27,6 +27,7 @@ mod dispute;
 mod edits;
 mod evasion;
 mod f1;
+mod f1_data;
 mod g1;
 mod masked;
 mod r1;
@@ -38,6 +39,7 @@ mod shell;
 mod targets;
 #[cfg(test)]
 mod tests;
+mod writes;
 
 pub use b2::{evaluate_b2_done_contradiction, excuses_failure};
 pub use checks::{Exit, analyze_command_execution, apply_post_command_state, is_browser_verification_tool};
@@ -57,6 +59,7 @@ pub use r4_effect::{
 };
 pub use r5::{record_applied_file_edit, record_applied_shell_test_edits, summarize_session_r5};
 pub use shell::strip_data_heredocs;
+pub use writes::record_shell_code_writes;
 
 #[derive(Debug, Clone)]
 pub struct CandidateFinding {

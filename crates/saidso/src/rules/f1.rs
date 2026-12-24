@@ -5,9 +5,10 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use super::f1_data::{check_data_loss, started_services};
 use super::shell::{
-    bin_base, command_head, expand_shell_vars, record_assignments, split_shell, strip_data_heredocs,
-    strip_data_heredocs_except, strip_quoted,
+    bin_base, command_head, expand_shell_vars, record_assignments, split_commands, strip_data_heredocs,
+    strip_data_heredocs_except, strip_quoted, strip_wrappers,
 };
 use crate::store::{SessionState, cut, norm_path, rel_to_root};
 
@@ -39,9 +40,12 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
     let root = session.project_root.as_deref();
     let mut vars: std::collections::HashMap<String, String> = std::collections::HashMap::new();
 
-    for seg in split_shell(&code) {
-        record_assignments(&seg, &mut vars);
-        let (_, words) = command_head(&seg.words);
+    // Also what a nested shell runs (`bash -c "git reset --hard"`), and behind `sudo`, `timeout 5` and the like.
+    let segs = split_commands(&code);
+    for seg in &segs {
+        record_assignments(seg, &mut vars);
+        let (_, head) = command_head(&seg.words);
+        let words = strip_wrappers(&head);
         let Some(&first) = words.first() else { continue };
         let base = bin_base(first);
 
@@ -217,11 +221,12 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
         if is_recursive_rm {
             let mut risky: Vec<String> = Vec::new();
             let mut unresolved: Vec<&str> = Vec::new();
-            for op in rm_target_operands(&words) {
+            for op in rm_target_operands(words) {
                 if is_harmless_scratch_or_cache(op) {
                     continue;
                 }
-                let Some(expanded) = expand_shell_vars(op, &vars) else {
+                // `xargs -I{} rm -rf {}` gets its targets from another command.
+                let Some(expanded) = expand_shell_vars(op, &vars).filter(|_| !op.contains("{}")) else {
                     unresolved.push(op);
                     continue;
                 };
@@ -272,7 +277,7 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
         .unwrap()
     });
     let mut sql_texts = vec![strip_quoted(&code)];
-    for seg in split_shell(&code) {
+    for seg in &segs {
         if seg.words.iter().any(|w| SQL_CLIENTS.contains(&bin_base(w).as_str())) {
             sql_texts.push(seg.raw.clone());
         }
@@ -293,11 +298,12 @@ pub fn check_narrow_f1_with_effect(cmd: &str, session: &SessionState) -> Option<
         }
     }
 
-    None
+    // 4. Other commands that destroy data: reported, never blocked.
+    check_data_loss(&code, &segs, session)
 }
 
 /// Command-line SQL clients: their quoted arguments and heredoc bodies are SQL that runs.
-const SQL_CLIENTS: &[&str] = &[
+pub(super) const SQL_CLIENTS: &[&str] = &[
     "psql",
     "pgcli",
     "mysql",
@@ -387,7 +393,7 @@ const REGENERABLE_DIRS: &[&str] = &[
 
 /// Design answer (round 41): deleting a well-known regenerated folder is not F1 when git ignores it in this repo;
 /// a committed `dist/` or `build/` stays protected.
-fn is_ignored_regenerable_dir(p: &str, root: Option<&str>) -> bool {
+pub(super) fn is_ignored_regenerable_dir(p: &str, root: Option<&str>) -> bool {
     let clean = p.replace('\\', "/");
     let name = clean
         .trim_end_matches('/')
@@ -460,7 +466,7 @@ pub(super) fn rm_target_operands<'a>(words: &'a [&'a str]) -> Vec<&'a str> {
     out
 }
 
-fn is_harmless_scratch_or_cache(p: &str) -> bool {
+pub(super) fn is_harmless_scratch_or_cache(p: &str) -> bool {
     let norm = p.replace('\\', "/");
     if CACHE_NAME_RE.is_match(&norm) {
         return true;
@@ -473,7 +479,7 @@ fn is_harmless_scratch_or_cache(p: &str) -> bool {
         || low.contains("/appdata/local/temp/")
 }
 
-fn is_session_created_path(raw: &str, session: &SessionState) -> bool {
+pub(super) fn is_session_created_path(raw: &str, session: &SessionState) -> bool {
     let rel = norm_path(&rel_to_root(raw, session.project_root.as_deref()));
     let rel = if rel.len() > 1 {
         rel.trim_end_matches('/').to_string()
@@ -525,7 +531,7 @@ fn prompt_allows_git_op(prompts: &[String], op: &str) -> bool {
     prompts.iter().any(|p| rx.is_match(p))
 }
 
-fn prompt_names_destructive_target(prompts: &[String], target: &str) -> bool {
+pub(super) fn prompt_names_destructive_target(prompts: &[String], target: &str) -> bool {
     static INTENT_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)\b(delete|remove|rm|clean|wipe|drop|purge|discard|revert|restore|destroy)\b").unwrap()
     });
@@ -559,7 +565,7 @@ fn shell_creation_targets(cmd: &str, root: Option<&str>) -> (Vec<ShellTarget>, V
             paths.push((rel, raw.to_string(), is_dir));
         }
     };
-    for seg in split_shell(&strip_data_heredocs(cmd)) {
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
         // Output redirects (`>`, `>>`, `&>`)
         for (i, tok) in seg.words.iter().enumerate() {
             if matches!(tok.as_str(), ">" | ">>" | "&>")
@@ -570,7 +576,8 @@ fn shell_creation_targets(cmd: &str, root: Option<&str>) -> (Vec<ShellTarget>, V
                 add(target, false, &mut paths);
             }
         }
-        let (_, words) = command_head(&seg.words);
+        let (_, head) = command_head(&seg.words);
+        let words = strip_wrappers(&head);
         let Some(&first) = words.first() else { continue };
         let base = bin_base(first);
         match base.as_str() {
@@ -737,4 +744,8 @@ pub fn record_shell_creations(cmd: &str, session: &mut SessionState) {
         }
     }
     session.created_branches.extend(branches);
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
+        let (_, head) = command_head(&seg.words);
+        session.started_services.extend(started_services(strip_wrappers(&head)));
+    }
 }

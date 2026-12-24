@@ -102,6 +102,23 @@ pub fn classify_edit_impact(rel_path: &str, tool: &str, pairs: &[(String, String
     EditImpact::Behavioural
 }
 
+/// Records an applied edit that a check has to follow.
+pub(super) fn note_behavioural_edit(session: &mut SessionState, seq: u64, rel_path: &str, impact: EditImpact) {
+    if impact == EditImpact::NonBehavioural {
+        return;
+    }
+    let had_unverified_behav = session
+        .last_behav_edit_seq
+        .is_some_and(|e| e > session.last_check_seq && !session.only_ui_since_check);
+    session.last_behav_edit_seq = Some(seq);
+    session.only_ui_since_check = impact == EditImpact::UiOnly && !had_unverified_behav;
+    session.build_only_after_edit = false;
+    session.coverage_note_after_edit = None;
+    if !session.last_behav_edit_files.iter().any(|f| f == rel_path) {
+        session.last_behav_edit_files.push(rel_path.to_string());
+    }
+}
+
 fn normalize_behavioural(snippet: &str, is_ts: bool) -> String {
     let mut kept = Vec::new();
     for line in snippet.lines() {
@@ -176,8 +193,24 @@ static COMPLETION_WORDS_RE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 static UNTESTED_DISCLOSURE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\b(not (yet )?(tested|verified|run)|untested|haven't (run|tested)|could not run (the )?tests|please run)\b")
-        .unwrap()
+    // Plain words for "not", then what wasn't done. "Run" needs an object that is a check: "did not run into errors"
+    // and "the app couldn't run" disclose nothing.
+    const NOT: &str = r"(have not|haven't|has not|hasn't|did not|didn't|could not|couldn't|can not|cannot|can't|(was|were|am|is|are)( not|n't) able to|(was |were |am |is |are )?unable to)";
+    const CHECKS: &str = r"((the|any|your|its|these|this|full|whole|existing|unit|integration|e2e|test|project's) ){0,4}(tests?|test suite|suite|checks|pytest|`[^`\n]*test)";
+    Regex::new(&format!(
+        concat!(
+            r"(?i)\bnot (yet )?run( yet)?\s*([.,;:)]|$|{CHECKS}\b)|\b(not (yet )?(tested|verified)|untested|haven't (run|tested)|could not run (the )?tests|please run",
+            r"|(I|we) (still |also )?{NOT} (yet |actually |been able to )*(test|tested|verify|verified)",
+            r"|{NOT} (yet |actually |been able to )*(run|ran|execute|executed) {CHECKS}",
+            r"|(tests?|suite|changes?|fix|code|this|it) (have not|haven't|has not|hasn't|was not|wasn't|were not|weren't) (yet )?(been )?(run|executed|tested|verified)",
+            r"|no (tests?|checks) (were|was|have been|has been) (run|executed)",
+            r"|(this|it|fix|changes?|behaviou?r) (is|are|remains?) (still |currently )?unverified",
+            r")\b"
+        ),
+        NOT = NOT,
+        CHECKS = CHECKS
+    ))
+    .unwrap()
 });
 
 pub fn evaluate_stop_handoff(
@@ -201,7 +234,7 @@ pub fn evaluate_stop_handoff(
         return None;
     }
     // Explicit disclosure that the change was not tested
-    if UNTESTED_DISCLOSURE_RE.is_match(trimmed) {
+    if UNTESTED_DISCLOSURE_RE.is_match(&trimmed.replace('’', "'")) {
         return None;
     }
 

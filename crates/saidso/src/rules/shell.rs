@@ -326,11 +326,17 @@ pub fn strip_data_heredocs(cmd: &str) -> String {
 /// Like `strip_data_heredocs`, also keeping bodies fed to one of `also_keep` (e.g. SQL clients), directly
 /// (`sqlite3 db <<EOF`) or through a pipe (`cat <<EOF | psql`).
 pub fn strip_data_heredocs_except(cmd: &str, also_keep: &[&str]) -> String {
+    split_heredocs(cmd, also_keep).0
+}
+
+/// The command without the heredoc bodies that are data, and those bodies in order.
+pub(super) fn split_heredocs(cmd: &str, also_keep: &[&str]) -> (String, Vec<String>) {
     static HEREDOC_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r#"<<-?\s*(?:'([A-Za-z_][\w-]*)'|"([A-Za-z_][\w-]*)"|([A-Za-z_][\w-]*))"#).unwrap()
     });
     const SHELLS: &[&str] = &["bash", "sh", "zsh", "dash", "ksh", "fish", "pwsh", "powershell"];
     let mut out = Vec::new();
+    let mut bodies = Vec::new();
     let mut lines = cmd.lines();
     while let Some(line) = lines.next() {
         out.push(line);
@@ -368,14 +374,18 @@ pub fn strip_data_heredocs_except(cmd: &str, also_keep: &[&str]) -> String {
         if feeds_shell || delim.is_empty() {
             continue;
         }
-        for body in lines.by_ref() {
-            if body.trim() == delim {
-                out.push(body);
+        let mut body = String::new();
+        for l in lines.by_ref() {
+            if l.trim() == delim {
+                out.push(l);
                 break;
             }
+            body.push_str(l);
+            body.push('\n');
         }
+        bodies.push(body);
     }
-    out.join("\n")
+    (out.join("\n"), bodies)
 }
 
 /// Shells whose `-c` / `/c` / `-Command` argument is itself a command line.

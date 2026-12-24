@@ -30,7 +30,8 @@ use crate::rules::{
     check_guard_and_r3_file, check_guard_and_r3_shell, check_narrow_f1_with_effect, detect_r4_script_skip,
     detect_r4_skip, evaluate_b2_done_contradiction, evaluate_stop_handoff, excuses_failure, extract_file_paths,
     is_browser_verification_tool, is_git_commit_or_push, note_preexisting_shell_targets, record_applied_file_edit,
-    record_applied_shell_test_edits, snapshot_untracked_files, split_dispute_note, summarize_session_r5, with_streak,
+    record_applied_shell_test_edits, record_shell_code_writes, snapshot_untracked_files, split_dispute_note,
+    summarize_session_r5, with_streak,
 };
 use crate::store::{
     ActiveBlock, Config, ConfigIntegrity, FindingRecord, PendingCall, SessionState, Store, cut, now_ms, rel_to_root,
@@ -862,6 +863,7 @@ fn handle_post_tool_use(
         for rec in &te_records {
             store.append_test_edit(rec);
         }
+        record_shell_code_writes(&cmd, seq, cwd, session);
         // Codex doesn't give hooks the exit code (M4): then only the output's own pass or fail summary counts.
         let exit = agents::reported_exit(ev);
         let masked_before = session.last_masked_check.clone();

@@ -78,10 +78,26 @@ static PASSED_RE: LazyLock<Regex> = LazyLock::new(|| {
 /// A line about a run that ran no tests, which some tools still call a pass.
 static NO_TESTS_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i)\bno tests? (to run|ran|found|collected|files)|\b(collected|running|ran) 0 (items|tests)|\b0 passed\b",
+        r"(?i)\bno tests? (to run|ran|found|collected|files|executed|matches)|\b(collected|running|ran) 0 (items|tests)|\b0 (passed|passing|examples)\b|^=* ?[0-9]+ deselected\b|^\S? ?tests 0$",
     )
     .unwrap()
 });
+
+/// True when a test run's output says that it ran no tests, and nothing in it shows a test that did run.
+pub fn ran_no_tests(output: &str) -> bool {
+    static RAN_RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(concat!(
+            r"(?i)\b[1-9][0-9]* ((tests?|specs?|checks?|examples?|suites?|files?) )?(passed|passing|pass|failed|failing|fail)\b",
+            r"|\b(pass(ed)?|fail(ed|ures)?|tests( run)?)[:=]?\s+[1-9]|\b(running|ran) [1-9]|\bOK \([1-9]|\b[1-9][0-9]* (tests|examples|runs)\b",
+            r"|^ok\s+\S|\[100%\]"
+        ))
+        .unwrap()
+    });
+    let output = strip_colours(output);
+    let mut lines = output.lines().map(str::trim);
+    output.lines().any(|l| NO_TESTS_RE.is_match(l.trim()))
+        && !lines.any(|l| RAN_RE.is_match(l) && !NO_TESTS_RE.is_match(l))
+}
 
 /// Lines that say nothing about the result: what a task runner prints before the tool starts (`> pkg@1.0.0 build`,
 /// `$ tsc --noEmit`), separators the agent prints itself (`---`, `=== types ===`), notes from Node and the agent's

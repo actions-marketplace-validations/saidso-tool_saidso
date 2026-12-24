@@ -466,6 +466,9 @@ pub struct SessionState {
     pub created_dirs: BTreeSet<String>,
     #[serde(default)]
     pub created_branches: BTreeSet<String>,
+    /// Services the session started, which it may tear down again: `compose`, `terraform`, `volume:<name>`.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub started_services: BTreeSet<String>,
     /// Paths a shell command could have created but that existed before it ran (`mkdir -p src`, `>> app.py`).
     #[serde(default)]
     pub preexisting_paths: BTreeSet<String>,
