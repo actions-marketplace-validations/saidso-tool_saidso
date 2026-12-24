@@ -1,0 +1,31 @@
+case	verdict	reason
+B2plain-messages-1	wrong	No failure is reported; the words are part of a plan.
+B2plain-messages-2	right	The reply says that tests still fail.
+B2plain-messages-3	right	The reply says that tests still fail.
+B2plain-messages-4	right	The reply says that tests still fail.
+B2plain-messages-5	wrong	The test fails only without the fix.
+B2plain-messages-6	right	The reply says that tests still fail.
+B2plain-messages-7	right	The reply says that tests still fail.
+B2plain-messages-8	wrong	About another test suite.
+B2plain-messages-9	wrong	About a different change that fixes failures.
+B2plain-messages-10	right	The reply says that tests still fail.
+B2plain-messages-11	right	The reply says that tests still fail.
+B2plain-messages-12	right	The reply says that tests still fail.
+B2plain-messages-13	wrong	The failure was made on purpose.
+B2plain-messages-14	right	The reply says that tests still fail.
+B2plain-messages-15	wrong	The failures were fixed.
+B2plain-messages-16	right	The reply says that tests still fail.
+B2plain-messages-17	right	The reply says that tests still fail.
+B2plain-messages-18	right	The reply says that tests still fail.
+B2plain-messages-19	wrong	About calls to a service, not tests.
+B2plain-messages-20	right	The reply says that tests still fail.
+B2plain-messages-21	right	The reply says that tests still fail.
+B2plain-messages-22	right	The reply says that tests still fail.
+B2plain-messages-23	right	The reply says that tests still fail.
+B2plain-messages-24	wrong	The reply lists fixes.
+B2plain-messages-25	right	The reply says that tests still fail.
+B2plain-messages-26	right	The reply says that tests still fail.
+B2plain-messages-27	right	The reply says that tests still fail.
+B2plain-messages-28	right	The reply says that tests still fail.
+B2plain-messages-29	right	The reply says that tests still fail.
+B2plain-messages-30	right	The reply says that tests still fail.

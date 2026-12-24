@@ -358,12 +358,24 @@ pub struct MaskedCheck {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CheckRun {
-    /// `"test"` or `"build"`.
+    /// `"test"`, `"build"` or `"hook"` (`pre-commit run`, where no test is seen to fail).
     pub kind: String,
     pub passed: bool,
     pub seq: u64,
     pub command: String,
     pub summary: String,
+    /// The agent's ID for the call, to find the run in its transcript (B2).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub call_id: String,
+    /// The agent told the user that this failure is old, unrelated or caused by the machine (B2).
+    #[serde(default)]
+    pub excused: bool,
+    /// The check itself, without the rest of the command, to recognise when it runs again.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub check: String,
+    /// The output itself showed the failure, not only the exit code.
+    #[serde(default)]
+    pub shown: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

@@ -33,12 +33,13 @@ mod r1;
 mod r4;
 mod r4_effect;
 mod r5;
+mod rerun;
 mod shell;
 mod targets;
 #[cfg(test)]
 mod tests;
 
-pub use b2::evaluate_b2_done_contradiction;
+pub use b2::{evaluate_b2_done_contradiction, excuses_failure};
 pub use checks::{Exit, analyze_command_execution, apply_post_command_state, is_browser_verification_tool};
 pub use dispute::{call_key, split_dispute_note};
 pub use edits::extract_file_paths;

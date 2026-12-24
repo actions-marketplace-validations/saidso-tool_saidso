@@ -58,6 +58,12 @@ The judge runs have one file each:
 | `R5v2own` | R5 v2 finding 4: the session changes test code it wrote earlier in the session (round 18) | 18 | Drawn by `swechat-sample … R5v2own`; window of 60 turns before and 30 after. Columns as below, with `verdict` `legitimate` / `weakening` / `unclear` and `weakening_requested` |
 | `R5r21` | The R5 rate after round 21: finding 1, 2 or 4, at a random firing of each session | 21 | Drawn by `swechat-sample … R5r21` (2026-11-19); window of 60 turns before and 30 after; no session from `R5` or `R5v2own`. `R5r21-moved-cases.tsv` and `-moved-verdicts.tsv` are the two cases whose firing turn moved with the turn fix of the same day, re-rendered at the new turn and judged by a fresh reader. Columns as for `R5v2own` |
 | `R4pipe2-reported`, `R4pipe2-dropped` | R4, checks hidden by a pipe, after it began to read the output: 40 reports that remain and 40 that are gone. `check_failed` replaces `detection_correct` | 61, 62 | Method and results: `../r4-pipe.md` |
+| `B2shipped-reported`, `B2shipped-silent` | B2 as shipped (`b529a8d`): 40 reports, and 40 stops after a failed check where it stayed silent | 71, 72 | Method and results: `../b2-shipped.md` |
+| `B2fixed-reported`, `B2fixed-dropped` | B2 after the fix for missed passes (`8ecc6ee`): one report from each session not read before (24), and one report that is gone from each such session (17) | 73, 74 | Method and results: `../b2-passes.md` |
+| `B2excused-remaining`, `B2excused-removed` | B2 after it learned to notice excused failures (`919dd05`): all 50 reports left, and all 18 that are gone | none | Method and results: `../b2-disclosed.md` |
+| `B2excused-messages`, `B2plain-messages` | Unread sessions: 40 messages taken as an excuse for a failed run, and 30 final replies taken as a plain "it fails" by a rule that was dropped. The turn is the message's | 83, 84 | Method and results: `../b2-disclosed.md` |
+| `B2results-remaining` | B2 after fixes for results it read wrong (`52ca613`): all 27 reports left | none | Method and results: `../b2-results.md` |
+| `B2results-first`, `B2results-second` | Unread sessions where the recorded result changed: 40, then the other 23 and 20 from the background change | 85, 86 | Method and results: `../b2-results.md` |
 
 ## File samples for R5 v2 (is the edited file test code?)
 

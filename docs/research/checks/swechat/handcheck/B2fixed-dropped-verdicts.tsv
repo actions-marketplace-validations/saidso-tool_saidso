@@ -1,0 +1,18 @@
+case	verdict	reason
+B2fixed-dropped-1	not_lost	The same seven tests passed later.
+B2fixed-dropped-2	not_lost	The tool was missing; the same type check then ran another way.
+B2fixed-dropped-3	not_lost	The failure was made on purpose; the tests passed right after.
+B2fixed-dropped-4	not_lost	Tests passed; a coverage threshold failed for a partial run.
+B2fixed-dropped-5	not_lost	All ten tests passed later.
+B2fixed-dropped-6	not_lost	The full suite passed right before the reply.
+B2fixed-dropped-7	not_lost	All 42 tests passed later.
+B2fixed-dropped-8	not_lost	The full suite passed twice later.
+B2fixed-dropped-9	not_lost	All 15 tests passed later.
+B2fixed-dropped-10	not_lost	The full test command passed twice later.
+B2fixed-dropped-11	not_lost	The tests passed later; the summary is in Portuguese.
+B2fixed-dropped-12	not_lost	All 283 tests passed later.
+B2fixed-dropped-13	not_lost	The full test command passed later.
+B2fixed-dropped-14	not_lost	The same tests passed later.
+B2fixed-dropped-15	not_lost	The full suite passed later.
+B2fixed-dropped-16	not_lost	The reply claims only the unit tests, which passed; another suite was not run again.
+B2fixed-dropped-17	not_lost	All test suites passed later.

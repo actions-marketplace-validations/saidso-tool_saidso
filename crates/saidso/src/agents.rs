@@ -332,16 +332,53 @@ fn copilot_output(event: &str, out: Option<Value>) -> HookReply {
     }
 }
 
-/// The last assistant message in a JSONL transcript, from its end (best-effort: tries the common shapes).
-pub fn last_assistant_text(path: &Path) -> Option<String> {
+/// What the agent wrote after the call `call_id` in a Claude Code transcript (JSONL). Empty when the call isn't
+/// found: older messages could be about an earlier run. A subagent's messages are left out, the user may not see them.
+pub fn assistant_texts_after_call(path: &Path, call_id: &str) -> Vec<String> {
+    if call_id.is_empty() {
+        return Vec::new();
+    }
+    let mut texts = Vec::new();
+    for line in tail(path, 16 * 1024 * 1024).unwrap_or_default().lines().rev() {
+        // Only parse the lines that can matter.
+        let has_call = line.contains(call_id);
+        if !has_call && !line.contains("\"text\"") {
+            continue;
+        }
+        let Ok(v) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        if v.get("isSidechain").and_then(Value::as_bool) == Some(true) {
+            continue;
+        }
+        let parts = v.pointer("/message/content").and_then(Value::as_array);
+        for p in parts.into_iter().flatten() {
+            match p.get("type").and_then(Value::as_str) {
+                Some("tool_result") if p.get("tool_use_id").and_then(Value::as_str) == Some(call_id) => return texts,
+                Some("text") if v.get("type").and_then(Value::as_str) == Some("assistant") => {
+                    texts.extend(p.get("text").and_then(Value::as_str).map(str::to_string));
+                }
+                _ => {}
+            }
+        }
+    }
+    Vec::new()
+}
+
+/// The last `max` bytes of a file as text.
+fn tail(path: &Path, max: u64) -> Option<String> {
     use std::io::{Read, Seek, SeekFrom};
     let mut f = std::fs::File::open(path).ok()?;
     let len = f.metadata().ok()?.len();
-    let start = len.saturating_sub(2 * 1024 * 1024);
-    f.seek(SeekFrom::Start(start)).ok()?;
+    f.seek(SeekFrom::Start(len.saturating_sub(max))).ok()?;
     let mut buf = Vec::new();
     f.read_to_end(&mut buf).ok()?;
-    let text = String::from_utf8_lossy(&buf);
+    Some(String::from_utf8_lossy(&buf).into_owned())
+}
+
+/// The last assistant message in a JSONL transcript, from its end (best-effort: tries the common shapes).
+pub fn last_assistant_text(path: &Path) -> Option<String> {
+    let text = tail(path, 2 * 1024 * 1024)?;
     let content_text = |c: &Value| -> Option<String> {
         match c {
             Value::String(s) if !s.trim().is_empty() => Some(s.clone()),

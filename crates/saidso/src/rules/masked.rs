@@ -3,6 +3,7 @@
 //! On real sessions a pipe before a commit rarely hides anything: the output that is left usually shows that the
 //! check passed. R4 reports only when that output shows a failure or doesn't show the result.
 
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -18,6 +19,11 @@ pub enum Shown {
 }
 
 static ANSI_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\x1b\[[0-9;?]*[A-Za-z]").unwrap());
+
+/// Removes terminal colour codes, which split a summary such as `Tests  268 passed`.
+pub fn strip_colours(output: &str) -> Cow<'_, str> {
+    ANSI_RE.replace_all(output, "")
+}
 
 /// A tool's own word that it failed. It wins over any sign of a pass in the same output.
 static FAILED_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -95,7 +101,7 @@ static GREP_PROBLEMS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)err
 /// test run from a build, linter or type checker, which print nothing or next to nothing when all is well. `checks`
 /// is the number of checks in the command.
 pub fn shown_result(segments: &[ShellSegment], at: usize, is_test: bool, checks: usize, output: &str) -> Shown {
-    let output = ANSI_RE.replace_all(output, "");
+    let output = strip_colours(output);
     if FAILED_RE.is_match(&output) {
         return Shown::Failed;
     }
