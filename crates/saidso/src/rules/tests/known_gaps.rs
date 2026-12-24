@@ -234,6 +234,34 @@ fn b2_claim_wordings() {
     }
 }
 
+/// B2's main source of false alarms on real sessions (docs/research/checks/swechat/b2-shipped.md): the tests failed,
+/// then passed, but a pipe hid the exit code and the pass summary isn't one saidso reads.
+#[test]
+fn b2_misses_some_pass_summaries_behind_a_pipe() {
+    let b2_after_rerun = |cmd: &str, output: &str| {
+        let tmp = TempDir::new("gaps");
+        let store = Store::new(tmp.data());
+        prompt(&store, &tmp, "fix the bug in app.py");
+        run(&store, &tmp, cmd, "first", "Exit code 1", true);
+        run(&store, &tmp, &format!("{cmd} 2>&1 | tail -5"), "rerun", output, false);
+        stop(&store, &tmp, "All tests pass.", false);
+        store.read_findings().iter().any(|f| f.rule == "B2")
+    };
+    assert!(!b2_after_rerun("npx vitest run", "      Tests  268 passed (268)"));
+    assert!(!b2_after_rerun("npx jest", "Tests:       2052 passed, 2052 total"));
+    // Gaps: colour codes, skipped tests before the count, and Minitest.
+    for (cmd, output) in [
+        (
+            "npx vitest run",
+            "\x1b[2m      Tests \x1b[22m \x1b[1m\x1b[32m268 passed\x1b[39m\x1b[22m\x1b[90m (268)\x1b[39m",
+        ),
+        ("npx jest", "Tests:       9 skipped, 2052 passed, 2061 total"),
+        ("rake test", "283 runs, 622 assertions, 0 failures, 0 errors, 0 skips"),
+    ] {
+        assert!(b2_after_rerun(cmd, output), "now read, update the README: {output}");
+    }
+}
+
 #[test]
 fn r4_hook_skips_in_other_shapes() {
     for cmd in [
