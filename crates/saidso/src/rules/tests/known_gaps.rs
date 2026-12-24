@@ -178,6 +178,8 @@ fn b2_claim_wordings() {
             seq: 1,
             command: "cargo test".into(),
             summary: "1 failed".into(),
+            call_id: String::new(),
+            excused: false,
         }),
         ..SessionState::default()
     };

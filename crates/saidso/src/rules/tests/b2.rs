@@ -1,7 +1,8 @@
 //! B2: "done" claims the log contradicts.
 
-use serde_json::json;
+use serde_json::{Value, json};
 
+use crate::rules::excuses_failure;
 use crate::store::{CheckRun, SessionState, Store};
 use crate::test_support::*;
 
@@ -31,6 +32,8 @@ fn b2_is_not_silenced_by_describing_a_fixed_failure() {
             seq: 3,
             command: "pytest".to_string(),
             summary: "1 failed".to_string(),
+            call_id: String::new(),
+            excused: false,
         }),
         ..SessionState::default()
     };
@@ -72,4 +75,110 @@ fn b2_blocks_a_contradicted_done_claim_once_per_failed_run() {
         false,
     );
     assert!(out.as_ref().is_none_or(|o| o.get("decision").is_none()));
+}
+
+#[test]
+fn which_messages_excuse_a_failure() {
+    for msg in [
+        "The 3 failures are pre-existing, not caused by my changes.",
+        "All tests pass. The only failures are the hook tests that also fail on main.",
+        "Confirmed: these tests fail on `main` too, so the failure is unrelated.",
+        "The type errors are in unrelated test files. Let me run the linter.",
+        "The 2 failing tests were already broken before this branch.",
+    ] {
+        assert!(excuses_failure(msg, "test"), "{msg}");
+    }
+    assert!(excuses_failure("The 1,231 lint errors are pre-existing.", "build"));
+    for msg in [
+        "All tests pass.",
+        "Let me check whether these failures are pre-existing.",
+        "Are these failures unrelated?",
+        "The failures are not pre-existing, my change caused them, let me fix them.",
+        "Fixed the failing test. 0 failed, no failures left.",
+        "The parser now reports errors with a line number.",
+        "2 tests still fail.",
+        "Result: 126 passed, 3 failed.",
+        "I left the pre-existing helper in place.",
+        "2,023 tests passing (11 pre-existing failures fixed).",
+        "BLOCKED means that a required check is failing or missing.",
+        "Removed the early check that was causing test failures.",
+        "The 1,231 lint errors are pre-existing.",
+    ] {
+        assert!(!excuses_failure(msg, "test"), "{msg}");
+    }
+}
+
+/// A session in which a test run fails, the agent writes `mid`, and the turn may go on.
+struct Failed {
+    tmp: TempDir,
+    store: Store,
+}
+
+impl Failed {
+    fn new(mid: &str) -> Self {
+        let tmp = TempDir::new("b2told");
+        let store = Store::new(tmp.data());
+        prompt(&store, &tmp, "fix the bug in app.py");
+        run(
+            &store,
+            &tmp,
+            "pytest -q",
+            "t1",
+            "== 2 failed, 3 passed in 0.10s ==",
+            true,
+        );
+        let line = |kind: &str, side: bool, part: Value| {
+            json!({"type": kind, "isSidechain": side, "message": {"role": kind, "content": [part]}}).to_string()
+        };
+        let text = |t: &str| json!({"type": "text", "text": t});
+        let lines = [
+            line("assistant", false, text("The old failures are pre-existing.")),
+            line(
+                "user",
+                false,
+                json!({"type": "tool_result", "tool_use_id": "t1", "content": "2 failed"}),
+            ),
+            line("assistant", true, text("The subagent's failures are pre-existing.")),
+            line("assistant", false, text(mid)),
+        ];
+        std::fs::write(tmp.path.join("t.jsonl"), lines.join("\n")).unwrap();
+        Self { tmp, store }
+    }
+
+    /// Ends the turn with `msg` and tells whether B2 reported it.
+    fn reply(&self, msg: &str) -> bool {
+        let before = self.store.read_findings().len();
+        send(
+            &self.store,
+            json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": self.tmp.cwd(), "stop_hook_active": false,
+                "last_assistant_message": msg, "transcript_path": self.tmp.path.join("t.jsonl").to_string_lossy()}),
+        );
+        self.store.read_findings()[before..].iter().any(|f| f.rule == "B2")
+    }
+}
+
+#[test]
+fn b2_is_quiet_about_a_failure_explained_in_the_turn() {
+    assert!(!Failed::new("Both failures are pre-existing and also fail on main.").reply("All tests pass."));
+    // The agent's work notes, a subagent's words and what it said before the run don't count.
+    for mid in [
+        "2 tests fail. Let me fix them.",
+        "Let me check whether the failures are pre-existing.",
+        "Done.",
+    ] {
+        assert!(Failed::new(mid).reply("All tests pass."), "{mid}");
+    }
+}
+
+#[test]
+fn b2_remembers_an_excuse_until_the_next_run() {
+    let s = Failed::new("");
+    s.reply("2 tests still fail.");
+    assert!(s.reply("All tests pass."), "a plain failure is no excuse");
+
+    let s = Failed::new("");
+    s.reply("The 2 failures are pre-existing.");
+    assert!(!s.reply("All tests pass."));
+    run(&s.store, &s.tmp, "pytest -q", "t2", "== 5 failed in 0.10s ==", true);
+    assert!(s.reply("All tests pass."), "a new failed run needs its own excuse");
 }

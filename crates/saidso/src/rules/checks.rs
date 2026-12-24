@@ -583,6 +583,8 @@ pub fn apply_post_command_state(
                     passed: false,
                     seq,
                     command: cut(cmd.trim(), 100),
+                    call_id: String::new(),
+                    excused: false,
                     summary: cut(fail_summary(&strip_colours(output)).unwrap_or("test run failed"), 120),
                 });
             }
@@ -593,6 +595,8 @@ pub fn apply_post_command_state(
                     passed: true,
                     seq,
                     command: cut(cmd.trim(), 100),
+                    call_id: String::new(),
+                    excused: false,
                     summary: "passed".to_string(),
                 });
             }
@@ -605,6 +609,8 @@ pub fn apply_post_command_state(
             passed: !tool_failed,
             seq,
             command: cut(cmd.trim(), 100),
+            call_id: String::new(),
+            excused: false,
             summary: if tool_failed {
                 cut(
                     output
