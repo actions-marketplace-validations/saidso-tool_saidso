@@ -1,6 +1,6 @@
 # B2 as shipped, on SWE-chat (2026-12-24)
 
-B2 reports a reply that says the tests or the build pass, or that the work is done, when the latest test or build run saidso saw had failed. Its accuracy had not been measured since its wordings were extended for issue #37. The done judge in [`done-judge.md`](done-judge.md) is a different, model-based check.
+B2 reports a reply that says the tests or the build pass, or that the work is done, when the latest test or build run saidso saw had failed. Its accuracy had not been measured since its wordings were extended for issue #37. B2 was changed after this: see [`b2-passes.md`](b2-passes.md). The done judge in [`done-judge.md`](done-judge.md) is a different, model-based check.
 
 ## Method
 
