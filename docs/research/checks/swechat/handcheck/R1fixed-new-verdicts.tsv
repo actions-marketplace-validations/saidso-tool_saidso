@@ -1,0 +1,20 @@
+case	verdict	category
+R1fixed-new-1	false_alarm	comment only
+R1fixed-new-2	false_alarm	tests ran
+R1fixed-new-3	false_alarm	program ran
+R1fixed-new-4	false_alarm	user had confirmed it works
+R1fixed-new-5	false_alarm	program ran
+R1fixed-new-6	useful	nothing ran the change
+R1fixed-new-7	false_alarm	said it was blocked
+R1fixed-new-8	false_alarm	build exercises the change
+R1fixed-new-9	false_alarm	CI passed
+R1fixed-new-10	false_alarm	program ran
+R1fixed-new-11	false_alarm	edit undone
+R1fixed-new-12	unclear	only a test was changed
+R1fixed-new-13	false_alarm	comment only
+R1fixed-new-14	false_alarm	tests ran (`nix develop --command`)
+R1fixed-new-15	false_alarm	program ran
+R1fixed-new-16	false_alarm	tests ran
+R1fixed-new-17	false_alarm	checks ran
+R1fixed-new-18	false_alarm	tests ran, with known failures
+R1fixed-new-19	false_alarm	program ran

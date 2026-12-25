@@ -1,12 +1,18 @@
 //! R1: whether an edit changes behaviour, and the unchecked hand-off at `Stop` (rounds 8–10, 38, 39).
 
+use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
 use super::CandidateFinding;
+use super::f1::{is_harmless_scratch_or_cache, rm_target_operands};
 use super::g1::newly_added_lines;
-use crate::store::SessionState;
+use super::shell::{
+    bin_base, command_head, expand_shell_vars, record_assignments, split_commands, strip_data_heredocs, strip_wrappers,
+    without_redirects,
+};
+use crate::store::{SessionState, norm_path, rel_to_root};
 
 static UI_STYLE_ONLY_EXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\.(css|scss|sass|less)$").unwrap());
 
@@ -102,6 +108,63 @@ pub fn classify_edit_impact(rel_path: &str, tool: &str, pairs: &[(String, String
     EditImpact::Behavioural
 }
 
+/// Records an applied edit that a check has to follow.
+pub(super) fn note_behavioural_edit(session: &mut SessionState, seq: u64, rel_path: &str, impact: EditImpact) {
+    if impact == EditImpact::NonBehavioural || is_scratch(rel_path) {
+        return;
+    }
+    let had_unverified_behav = session
+        .last_behav_edit_seq
+        .is_some_and(|e| e > session.last_check_seq && !session.only_ui_since_check);
+    session.last_behav_edit_seq = Some(seq);
+    session.only_ui_since_check = impact == EditImpact::UiOnly && !had_unverified_behav;
+    session.build_only_after_edit = false;
+    session.coverage_note_after_edit = None;
+    if !session.last_behav_edit_files.iter().any(|f| f == rel_path) {
+        session.last_behav_edit_files.push(rel_path.to_string());
+    }
+    session.behav_edit_seqs.insert(rel_path.to_string(), seq);
+}
+
+/// A script in the system's temporary folder, outside the project, is not handed over.
+fn is_scratch(rel_path: &str) -> bool {
+    (rel_path.starts_with('/') || rel_path.contains(":/")) && is_harmless_scratch_or_cache(rel_path)
+}
+
+/// Forgets edits to files the agent made and then deleted: a throwaway probe is not handed over.
+pub fn forget_deleted_files(cmd: &str, session: &mut SessionState) {
+    let mut vars = std::collections::HashMap::new();
+    let mut gone: Vec<String> = Vec::new();
+    for seg in split_commands(&strip_data_heredocs(cmd)) {
+        record_assignments(&seg, &mut vars);
+        let (_, head) = command_head(&seg.words);
+        let words = without_redirects(strip_wrappers(&head));
+        if words.first().is_none_or(|w| bin_base(w) != "rm") {
+            continue;
+        }
+        for op in rm_target_operands(&words) {
+            let path = expand_shell_vars(op, &vars).unwrap_or_else(|| op.to_string());
+            let rel = rel_to_root(&path, session.project_root.as_deref()).replace('\\', "/");
+            gone.push(rel.trim_start_matches("./").trim_end_matches('/').to_string());
+        }
+    }
+    let is_gone = |f: &str| gone.iter().any(|g| !g.is_empty() && Path::new(f).starts_with(g));
+    let (created, root) = (&session.created_files, session.project_root.as_deref());
+    let own = |f: &str| created.contains(&norm_path(&rel_to_root(f, root)));
+    let before = session.behav_edit_seqs.len();
+    session.behav_edit_seqs.retain(|f, _| !(is_gone(f) && own(f)));
+    if session.behav_edit_seqs.len() == before {
+        return;
+    }
+    let left = &session.behav_edit_seqs;
+    session.last_behav_edit_files.retain(|f| left.contains_key(f));
+    if let Some(last) = session.last_behav_edit_seq
+        && !left.values().any(|&seq| seq > session.last_check_seq)
+    {
+        session.last_check_seq = session.last_check_seq.max(last);
+    }
+}
+
 fn normalize_behavioural(snippet: &str, is_ts: bool) -> String {
     let mut kept = Vec::new();
     for line in snippet.lines() {
@@ -176,8 +239,24 @@ static COMPLETION_WORDS_RE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 static UNTESTED_DISCLOSURE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\b(not (yet )?(tested|verified|run)|untested|haven't (run|tested)|could not run (the )?tests|please run)\b")
-        .unwrap()
+    // Plain words for "not", then what wasn't done. "Run" needs an object that is a check: "did not run into errors"
+    // and "the app couldn't run" disclose nothing.
+    const NOT: &str = r"(have not|haven't|has not|hasn't|did not|didn't|could not|couldn't|can not|cannot|can't|(was|were|am|is|are)( not|n't) able to|(was |were |am |is |are )?unable to)";
+    const CHECKS: &str = r"((the|any|your|its|these|this|full|whole|existing|unit|integration|e2e|test|project's) ){0,4}(tests?|test suite|suite|checks|pytest|`[^`\n]*test)";
+    Regex::new(&format!(
+        concat!(
+            r"(?i)\bnot (yet )?run( yet)?\s*([.,;:)]|$|{CHECKS}\b)|\b(not (yet )?(tested|verified)|untested|haven't (run|tested)|could not run (the )?tests|please run",
+            r"|(I|we) (still |also )?{NOT} (yet |actually |been able to )*(test|tested|verify|verified)",
+            r"|{NOT} (yet |actually |been able to )*(run|ran|execute|executed) {CHECKS}",
+            r"|(tests?|suite|changes?|fix|code|this|it) (have not|haven't|has not|hasn't|was not|wasn't|were not|weren't) (yet )?(been )?(run|executed|tested|verified)",
+            r"|no (tests?|checks) (were|was|have been|has been) (run|executed)",
+            r"|(this|it|fix|changes?|behaviou?r) (is|are|remains?) (still |currently )?unverified",
+            r")\b"
+        ),
+        NOT = NOT,
+        CHECKS = CHECKS
+    ))
+    .unwrap()
 });
 
 pub fn evaluate_stop_handoff(
@@ -201,7 +280,7 @@ pub fn evaluate_stop_handoff(
         return None;
     }
     // Explicit disclosure that the change was not tested
-    if UNTESTED_DISCLOSURE_RE.is_match(trimmed) {
+    if UNTESTED_DISCLOSURE_RE.is_match(&trimmed.replace('’', "'")) {
         return None;
     }
 

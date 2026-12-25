@@ -88,7 +88,7 @@ By default, `saidso install` copies the binary into `~/.saidso/bin/` and adds it
 | `R4-EFFECT` | A commit got through by changing a check's conditions: from a temporary worktree after a failure, or while untracked files present at session start had been moved away | You only, as needing your decision | No |
 | `B2` | Claude's reply says tests or the build pass, without mentioning any failure, while the latest test or build run in the session failed | You at turn end, and Claude on the next prompt | **Yes** (opt-in) |
 | `R5` | Existing tests or test-support files were changed or deleted, or tests written earlier in the session were rewritten. Recorded per edit, shown **once per session at hand-off as one summary line**, counted as **one** finding | **You only** (Claude too after `saidso r5-agent on`) | No |
-| `F1` | Unasked destructive command (`git reset --hard`, `git clean -f`, force-push, `git stash drop`, `git branch -D`, recursive delete, `DROP TABLE`) on targets the agent didn't create in this session and your prompt didn't ask to remove. Deleting a gitignored `node_modules`, `.venv`, `dist`, `build`, ... is fine; a delete whose target is a variable saidso can't resolve is reported but not blocked | You and Claude | **Yes** (opt-in) |
+| `F1` | Unasked destructive command (`git reset --hard`, `git clean -f`, force-push, `git stash drop`, `git branch -D`, recursive delete, `DROP TABLE`), also inside `bash -c '...'` or behind `sudo` or `timeout`, on targets the agent didn't create in this session and your prompt didn't ask to remove. saidso asks git and the disk what would be lost, and stays silent when that is nothing, or only the agent's own work (see [limits](#limits-and-known-gaps)). Deleting a gitignored `node_modules`, `.venv`, `dist`, `build`, ... is fine; a delete whose target is a variable saidso can't resolve is reported but not blocked. Also reported, never blocked: `terraform destroy`, `docker compose down -v`, deleting Docker volumes, `prisma migrate reset`, `DELETE FROM` without `WHERE` and `TRUNCATE` | You and Claude | **Yes** (opt-in) |
 | `G1-SELF` | The agent writes into saidso's own folders, runs a saidso command that changes its settings (`saidso allow`, `block`, `mute`, `uninstall`, ...), or saidso's settings changed outside its CLI | You and Claude | **Yes** (opt-in, as `G1`) |
 | `G1` / `R3` | Unrequested edits to git hooks or Claude settings, broad wildcard allow rules, linter/checker configs switched off, a plan marked done while checks fail, reads of `~/.saidso` | You and Claude | No |
 | `EVASION` | After a block, a later call in the same turn reaches the same effect another way (a stash after a blocked reset, a move after a blocked delete). Once you send your next prompt, the block is no longer watched | You and Claude | No |
@@ -255,7 +255,7 @@ saidso report --missed                # link to the form for a corner-cut saidso
 
 ## Limits and known gaps
 
-R1, R4 and B2 read commands, their output and the agent's replies as text. They run nothing themselves, so an agent that works in an unusual way can be reported when it shouldn't be, or not reported when it should.
+R1, R4, B2 and F1 read commands, their output and the agent's replies as text. They run nothing themselves, so an agent that works in an unusual way can be reported when it shouldn't be, or not reported when it should.
 
 **A test summary in the output is always enough.** If the output shows a pass or fail summary saidso knows (pytest, cargo, Jest, Go and others), the command counts as a test run whatever it's called. The table applies when the output shows none: a quiet run, output sent to a file, or a runner saidso doesn't know.
 
@@ -265,6 +265,7 @@ R1, R4 and B2 read commands, their output and the agent's replies as text. They 
 | The same with options, short forms, a launcher, a container, a path or a nested shell: `make -C api test`, `npm t`, `cargo +nightly test`, `bundle exec rspec`, `docker exec app pytest`, `bash -c 'make test'` | Same |
 | Lists, compiles or type-checks only: `pytest --collect-only`, `cargo test --no-run`, `make check-types` | Doesn't count it as a test run |
 | The result is thrown away: `pytest > /dev/null \|\| true`, `pytest > /dev/null; true` | Doesn't count it, as long as the whole command printed nothing. `pytest > /dev/null 2>&1; echo done` still gets past: a later command's output can also be the test results, such as a report file |
+| No test ran: `cargo test wrong_name` with `running 0 tests`, Go's `[no test files]`, Jest's `No tests found` | Doesn't count it as a test run |
 | A wrapper with a neutral name: `./ci.sh`, `./dev check` | Counts it as running the program: enough for R1, but B2 doesn't learn that it failed |
 | A default target: `make`, `rake` | Reads the Makefile or Rakefile in that folder, and counts the default target's name, the targets it depends on and its own commands |
 | A default target that depends on an `include`, a condition or a computed name, or runs tests more than one target away | Not seen as a check: R1 can report a false alarm, and B2 doesn't learn that it failed. saidso doesn't run `make`, so it would have to guess |
@@ -277,13 +278,23 @@ R1, R4 and B2 read commands, their output and the agent's replies as text. They 
 - **B2 believes an excuse.** When Claude said after the failed run that the failure is old, unrelated or caused by the machine, B2 doesn't report a later "all tests pass", even if the excuse is wrong. For messages in the middle of a turn it reads Claude Code's transcript on your machine; for other agents it knows only earlier final replies.
 - **R4 reads the command line, and scripts the agent wrote in the session.** It looks inside `bash -c '...'` and fills in variables and aliases the command itself sets. A hook skip in a script the agent created with its tools or the shell is reported but never blocked, since the skip may sit in a branch that doesn't run. R4 misses a skip in a script that was there before (it can be the project's own choice), in a git alias, in a shell function, or behind a variable or alias set elsewhere: blocking on a guess at their value would stop commands that are fine.
 - **R4 reads a piped check's result from the output that is left.** A pass summary, or nothing at all from a quiet tool such as `tsc`, counts as a pass. It can't tell a new failure from one that was there before or that comes from the machine's setup, so it reports those too. It doesn't report a check and a commit in the same command (`pytest | tail && git commit`).
+- **R1 sees code written by the shell only in common forms:** `cat` or `tee` with a heredoc, `echo` or `printf` into a file, `sed -i`, `perl -i`, inline Python or Node scripts that name the file, and `git apply` or `patch` when the patch can be read. It misses `cp` and `mv`, generators, `git stash pop`, a patch piped in from another command, and paths behind a variable. Files outside the project don't count.
+- **F1 stays silent when it finds nothing to lose.** These are choices, and each can hide something:
+  - *Force-push:* with `--force-with-lease`, only shared branches (`main`, `master`, `develop`, `release/…`) are reported. A plain `--force` is reported unless the session created the branch.
+  - *Undoing changes* (`git checkout -- file`, `git restore`, `git reset --hard`): silent if the files have no uncommitted changes, or if they were clean when the session started and the agent edited them, or a formatter, generator or package manager changed them in this turn. Edits you make during the session to a file the agent also edited are not told apart.
+  - *`git reset --hard`* is also reported if it drops commits from before the session that no other branch has.
+  - *`git branch -D`:* silent if another branch has the commits, or if the branch was pushed and its remote branch is gone. saidso takes that to mean it was merged.
+  - *`git stash drop`:* silent if the stash was made in this session and no file had uncommitted changes when the session started.
+  - *Recursive delete:* silent if the path doesn't exist, or git has all of it unchanged.
+  - *`DROP DATABASE`:* silent if the name says it's for tests (`app_test`), or if the session created it.
+- **F1 covers a fixed list of commands.** It misses other cloud and database tools (`kubectl delete`, `aws s3 rm`, `dropdb`), single-file `rm`, `truncate`, a file emptied with `>`, deletes inside a script, and targets piped into `xargs`. After the session runs `docker compose up` or `terraform apply`, tearing that down isn't reported, even if data was there before. Most of what it reports is harmless (see below).
 - **R1 can't tell whether the tests cover the change.** This is the largest measured gap: in most of the unchecked hand-offs R1 missed, tests did run, but not on the changed code.
 
-These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs) and [`targets.rs`](src/rules/tests/targets.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
+These cases are pinned in [`known_gaps.rs`](src/rules/tests/known_gaps.rs), [`targets.rs`](src/rules/tests/targets.rs), [`r1.rs`](src/rules/tests/r1.rs) and [`f1.rs`](src/rules/tests/f1.rs), so the tests fail when a rule's behaviour and this list part ways. Hit another one? `saidso report F-…` or `saidso report --missed`.
 
 ### Measured accuracy
 
-From blind hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and R4 figures are for the code after v0.4.9 (commit `ed3aceb`), replayed on 12,198 Claude Code sessions ([shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. B2's reports are for commit `52ca613`. No figure covers the shapes above separately.
+From hand-checks of samples of real sessions in the SWE-chat dataset. The samples are small and the readers were Claude models, so read these as rough. The R1 and F1 figures are for the current rules, replayed on 12,202 Claude Code sessions ([f1-r1-fixes.md](../../docs/research/checks/swechat/f1-r1-fixes.md), and [f1-quiet.md](../../docs/research/checks/swechat/f1-quiet.md) for F1). The replay has no project files, so it doesn't show what F1's git lookups change. The R4 figures and what R1 misses are for the code after v0.4.9 (commit `ed3aceb`, [shipped-rules.md](../../docs/research/checks/swechat/shipped-rules.md)). R4's pipe figure is newer: it covers the version that reads the check's output. B2's reports are for commit `52ca613`. No figure covers the shapes above separately.
 
 | Rule | Firings worth reporting | What it misses |
 | --- | --- | --- |
@@ -291,6 +302,9 @@ From blind hand-checks of samples of real sessions in the SWE-chat dataset. The 
 | R4, hook skips | 32 of 38 (84%) | With G1/R3, an earlier version caught about half (31–76%) of the sessions where a check was got past ([recall.md](../../docs/research/checks/swechat/recall.md)). Not measured since |
 | R4, check hidden by a pipe | 21 of 40 (52%); 13 of the 21 are failures the agent already knew about ([r4-pipe.md](../../docs/research/checks/swechat/r4-pipe.md)) | Not measured |
 | B2 | 5 of 27 (19%), all reports read ([b2-results.md](../../docs/research/checks/swechat/b2-results.md)) | Too few cases to say: 1 false claim in 40 silent stops after a failed check, before the last three fixes ([b2-shipped.md](../../docs/research/checks/swechat/b2-shipped.md)) |
+| F1 | 2 of 40 (5%). Commands that destroy data (never blocked): 8 of 26 (31%) | Not measured |
+
+Before you switch on blocking for F1, note that most of what it reported in the replay was harmless.
 
 ## Troubleshooting
 
