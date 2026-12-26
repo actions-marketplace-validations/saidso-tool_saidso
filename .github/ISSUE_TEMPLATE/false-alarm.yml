@@ -29,7 +29,7 @@ body:
     attributes:
       label: saidso version and OS
       description: "`saidso --version`"
-      placeholder: saidso 0.4.9 on macos
+      placeholder: saidso 0.5.0 on macos
     validations:
       required: true
   - type: textarea
