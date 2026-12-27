@@ -28,7 +28,7 @@ jobs:
         if: env.HAS_KEY != 'true'
         run: echo "::notice::saidso's missing-scope check was skipped. The SAIDSO_JUDGE_API_KEY secret isn't set, or this pull request comes from a fork."
 
-      - uses: saidso-tool/saidso@9b99d123967f6f37ccc6ccfe86c0b6e7f48c7ef9 # v0.4.9
+      - uses: saidso-tool/saidso@cc6242c4bac2a3a9199f15980068b7d990c83c66 # v0.5.0
         if: env.HAS_KEY == 'true'
         with:
           provider: mistral
